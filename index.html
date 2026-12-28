@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>三維深空天體探索</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#030615;color:#e8ecfa;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;touch-action:none;cursor:grab}
+.glass{position:fixed;z-index:3;background:rgba(18,26,58,.55);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(170,190,255,.18);border-radius:16px}
+button{font:inherit;color:inherit;background:none;border:0;border-radius:10px;padding:8px 14px;cursor:pointer}
+button:focus-visible{outline:2px solid #ffd27a}
+#modes{top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;padding:4px;white-space:nowrap}
+#modes button.on,#list button.on{background:#ffd27a;color:#171203}
+#list{left:12px;top:72px;bottom:12px;width:220px;overflow:auto;padding:8px}
+#list button{display:block;width:100%;text-align:left}
+#list small{display:block;opacity:.7;font-size:12px}
+#info{right:12px;bottom:calc(12px + env(safe-area-inset-bottom));width:310px;padding:16px;font-size:14px;line-height:1.6}
+#info h2{font-size:19px}
+#info dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:8px 0}
+#info dt{opacity:.6}
+#info .row{display:flex;gap:8px;margin-top:10px}
+#info .row button{background:rgba(255,255,255,.12)}
+#menu{display:none;left:10px;top:calc(62px + env(safe-area-inset-top))}
+.lab{position:fixed;z-index:2;transform:translate(-50%,8px);font-size:12px;white-space:nowrap;text-shadow:0 1px 4px #000;padding:2px 6px}
+.lab.star{pointer-events:none;opacity:.55;z-index:1}
+[hidden]{display:none!important}
+@media(max-width:700px){
+#menu{display:block}
+#list{display:none;top:112px;bottom:45%}
+#list.open{display:block}
+#info{left:8px;right:8px;width:auto;max-height:42vh;overflow:auto}
+}
+</style>
+</head>
+<body>
+<nav id="modes" class="glass"><button id="mEarth" class="on">地球視角</button><button id="mSpace">太空視角</button></nav>
+<button id="menu" class="glass">天體列表</button>
+<aside id="list" class="glass"></aside>
+<section id="info" class="glass" hidden></section>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+if(!window.THREE){document.body.textContent='無法載入 Three.js，請確認網路連線後重新整理。';throw 0}
+// [編號, 名稱, 類型, 赤經(時), 赤緯(度), 距離(光年), 星座, 模型, 簡介]
+const DATA=[
+['M31','仙女座星系','螺旋星系',.712,41.27,2500000,'仙女座','m31','距銀河系最近的大型螺旋星系，暗夜中肉眼可見。'],
+['M42','獵戶座星雲','發射星雲',5.588,-5.39,1344,'獵戶座','m42','鄰近的恆星誕生區，中心的四合星團照亮整片氣體。'],
+['M45','昴宿星團','疏散星團',3.79,24.12,444,'金牛座','m45','又稱七姊妹，藍色年輕恆星周圍有反射星雲。'],
+['M13','武仙座球狀星團','球狀星團',16.695,36.46,22200,'武仙座','m13','數十萬顆古老恆星聚成的球體。'],
+['M57','環狀星雲','行星狀星雲',18.893,33.03,2300,'天琴座','m57','垂死恆星拋出的氣體外殼，中央留下白矮星。'],
+['M1','蟹狀星雲','超新星遺跡',5.575,22.01,6500,'金牛座','m1','1054 年超新星的殘骸，中心有一顆脈衝星。'],
+['M8','礁湖星雲','發射星雲',18.06,-24.38,4100,'人馬座','m8','被一道暗塵帶分開的明亮造星區。'],
+['M51','渦狀星系','螺旋星系',13.498,47.2,28000000,'獵犬座','m51','正面朝向我們，旋臂連向伴星系 NGC 5195。'],
+['M104','草帽星系','螺旋星系',12.666,-11.62,31000000,'室女座','m104','巨大的核球與醒目的塵埃帶，形似寬邊帽。'],
+['M27','啞鈴星雲','行星狀星雲',19.993,22.72,1360,'狐狸座','m27','第一個被發現的行星狀星雲，呈雙瓣啞鈴形。'],
+['NGC 7000','北美洲星雲','發射星雲',20.988,44.33,2600,'天鵝座','ngc','輪廓像北美洲的大片氫氣雲。'],
+['M16','鷹星雲','發射星雲',18.313,-13.79,5700,'巨蛇座','m16','內有著名的「創生之柱」塵埃柱。']];
+const STARS=[['天狼星',6.752,-16.72],['織女星',18.615,38.78],['牛郎星',19.846,8.87],['天津四',20.69,45.28],['參宿四',5.919,7.41],['參宿七',5.242,-8.2],['五車二',5.278,46],['大角星',14.261,19.18],['角宿一',13.42,-11.16],['心宿二',16.49,-26.43],['北極星',2.53,89.26],['軒轅十四',10.14,11.97]];
+const $=id=>document.getElementById(id),V=THREE.Vector3,PI=Math.PI;
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));document.body.prepend(renderer.domElement);
+const cam=new THREE.PerspectiveCamera(65,1,.01,2000);
+const sky=new THREE.Scene(),space=new THREE.Scene();
+const dot=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'#fff');g.addColorStop(.35,'rgba(255,255,255,.6)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
+const rnd=(a=1)=>(Math.random()-.5)*2*a,g=(s=1)=>(Math.random()+Math.random()+Math.random()-1.5)*s;
+const dir=(a,d)=>new V(Math.cos(d)*Math.cos(a),Math.sin(d),-Math.cos(d)*Math.sin(a));
+function points(parent,n,size,fn,dark){
+  const p=[],c=[],col=new THREE.Color();
+  for(let i=0;i<n;i++){const [x,y,z,hex]=fn(i);p.push(x,y,z);col.set(hex);c.push(col.r,col.g,col.b)}
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(p,3));
+  geo.setAttribute('color',new THREE.Float32BufferAttribute(c,3));
+  const obj=new THREE.Points(geo,new THREE.PointsMaterial({size,map:dot,vertexColors:true,transparent:true,depthWrite:false,opacity:dark?.45:.8,blending:dark?THREE.NormalBlending:THREE.AdditiveBlending}));
+  obj.renderOrder=dark?1:0;parent.add(obj);return obj;
+}
+const pick=a=>a[Math.random()*a.length|0];
+function blob(o,n,x,y,z,sx,sy,sz,cols,size=.09,dark){points(o,n,size,()=>[x+g(sx),y+g(sy),z+g(sz),pick(cols)],dark)}
+function spiral(o,n,arms,wind,cols){
+  points(o,n,.035,i=>{const r=Math.pow(Math.random(),.7)*1.8,a=(i%arms)*2*PI/arms+r*wind+g(.45);return [r*Math.cos(a),g(.05),r*Math.sin(a),Math.random()<.04?'#ff6fa0':pick(cols)]});
+  blob(o,n/6,0,0,0,.2,.12,.2,['#ffe2a8','#ffc978'],.05);
+}
+const MODEL={
+ m31(o){spiral(o,26000,2,3.6,['#9db8ff','#cdd8ff','#ffe7c4']);o.rotation.x=.28;o.rotation.z=.5},
+ m51(o){spiral(o,24000,2,4.2,['#8fb4ff','#dbe4ff']);blob(o,2500,1.9,0,-.5,.22,.15,.22,['#ffd9a0'],.05);points(o,900,.04,i=>{const t=i/900;return [1+t*.9+g(.08),g(.04),-t*.5+g(.08),'#b9c8ff']});o.rotation.x=1.35},
+ m104(o){points(o,14000,.04,()=>{const r=.5+Math.random()*1.4,a=rnd(PI);return [r*Math.cos(a),g(.03),r*Math.sin(a),'#d9d2ff']});blob(o,9000,0,0,0,.55,.35,.55,['#fff0cf','#ffd391'],.045);points(o,6000,.09,()=>{const r=1.55+g(.12),a=rnd(PI);return [r*Math.cos(a),g(.025),r*Math.sin(a),'#1a0d08']},true);o.rotation.x=.12},
+ m13(o){points(o,16000,.028,()=>{const u=Math.random(),r=Math.min(2,.35*Math.sqrt(u/(1.02-u))),d=new V(g(),g(),g()).normalize().multiplyScalar(r);return [d.x,d.y,d.z,pick(['#ffe3ae','#fff6e0','#ffc27a','#bcd0ff'])]})},
+ m45(o){const s=[[0,0,0],[-.55,-.05,.2],[.45,.3,-.2],[.35,-.35,.1],[.75,-.05,.3],[-.6,.12,.15],[.6,.55,-.1]];s.forEach(p=>{points(o,1,.3,()=>[...p,'#bcd4ff']);blob(o,350,...p,.2,.14,.2,['#2b4a9c','#3d66c4'],.11)});points(o,500,.05,()=>[g(1),g(.8),g(.8),'#cfe0ff'])},
+ m42(o){blob(o,3500,0,0,0,.45,.35,.35,['#ff5f8f','#ff86a8'],.1);blob(o,3000,-.5,.2,-.2,.5,.6,.4,['#b4468f','#7a3fa0']);blob(o,2500,.6,-.3,0,.6,.35,.4,['#c94a64','#5fb8b0']);blob(o,700,.05,.45,.25,.3,.12,.15,['#140810'],.14,true);[[0,0],[.08,.03],[.03,.09],[-.05,.04]].forEach(p=>points(o,1,.18,()=>[...p,.1,'#dfeaff']))},
+ m8(o){blob(o,4500,-.45,0,0,.55,.45,.4,['#ff5c86','#e0468a']);blob(o,4500,.55,.05,-.1,.6,.4,.4,['#ff7b7b','#b84a9e']);points(o,1500,.13,()=>{const t=rnd(1);return [t*.3+g(.08),t*.8+g(.08),.3+g(.1),'#12060e']},true);blob(o,200,-.4,.1,0,.4,.3,.3,['#cfe0ff'],.06)},
+ ngc(o){const parts=[[-.5,.6,.6,.35],[.1,.55,.5,.4],[-.3,.1,.55,.4],[.05,-.3,.3,.35],[.25,-.7,.15,.3],[.55,-1,.2,.12]];parts.forEach(([x,y,sx,sy])=>blob(o,1800,x,y,0,sx,sy,.3,['#ff4f6d','#d63a66','#ff7d70']));blob(o,900,.55,-.35,.2,.3,.35,.15,['#0d0610'],.16,true);points(o,900,.025,()=>[rnd(1.6),rnd(1.4),rnd(1),'#ffffff'])},
+ m16(o){blob(o,8000,0,0,-.3,.9,.75,.5,['#e0567a','#4fa89a','#d98b4a']);[[-.3,1.3],[0,.9],[.3,.6]].forEach(([x,h])=>points(o,900,.11,()=>{const t=Math.random();return [x+t*.12+g(.08*(1.3-t)),-.8+t*h+g(.04),.25+g(.07),'#1c0c07']},true));blob(o,150,0,.6,0,.5,.3,.3,['#dce8ff'],.07)},
+ m57(o){const ring=(n,R,t,col)=>points(o,n,.07,()=>{const a=rnd(PI),r=R+g(t);return [r*Math.cos(a)*1.15,r*Math.sin(a),g(.35),col]});ring(3000,.62,.1,'#3fd0c0');ring(3500,.85,.12,'#d9d05a');ring(3000,1.08,.12,'#e0483c');blob(o,900,0,0,0,.3,.3,.3,['#2e6fb0'],.08);points(o,1,.14,()=>[0,0,0,'#fff'])},
+ m27(o){[1,-1].forEach(s=>{blob(o,3500,0,s*.6,0,.45,.35,.4,['#3fd6a8','#54b8d8']);points(o,1200,.07,()=>{const d=new V(g(),g(),g()).normalize();return [d.x*.75+g(.05),s*.55+d.y*.6,d.z*.65,'#e05a50']})});blob(o,1500,0,0,0,.25,.2,.25,['#8ff0d0']);points(o,1,.14,()=>[0,0,0,'#fff'])},
+ m1(o){blob(o,3500,0,0,0,.6,.4,.4,['#5a8cff','#8fb0ff']);for(let f=0;f<90;f++){const a=new V(g(),g(),g()).normalize(),b=new V(g(),g(),g()).normalize(),col=pick(['#ff8a3d','#ff4d4d','#e8d26a','#7ee0a0']);points(o,90,.04,i=>{const v=a.clone().lerp(b,i/150).normalize();return [v.x*1.5+g(.03),v.y*1.05+g(.03),v.z*1.05+g(.03),col]})}points(o,1,.16,()=>[0,0,0,'#fff'])}
+};
+// 天球
+points(sky,2500,1.1,()=>{const v=dir(rnd(PI),Math.asin(rnd(1))).multiplyScalar(400);return [v.x,v.y,v.z,pick(['#ffffff','#bcd0ff','#ffe6c0','#8890b0'])]});
+points(sky,STARS.length,6,i=>{const v=dir(STARS[i][1]*PI/12,STARS[i][2]*PI/180).multiplyScalar(399);return [v.x,v.y,v.z,'#fff4d8']});
+const grid=(pts)=>sky.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x33406e,transparent:true,opacity:.5})));
+for(let d=-60;d<=60;d+=30)grid([...Array(121)].map((_,i)=>dir(i*PI/60,d*PI/180).multiplyScalar(402)));
+for(let h=0;h<24;h+=2)grid([...Array(61)].map((_,i)=>dir(h*PI/12,(i*3-90)*PI/180).multiplyScalar(402)));
+const label=(text,cls)=>{const e=document.createElement(cls?'div':'button');e.className='lab '+(cls||'');e.textContent=text;document.body.appendChild(e);return e};
+const objs=DATA.map(a=>{const o={id:a[0],name:a[1],type:a[2],ra:a[3],dec:a[4],ly:a[5],con:a[6],key:a[7],desc:a[8]};
+  o.pos=dir(o.ra*PI/12,o.dec*PI/180).multiplyScalar(380);
+  const col=/星系/.test(o.type)?'#ffd27a':/行星/.test(o.type)?'#5ff0c8':/星團/.test(o.type)?'#a9c4ff':'#ff6f98';
+  points(sky,1,18,()=>[o.pos.x,o.pos.y,o.pos.z,col]);
+  o.lab=label(o.id+' '+o.name);o.lab.onclick=()=>select(o);
+  o.btn=document.createElement('button');o.btn.innerHTML=`${o.id} ${o.name}<small>${o.type}｜${o.con}</small>`;
+  o.btn.onclick=()=>{$('list').classList.remove('open');select(o)};$('list').appendChild(o.btn);return o});
+const starLabs=STARS.map(s=>({lab:label(s[0],'star'),pos:dir(s[1]*PI/12,s[2]*PI/180).multiplyScalar(399)}));
+let mode='earth',sel=null,model=null,yaw=objs[1].ra*PI/12,pitch=-.09,fov=65,dist=4.5,anim=null;
+const fmt=n=>n>=1e4?(n/1e4).toLocaleString()+' 萬光年':n.toLocaleString()+' 光年';
+function card(){
+  if(!sel)return;$('info').hidden=false;
+  $('info').innerHTML=`<h2>${sel.id} ${sel.name}</h2><dl><dt>類型</dt><dd>${sel.type}</dd><dt>距離</dt><dd>約 ${fmt(sel.ly)}</dd><dt>星座</dt><dd>${sel.con}</dd><dt>赤經</dt><dd>${sel.ra.toFixed(3)} 時</dd><dt>赤緯</dt><dd>${sel.dec.toFixed(2)}°</dd></dl><p>${sel.desc}</p>${mode==='space'?'<p style="opacity:.6">3D 結構為示意模型，深度與細節並非實測。</p>':''}<div class="row"><button id="act">${mode==='earth'?'飛到它旁邊':'回到地球'}</button>${mode==='space'?'<button id="front">從地球方向看</button>':''}<button id="close">收合</button></div>`;
+  $('act').onclick=()=>setMode(mode==='earth'?'space':'earth');$('close').onclick=()=>$('info').hidden=true;
+  if($('front'))$('front').onclick=()=>{yaw=-PI/2;pitch=0};
+}
+function build(){
+  if(model){space.remove(model);model.traverse(c=>{if(c.geometry){c.geometry.dispose();c.material.dispose()}})}
+  model=new THREE.Group();const body=new THREE.Group();MODEL[sel.key](body);model.add(body);space.add(model);
+  points(model,1500,.12,()=>{const v=new V(g(),g(),g()).normalize().multiplyScalar(25+Math.random()*20);return [v.x,v.y,v.z,'#aab4d8']});
+}
+function select(o){
+  sel=o;objs.forEach(x=>x.btn.classList.toggle('on',x===o));
+  if(mode==='space'){build();yaw=-PI/2;pitch=0;anim={from:14,to:4.5,t:0}}
+  else{const a=o.ra*PI/12;anim={y:yaw,dy:Math.atan2(Math.sin(a-yaw),Math.cos(a-yaw)),p:pitch,dp:o.dec*PI/180-pitch,t:0}}
+  card();
+}
+function setMode(m){
+  if(m===mode)return;mode=m;$('mEarth').classList.toggle('on',m==='earth');$('mSpace').classList.toggle('on',m==='space');
+  if(m==='space'){select(sel||objs[0])}
+  else{anim=null;if(sel){yaw=sel.ra*PI/12;pitch=sel.dec*PI/180}fov=50;card()}
+}
+$('mEarth').onclick=()=>setMode('earth');$('mSpace').onclick=()=>setMode('space');
+$('menu').onclick=()=>$('list').classList.toggle('open');
+// 拖曳、滾輪、雙指縮放
+const touches=new Map();let pinch=0,el=renderer.domElement;
+function zoom(f){if(mode==='earth')fov=Math.max(15,Math.min(90,fov*f));else dist=Math.max(1.2,Math.min(14,dist*f))}
+el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);touches.set(e.pointerId,e);anim=null};
+el.onpointerup=el.onpointercancel=e=>{touches.delete(e.pointerId);pinch=0};
+el.onpointermove=e=>{const old=touches.get(e.pointerId);if(!old)return;touches.set(e.pointerId,e);
+  if(touches.size>1){const [a,b]=[...touches.values()],d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);if(pinch)zoom(pinch/d);pinch=d;return}
+  const k=mode==='earth'?fov/60*.0022:.006;
+  yaw+=(e.clientX-old.clientX)*k*(mode==='earth'?1:-1);
+  pitch=Math.max(-1.55,Math.min(1.55,pitch+(e.clientY-old.clientY)*k))};
+el.addEventListener('wheel',e=>{e.preventDefault();anim=null;zoom(Math.exp(e.deltaY*.001))},{passive:false});
+function resize(){renderer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();
+const clock=new THREE.Clock(),v=new V();
+(function loop(){
+  requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05);
+  if(anim){anim.t=Math.min(1,anim.t+dt);const e=1-Math.pow(1-anim.t,3);
+    if(mode==='earth'){yaw=anim.y+anim.dy*e;pitch=anim.p+anim.dp*e}else dist=anim.from+(anim.to-anim.from)*e;
+    if(anim.t===1)anim=null}
+  if(mode==='earth'){cam.fov=fov;cam.position.set(0,0,0);cam.lookAt(dir(yaw,pitch))}
+  else{cam.fov=cam.aspect<1?70:50;cam.position.copy(dir(yaw,pitch).multiplyScalar(dist));cam.lookAt(0,0,0)}
+  cam.updateProjectionMatrix();cam.updateMatrixWorld();
+  [...objs,...starLabs].forEach(o=>{v.copy(o.pos).project(cam);const show=mode==='earth'&&v.z<1&&Math.abs(v.x)<1.1&&Math.abs(v.y)<1.1;o.lab.hidden=!show;
+    if(show){o.lab.style.left=(v.x+1)/2*innerWidth+'px';o.lab.style.top=(1-v.y)/2*innerHeight+'px'}});
+  renderer.render(mode==='earth'?sky:space,cam);
+})();
+</script>
+</body>
+</html>
