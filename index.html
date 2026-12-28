@@ -711,6 +711,12 @@ body.ui-mobile #info .row button{min-height:44px;font-size:13.5px}
   body.ui-mobile #pad button{min-height:40px;font-size:13px}
   body.ui-mobile.flying #sim.collapsed{width:min(320px,calc(100vw - 186px - var(--sl) - var(--sr)))}
 }
+
+/* 三裝置 GUI：電腦/平板/手機 */
+@media (min-width:1025px){#list{width:320px}#info{width:360px}button{min-height:36px}}
+@media (min-width:601px) and (max-width:1024px){#list{width:min(46vw,380px)}#info{width:min(52vw,420px)}button{min-height:44px;font-size:15px}#navDrawer{width:min(420px,88vw)}}
+@media (max-width:600px){#list,#cfg,#info{left:8px;right:8px;width:auto;max-height:72dvh}button{min-height:44px;font-size:15px}#navDrawer{width:min(340px,92vw);max-height:86dvh;overflow:auto}}
+@media (orientation:landscape) and (max-height:540px){#list,#cfg,#info{max-height:88dvh;width:min(44vw,360px)}#navDrawer{max-height:92dvh;overflow:auto}}
 </style>
 </head>
 <body>
@@ -3188,6 +3194,11 @@ const TIPS={navToggle:'開啟或收合主選單（快捷鍵 M）',navClose:'收�
 const PADTIP={f:'前進（W）',b:'後退（S）',l:'左移（A）',r:'右移（D）',u:'上升（E）',n:'下降（Q）'};
 document.addEventListener('pointerover',e=>{const t=e.target.closest('button,input,select,a');if(!t||t.title)return;
   const tip=TIPS[t.id]||PADTIP[t.dataset.k]||(t.dataset.m?'切換到'+t.textContent:t.tagName==='A'?'在新分頁開啟 '+t.textContent:t.closest('#results,.lab')||t.classList.contains('lab')?'選取 '+t.textContent:'');if(tip)t.title=tip});
+</script>
+<script>
+(function(){function moonPhase(d){var syn=29.53058867,ref=Date.UTC(2000,0,6,18,14),age=((d-ref)/86400000)%syn;if(age<0)age+=syn;var ill=(1-Math.cos(2*Math.PI*age/syn))/2;var names=['新月','眉月','上弦月','盈凸月','滿月','虧凸月','下弦月','殘月'];var idx=Math.floor(((age/syn)*8+0.5))%8;return{age:age,ill:ill,name:names[idx]}}
+var el=document.createElement('div');el.id='moonPhase';el.style.cssText='position:fixed;right:10px;bottom:10px;z-index:60;background:rgba(10,16,34,.82);color:#e8ecff;padding:8px 12px;border-radius:12px;font-size:13px;backdrop-filter:blur(8px)';
+function upd(){var m=moonPhase(Date.now());el.textContent='🌙 '+m.name+'・照亮 '+(m.ill*100).toFixed(0)+'%・月齡 '+m.age.toFixed(1)+' 天'}upd();setInterval(upd,60000);document.body.appendChild(el)})();
 </script>
 </body>
 </html>
