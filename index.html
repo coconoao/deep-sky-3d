@@ -44,9 +44,39 @@ input[type=checkbox]{width:auto}#cfgb{display:none;right:10px;top:calc(62px + en
 #sim input[type=range]{width:120px;vertical-align:middle;padding:0}#bar{height:6px;border:2px solid #ffd27a;border-top:0;margin-top:6px}
 @media(max-width:700px){#sim{left:8px;right:8px;width:auto;bottom:calc(8px + env(safe-area-inset-bottom))}#info{z-index:5}}
 </style>
+<style>
+kbd{display:none}
+/* 手機直式：資訊卡略縮，避開中央 */
+@media (orientation:portrait) and (max-width:700px){#info{max-height:32vh}}
+/* 手機橫置：左右側欄 */
+@media (orientation:landscape) and (max-height:540px){
+:root{--w:min(212px,25vw);--l:max(8px,env(safe-area-inset-left));--r:max(8px,env(safe-area-inset-right))}
+button:not(.lab),select,input:not([type=checkbox]){min-height:44px}
+input[type=checkbox]{width:24px;height:24px}#sim label{display:inline-flex;align-items:center;min-height:44px;gap:6px}
+#modes{top:6px;padding:3px}#modes button{padding:4px 10px}
+#menu{display:block;left:var(--l);top:8px;padding:8px}#cfgb{display:block;left:calc(var(--l) + 92px);right:auto;top:8px;padding:8px}
+#list,#cfg{display:none;left:var(--l);top:60px;bottom:8px;width:var(--w);max-height:none;z-index:6}
+#list.open,#cfg.open{display:block}
+#info{left:auto;right:var(--r);top:8px;bottom:8px;width:var(--w);max-height:none;overflow:auto;padding:10px;font-size:13px}
+#sim{left:var(--l);right:auto;top:60px;bottom:8px;width:var(--w);overflow:auto}#sim input[type=range]{width:100%}
+#bands{left:var(--l);right:auto;top:60px;width:var(--w)}
+#pad{position:fixed;right:var(--r);bottom:8px;width:var(--w);display:grid;grid-template-columns:repeat(3,1fr);gap:4px;z-index:7}
+#pad[hidden]{display:none}#pad button{background:rgba(40,52,100,.8);touch-action:none;user-select:none}
+body.flying #info{bottom:112px}
+}
+/* 桌面：列表常駐、右側資訊卡、底部控制列 */
+@media (min-width:1024px) and (min-height:541px){
+kbd{display:inline-block;margin-left:6px;padding:0 5px;border:1px solid currentColor;border-radius:4px;font-size:11px;opacity:.7}
+#list{display:block}#menu,#cfgb{display:none}
+#info{top:72px;bottom:12px;right:12px;width:310px;overflow:auto}
+#cfg{left:244px;right:334px;top:auto;bottom:12px;width:auto;max-height:32vh;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:4px 10px;align-items:end}
+#cfg br{display:none}#cfg label{margin:0}
+#sim{left:244px;right:334px;width:auto;bottom:12px}
+}
+</style>
 </head>
 <body>
-<nav id="modes" class="glass"><button id="mEarth" class="on">地面</button><button id="mReal">真實影像</button><button id="mSpace">太空 3D</button></nav>
+<nav id="modes" class="glass"><button id="mEarth" class="on">地面<kbd>1</kbd></button><button id="mReal">真實影像<kbd>2</kbd></button><button id="mSpace">太空 3D<kbd>3</kbd></button></nav>
 <div id="real" hidden><div id="aladin"></div><div id="realmsg" class="glass"></div></div>
 <div id="bands" class="glass" hidden><select id="band" aria-label="巡天波段"><option value="P/DSS2/color">DSS2 光學</option><option value="P/2MASS/color">2MASS 紅外</option><option value="P/allWISE/color">WISE 中紅外</option><option value="CDS/P/Finkbeiner">H-alpha</option><option value="P/GALEXGR6/AIS/color">GALEX 紫外</option></select></div>
 <div id="sim" class="glass" hidden><div><button id="flyb">自由飛行</button><button id="playb">暫停</button><button id="t0">歸零</button><button id="infob">資訊</button></div>
@@ -437,6 +467,22 @@ const clock=new THREE.Clock();let tick=0;
   spin.forEach(s=>s.obj.rotateY(dt*s.v));if(mode==='real')return;
   renderer.render(mode==='earth'?sky:space,cam);
 })();
+// ===== 響應式版面：只換版面，不重載、不重設狀態 =====
+const landMQ=matchMedia('(orientation:landscape) and (max-height:540px)');
+function layout(){const pad=$('pad');(landMQ.matches?document.body:$('sim')).appendChild(pad);held.clear();resize()}
+landMQ.addEventListener?landMQ.addEventListener('change',layout):landMQ.addListener(layout);
+addEventListener('orientationchange',()=>setTimeout(resize,250));
+if(window.visualViewport)visualViewport.addEventListener('resize',resize);
+new MutationObserver(()=>document.body.classList.toggle('flying',!$('pad').hidden)).observe($('pad'),{attributes:true,attributeFilter:['hidden']});
+layout();
+// 快捷鍵 1/2/3
+addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.target.isContentEditable||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+  const m={'1':'earth','2':'real','3':'space'}[e.key];if(m)setMode(m)});
+// 滑鼠提示
+const TIPS={mEarth:'地面觀星（快捷鍵 1）',mReal:'真實巡天影像（快捷鍵 2）',mSpace:'太空 3D（快捷鍵 3）',q:'輸入編號後按 Enter',ftype:'依類型篩選',fmag:'只顯示亮於此星等的天體',site:'選擇觀測地點',lat:'緯度，北正南負',lon:'經度，東正西負',elev:'觀測海拔，影響消光與極限星等',seeon:'開關大氣擾動',see:'擾動強度',when:'觀測日期時間',rate:'天球時間流速',now:'回到現在時刻',flyb:'切換環繞／自由飛行（WASD 移動，E/Q 升降）',playb:'暫停或播放時間演化',t0:'模擬時間歸零',infob:'顯示資訊卡',speed:'時間演化速度',ringon:'顯示尺度參考圈',band:'切換巡天波段',close:'收起資訊卡',retry:'重新載入真實影像'};
+const PADTIP={f:'前進（W）',b:'後退（S）',l:'左移（A）',r:'右移（D）',u:'上升（E）',n:'下降（Q）'};
+document.addEventListener('pointerover',e=>{const t=e.target.closest('button,input,select,a');if(!t||t.title)return;
+  const tip=TIPS[t.id]||PADTIP[t.dataset.k]||(t.dataset.m?'切換到'+t.textContent:t.tagName==='A'?'在新分頁開啟 '+t.textContent:t.closest('#results,.lab')||t.classList.contains('lab')?'選取 '+t.textContent:'');if(tip)t.title=tip});
 </script>
 </body>
 </html>
