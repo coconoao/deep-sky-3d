@@ -5,193 +5,898 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>三維深空天體探索 v8 — 天文推廣與學術參考</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:#030615;color:#e8ecfa;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow:hidden}
+:root{
+  --st:env(safe-area-inset-top,0px);
+  --sb:env(safe-area-inset-bottom,0px);
+  --sl:env(safe-area-inset-left,0px);
+  --sr:env(safe-area-inset-right,0px);
+  --accent:#ffd27a;
+  --glass-bg:rgba(14,21,48,.78);
+  --glass-bd:rgba(170,190,255,.24);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;height:100dvh;overflow:hidden;background:#030615;color:#e8ecfa;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
 canvas{position:fixed;inset:0;touch-action:none;cursor:grab}
-.glass{position:fixed;z-index:3;background:rgba(18,26,58,.62);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(170,190,255,.2);border-radius:16px}
-button{font:inherit;color:inherit;background:none;border:0;border-radius:10px;padding:7px 12px;cursor:pointer}
-button:focus-visible{outline:2px solid #ffd27a}
-#modes{top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;padding:4px;white-space:nowrap}
-#modes button.on,#list button.on,#catTabs button.on{background:#ffd27a;color:#171203;font-weight:600}
-#aboutb{top:calc(10px + env(safe-area-inset-top));right:12px;padding:7px 12px;font-size:12px;z-index:4;white-space:nowrap}
-#timeBar{top:calc(56px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:5px 10px;font-size:12px;z-index:4;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 24px)}
-#timeBar button{background:rgba(255,255,255,.12);padding:4px 9px;font-size:12px;border-radius:8px;white-space:nowrap}
-#timeBar button.on{background:#ffd27a;color:#171203}
-#timeBar input[type=datetime-local],#timeBar select{width:auto;font-size:12px;padding:3px 6px;border-radius:7px;background:#111a3a;color:inherit;border:1px solid #45527f}
-#timeBar label{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
-#timeBar #lstMini{opacity:.78;font-size:11px;white-space:nowrap}
-#list{left:12px;top:72px;bottom:12px;width:236px;overflow:auto;padding:8px;display:flex;flex-direction:column;gap:5px}
-#list button{display:block;width:100%;text-align:left;padding:6px 10px}
-#list small{display:block;opacity:.72;font-size:11px}
-#catTabs{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
-#catTabs button{text-align:center;padding:4px 2px;font-size:11px;background:rgba(255,255,255,.08);border-radius:7px;white-space:nowrap}
+.glass{position:fixed;z-index:3;background:var(--glass-bg);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--glass-bd);border-radius:16px;box-shadow:0 8px 28px rgba(0,0,0,.38)}
+button{font:inherit;color:inherit;background:none;border:0;border-radius:10px;padding:8px 12px;cursor:pointer;min-height:40px;touch-action:manipulation}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+input,select{font:inherit;font-size:14px;width:100%;background:#101938;color:inherit;border:1px solid #45527f;border-radius:9px;padding:7px 9px;min-height:40px}
+input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--accent);flex-shrink:0}
+input[type=range]{padding:0;min-height:34px;background:transparent;border:0;accent-color:var(--accent)}
+[hidden]{display:none!important}
+kbd{display:none}
+
+/* 單一主選單按鈕（全畫面常駐唯一頂部控制） */
+#navToggle{
+  top:calc(10px + var(--st));
+  left:calc(10px + var(--sl));
+  z-index:12;
+  min-height:44px;
+  min-width:96px;
+  padding:0 15px;
+  font-size:14px;
+  font-weight:600;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  border-radius:999px;
+  background:rgba(16,24,56,.82);
+  border:1px solid rgba(255,210,122,.42);
+  letter-spacing:.02em;
+}
+#navToggle.open{background:var(--accent);color:#171203;border-color:var(--accent)}
+#navBackdrop{position:fixed;inset:0;z-index:10;background:rgba(3,6,21,.34);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+
+/* 拉開後的主選單抽屜（含模式、天體列表、觀測設定、時間控制、真實比例、巡天波段、來源方法） */
+#navDrawer{
+  top:calc(62px + var(--st));
+  left:calc(10px + var(--sl));
+  width:min(420px,calc(100vw - 20px - var(--sl) - var(--sr)));
+  max-height:calc(100dvh - 74px - var(--st) - var(--sb));
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  z-index:11;
+  padding:12px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.panelHead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:6px;border-bottom:1px solid rgba(170,190,255,.16)}
+.panelHead strong{font-size:14px;color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iconClose{min-width:38px;min-height:38px;padding:4px 10px;border-radius:9px;background:rgba(255,255,255,.1);font-size:14px;flex-shrink:0}
+.navSection{display:flex;flex-direction:column;gap:6px}
+.navLabel{font-size:11.5px;opacity:.72;letter-spacing:.04em}
+#modes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#modes button,.navGrid button,#timeBar button,.navActionBtn{
+  background:rgba(255,255,255,.1);
+  border:1px solid rgba(170,190,255,.14);
+  font-size:13px;
+  padding:8px 6px;
+  min-height:42px;
+  white-space:nowrap;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:3px;
+}
+#modes button.on,#list button.on,#catTabs button.on,#timeToggle.on,#timeBar button.on,#interHud button.on,.navGrid button.on{
+  background:var(--accent);
+  color:#171203;
+  font-weight:600;
+  border-color:var(--accent);
+}
+.navGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.navToggleRow{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.06);border-radius:10px;padding:6px 10px;min-height:42px}
+.navToggleRow label{display:flex;align-items:center;gap:8px;font-size:13px;width:100%;cursor:pointer}
+#bands{display:flex;align-items:center;gap:8px}
+#bands label{width:auto;white-space:nowrap;flex-shrink:0}
+#bands select{flex:1;min-width:0}
+
+/* 選單內可展開的時間控制區塊（不再遮擋主畫面） */
+#timeBar{
+  display:flex;
+  flex-direction:column;
+  gap:7px;
+  padding:10px;
+  border-radius:12px;
+  background:rgba(8,14,34,.72);
+  border:1px solid rgba(170,190,255,.18);
+  font-size:13px;
+}
+#timeBar .tbRow{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+#timeBar .tbRow > button{flex:1;min-width:86px;min-height:40px;font-size:12.5px}
+#timeBar .tbField{display:grid;grid-template-columns:auto 1fr;gap:6px;align-items:center}
+#timeBar .tbField span{font-size:12px;opacity:.75;white-space:nowrap}
+#timeBar #lstMini{opacity:.75;font-size:11.5px;text-align:right}
+
+/* 天體清單抽屜（可收合、不常駐遮半屏） */
+#list{
+  left:calc(10px + var(--sl));
+  top:calc(62px + var(--st));
+  bottom:calc(10px + var(--sb));
+  width:min(320px,calc(100vw - 20px - var(--sl) - var(--sr)));
+  z-index:9;
+  padding:10px;
+  display:none;
+  flex-direction:column;
+  gap:6px;
+  overflow:hidden;
+}
+#list.open{display:flex}
+#list button{display:block;width:100%;text-align:left;padding:8px 10px;min-height:42px}
+#list small{display:block;opacity:.72;font-size:11.5px}
+#catTabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+#catTabs button{text-align:center;padding:5px 2px;min-height:38px;font-size:12px;background:rgba(255,255,255,.08);border-radius:8px;white-space:nowrap;display:flex;align-items:center;justify-content:center}
 #dsoFilters{display:flex;flex-direction:column;gap:4px}
-#results{flex:1;min-height:120px;overflow:auto}
-#starOpts{border-top:1px solid rgba(170,190,255,.18);padding-top:6px;font-size:11px}
-#starOpts summary{cursor:pointer;opacity:.85;margin-bottom:4px}
+#dsoFilters label{font-size:12px;display:flex;align-items:center;gap:8px}
+#dsoFilters label input[type=range]{flex:1}
+#statusRow{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11.5px;opacity:.8}
+#status{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#catCount{color:var(--accent);white-space:nowrap;flex-shrink:0}
+#results{flex:1;min-height:80px;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:2px}
+#results button{border-radius:9px;background:rgba(255,255,255,.03)}
+#starOpts{border-top:1px solid rgba(170,190,255,.18);padding-top:6px;font-size:12px}
+#starOpts summary{cursor:pointer;opacity:.85;padding:4px 0}
 #starOpts label{display:block;margin:4px 0}
-#starOpts button{background:rgba(255,255,255,.12);text-align:center;margin-top:4px;font-size:12px}
-#listFooter{font-size:10px;opacity:.68;line-height:1.45;border-top:1px solid rgba(170,190,255,.14);padding-top:5px}
-#info{right:12px;bottom:calc(12px + env(safe-area-inset-bottom));width:316px;padding:15px;font-size:13.5px;line-height:1.58}
-#info h2{font-size:18px;margin-bottom:4px}
-#info dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:8px 0}
-#info dt{opacity:.65}
+#starOpts button{background:rgba(255,255,255,.12);text-align:center;margin-top:4px;font-size:12.5px}
+#listFooter{font-size:10.5px;opacity:.62;line-height:1.4;border-top:1px solid rgba(170,190,255,.14);padding-top:5px}
+
+/* 觀測設定抽屜（可收合） */
+#cfg{
+  left:calc(10px + var(--sl));
+  top:calc(62px + var(--st));
+  width:min(320px,calc(100vw - 20px - var(--sl) - var(--sr)));
+  max-height:calc(100dvh - 76px - var(--st) - var(--sb));
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  z-index:9;
+  padding:12px;
+  font-size:13px;
+  display:none;
+  flex-direction:column;
+  gap:6px;
+}
+#cfg.open{display:flex}
+#cfg label{display:flex;flex-direction:column;gap:4px}
+#cfg label.inlineCheck{flex-direction:row;align-items:center;gap:8px;min-height:38px}
+
+/* 資訊卡面板（可收合，行動版不擋主畫面） */
+#info{
+  right:calc(10px + var(--sr));
+  bottom:calc(10px + var(--sb));
+  width:min(336px,calc(100vw - 20px - var(--sl) - var(--sr)));
+  max-height:calc(100dvh - 76px - var(--st) - var(--sb));
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  padding:14px;
+  font-size:13.5px;
+  line-height:1.56;
+  z-index:8;
+}
+#info .infoHead{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:4px}
+#info h2{font-size:17px;line-height:1.3}
+#info dl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:8px 0}
+#info dt{opacity:.65;white-space:nowrap}
+#info dd{min-width:0;word-break:break-word}
 #info .row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-#info .row button{background:rgba(255,255,255,.12);font-size:12px;padding:6px 10px}
+#info .row button{background:rgba(255,255,255,.12);font-size:12.5px;padding:6px 11px;min-height:38px}
 #info a{color:#8fd0ff}
-#menu{display:none;left:10px;top:calc(104px + env(safe-area-inset-top))}
-.lab{position:fixed;z-index:2;transform:translate(-50%,8px);font-size:12px;white-space:nowrap;text-shadow:0 1px 4px #000;padding:2px 6px}
+
+/* 太空 3D / 星際底部緊湊可收合控制列（平時只露細長尺規列 + 控制開關，不擋主畫面） */
+#sim,#interHud{
+  left:calc(10px + var(--sl));
+  bottom:calc(10px + var(--sb));
+  width:min(420px,calc(100vw - 20px - var(--sl) - var(--sr)));
+  padding:7px 10px;
+  font-size:12.5px;
+  z-index:5;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+.hudMini{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:32px}
+.hudScaleCol{flex:1;min-width:0}
+.hudToggleBtn{
+  background:rgba(255,255,255,.14);
+  border:1px solid rgba(170,190,255,.22);
+  border-radius:9px;
+  padding:4px 10px;
+  min-height:34px;
+  font-size:12px;
+  white-space:nowrap;
+  flex-shrink:0;
+}
+.hudBody{display:flex;flex-direction:column;gap:6px;max-height:52dvh;overflow-y:auto;padding-top:4px;border-top:1px solid rgba(170,190,255,.16)}
+#sim.collapsed .hudBody,#interHud.collapsed .hudBody{display:none}
+.hudBtnRow{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+#sim .hudBody button,#interHud .hudBody button{background:rgba(255,255,255,.12);padding:5px 10px;min-height:38px;touch-action:manipulation;user-select:none;font-size:12.5px;border-radius:8px}
+#sim .hudBody label,#interHud .hudBody label{display:inline-flex;align-items:center;gap:5px;min-height:36px;font-size:12.5px}
+#interHud input[type=range]{width:100%}
+#bar,#ibar{height:5px;border:2px solid var(--accent);border-top:0;margin-top:2px;transition:width .08s linear;max-width:160px}
+#scale,#iscaleTxt{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+#tinfo,#iinfo{font-size:11.5px;opacity:.78;line-height:1.4}
+.presets{display:flex;flex-wrap:wrap;gap:4px}
+.presets button{font-size:12px;padding:4px 9px!important;min-height:36px!important}
+
+/* 自由飛行方向鍵（獨立固定右下角，不隨 #sim 收合消失） */
+#pad{
+  position:fixed;
+  right:calc(10px + var(--sr));
+  bottom:calc(62px + var(--sb));
+  width:186px;
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:5px;
+  z-index:7;
+}
+#pad button{background:rgba(30,44,92,.85);border:1px solid rgba(170,190,255,.28);min-height:46px;font-size:14px;font-weight:600;touch-action:none;user-select:none}
+
+/* 標籤與真實影像層 */
+.lab{position:fixed;z-index:2;transform:translate(-50%,8px);font-size:12px;white-space:nowrap;text-shadow:0 1px 4px #000;padding:2px 6px;min-height:0;border:0}
 .lab.star{pointer-events:none;opacity:.55;z-index:1}
 .lab.ref{pointer-events:none;color:#9fd4ff;opacity:.78;font-size:11px;z-index:1}
 .lab.hz{pointer-events:none;color:#7dffb3;opacity:.85;font-size:11px;z-index:1}
-[hidden]{display:none!important}
-@media(max-width:700px){
-#menu{display:block}
-#aboutb{font-size:11px;padding:6px 8px;right:8px}
-#list{display:none;top:148px;bottom:42%;width:min(260px,82vw)}
-#list.open{display:flex}
-#info{left:8px;right:8px;width:auto;max-height:42vh;overflow:auto}
-#timeBar{gap:4px;padding:4px 6px;width:calc(100vw - 16px)}
-#timeBar input[type=datetime-local]{max-width:148px}
-#timeBar #lstMini{display:none}
-}
-#cfg{left:260px;top:110px;width:250px;padding:12px;max-height:calc(100% - 130px);overflow:auto;font-size:13px}
-#cfg label{display:block;margin-top:8px}input,select{font:inherit;font-size:14px;width:100%;background:#111a3a;color:inherit;border:1px solid #45527f;border-radius:8px;padding:4px 6px}
-input[type=checkbox]{width:auto}#cfgb{display:none;right:10px;top:calc(104px + env(safe-area-inset-top))}
-@media(max-width:700px){#cfgb{display:block}#cfg{display:none;left:8px;right:8px;width:auto;top:148px;max-height:50vh}#cfg.open{display:block}}
-.lab{border:0}
-#real,#aladin{position:fixed;inset:0;z-index:1}#realmsg{left:50%;top:45%;transform:translate(-50%,-50%);width:min(320px,90vw);padding:16px;text-align:center;z-index:4}
-#bands{left:260px;top:110px;padding:6px}
-@media(max-width:700px){#bands{left:auto;right:10px;top:calc(104px + env(safe-area-inset-top))}}
-#sim,#interHud{left:260px;bottom:12px;width:360px;padding:10px;font-size:12.5px}
-#sim button,#interHud button{background:rgba(255,255,255,.12);margin:0 4px 4px 0;padding:5px 9px;touch-action:none;user-select:none;font-size:12px}
-#interHud button.on{background:#ffd27a;color:#171203}
-#sim input[type=range],#interHud input[type=range]{width:140px;vertical-align:middle;padding:0}
-#bar,#ibar{height:6px;border:2px solid #ffd27a;border-top:0;margin-top:5px;transition:width .08s linear}
+#real,#aladin{position:fixed;inset:0;z-index:1}
+#realmsg{left:50%;top:45%;transform:translate(-50%,-50%);width:min(320px,90vw);padding:16px;text-align:center;z-index:4}
 .est-tag,.obs-tag,.sim-tag{display:inline-block;padding:0 5px;margin-left:4px;border-radius:6px;font-size:10.5px;vertical-align:middle;font-weight:500}
-.est-tag{background:rgba(255,210,122,.2);color:#ffd27a}
+.est-tag{background:rgba(255,210,122,.2);color:var(--accent)}
 .obs-tag{background:rgba(108,224,160,.2);color:#7cf0b0}
 .sim-tag{background:rgba(130,180,255,.2);color:#9cc4ff}
 .hz-badge{display:inline-block;padding:1px 6px;border-radius:6px;font-size:11px;background:rgba(70,220,140,.22);color:#7dffb3;margin-left:4px}
-.presets{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}
-.presets button{font-size:11.5px;padding:4px 8px!important;margin:0!important}
+
 /* 方法說明與引用彈窗 */
-#aboutModal{position:fixed;inset:0;z-index:20;background:rgba(3,6,21,.76);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:16px}
-#aboutBox{position:relative;width:min(760px,100%);max-height:88vh;overflow:auto;padding:22px 24px;font-size:13.5px;line-height:1.68;background:rgba(14,22,50,.94);border:1px solid rgba(170,190,255,.28);border-radius:18px}
-#aboutBox h2{font-size:20px;color:#ffd27a;margin-bottom:8px}
+#aboutModal{position:fixed;inset:0;z-index:20;background:rgba(3,6,21,.78);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:calc(12px + var(--st)) calc(12px + var(--sr)) calc(12px + var(--sb)) calc(12px + var(--sl))}
+#aboutBox{position:relative;width:min(760px,100%);max-height:100%;overflow:auto;padding:20px;font-size:13.5px;line-height:1.65;background:rgba(14,22,50,.95);border:1px solid rgba(170,190,255,.28);border-radius:18px}
+#aboutBox h2{font-size:19px;color:var(--accent);margin-bottom:8px}
 #aboutBox h3{font-size:15px;color:#9fd4ff;margin:14px 0 4px}
 #aboutBox ul{padding-left:18px;margin:4px 0}
 #aboutBox code{background:rgba(255,255,255,.08);padding:1px 5px;border-radius:5px;font-size:12px}
 #aboutBox pre{background:rgba(0,0,0,.35);border:1px solid rgba(170,190,255,.2);border-radius:10px;padding:10px;overflow:auto;font-size:12px;white-space:pre-wrap;margin:6px 0}
 #aboutBox .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-#aboutBox button{background:rgba(255,255,255,.14);padding:7px 14px;font-size:13px}
+#aboutBox button{background:rgba(255,255,255,.14);padding:8px 14px;font-size:13px;min-height:42px}
 #aboutBox a{color:#8fd0ff}
-@media(max-width:700px){#sim,#interHud{left:8px;right:8px;width:auto;bottom:calc(8px + env(safe-area-inset-bottom))}#info{z-index:5}#modes button{padding:7px 9px;font-size:13px}}
-</style>
-<style>
-kbd{display:none}
-@media (orientation:portrait) and (max-width:700px){#info{max-height:32vh}}
-@media (orientation:landscape) and (max-height:540px){
-:root{--w:min(224px,26vw);--l:max(8px,env(safe-area-inset-left));--r:max(8px,env(safe-area-inset-right))}
-button:not(.lab),select,input:not([type=checkbox]){min-height:36px}
-input[type=checkbox]{width:20px;height:20px}#sim label,#interHud label{display:inline-flex;align-items:center;min-height:34px;gap:5px}
-#modes{top:6px;padding:3px}#modes button{padding:4px 10px}
-#timeBar{top:46px;padding:3px 6px;font-size:11px}
-#menu{display:block;left:var(--l);top:6px;padding:6px 8px}#cfgb{display:block;left:calc(var(--l) + 92px);right:auto;top:6px;padding:6px 8px}
-#list,#cfg{display:none;left:var(--l);top:92px;bottom:8px;width:var(--w);max-height:none;z-index:6}
-#list.open{display:flex}#cfg.open{display:block}
-#info{left:auto;right:var(--r);top:46px;bottom:8px;width:var(--w);max-height:none;overflow:auto;padding:10px;font-size:12.5px}
-#sim,#interHud{left:var(--l);right:auto;top:92px;bottom:8px;width:var(--w);overflow:auto}#sim input[type=range],#interHud input[type=range]{width:100%}
-#bands{left:var(--l);right:auto;top:92px;width:var(--w)}
-#pad{position:fixed;right:var(--r);bottom:8px;width:var(--w);display:grid;grid-template-columns:repeat(3,1fr);gap:4px;z-index:7}
-#pad[hidden]{display:none}#pad button{background:rgba(40,52,100,.8);touch-action:none;user-select:none}
-body.flying #info{bottom:112px}
+
+/* ===== 三套 GUI 共用基礎樣式（電腦 / 平板 / 手機） ===== */
+.uiBadge{
+  display:inline-flex;
+  align-items:center;
+  padding:2px 7px;
+  border-radius:999px;
+  font-size:10.5px;
+  font-weight:600;
+  letter-spacing:.03em;
+  background:rgba(255,210,122,.16);
+  border:1px solid rgba(255,210,122,.35);
+  color:var(--accent);
+  white-space:nowrap;
+  flex-shrink:0;
 }
-@media (min-width:1024px) and (min-height:541px){
-kbd{display:inline-block;margin-left:5px;padding:0 4px;border:1px solid currentColor;border-radius:4px;font-size:10.5px;opacity:.7}
-#list{display:flex}#menu,#cfgb{display:none}
-#info{top:72px;bottom:12px;right:12px;width:316px;overflow:auto}
-#timeBar{left:260px;right:340px;transform:none;top:56px;max-width:none}
-#cfg{left:260px;right:340px;top:auto;bottom:12px;width:auto;max-height:30vh;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:4px 10px;align-items:end}
-#cfg label{margin:0}
-#sim,#interHud{left:260px;right:340px;width:auto;bottom:12px}
+
+/* 桌面版頂部模式列（僅 body.ui-desktop 顯示） */
+#desktopBar{
+  position:fixed;
+  top:0;
+  left:0;
+  right:0;
+  height:52px;
+  z-index:13;
+  display:none;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding:0 12px;
+  background:rgba(10,16,38,.86);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+  border-bottom:1px solid rgba(170,190,255,.22);
+  box-shadow:0 4px 20px rgba(0,0,0,.32);
+}
+#deskLeft,#deskCenter,#deskRight{display:flex;align-items:center;gap:6px;min-width:0}
+#deskLeft{flex-shrink:0}
+#deskCenter{flex:1;justify-content:center}
+#deskRight{flex-shrink:0}
+.deskBrand{font-size:13.5px;font-weight:700;color:var(--accent);white-space:nowrap;letter-spacing:.02em;padding:0 2px}
+#deskActions{display:flex;align-items:center;gap:5px}
+
+/* 平板版側邊快速收合標籤（僅 body.ui-tablet 顯示） */
+#tabletChips{
+  position:fixed;
+  top:calc(12px + var(--st));
+  right:calc(12px + var(--sr));
+  z-index:11;
+  display:none;
+  gap:8px;
+}
+#tabletChips button{
+  min-height:48px;
+  padding:0 16px;
+  border-radius:999px;
+  font-size:14.5px;
+  font-weight:600;
+  background:rgba(16,24,56,.86);
+  border:1px solid rgba(170,190,255,.32);
+  box-shadow:0 6px 20px rgba(0,0,0,.34);
+}
+
+/* 桌面版快捷鍵說明表與底部提示列 */
+#kbSheet{display:none}
+.kbGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 10px;font-size:12px}
+.kbItem{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 7px;border-radius:8px;background:rgba(255,255,255,.05)}
+.kbItem span{opacity:.82}
+#kbHintBar{
+  position:fixed;
+  bottom:8px;
+  left:50%;
+  transform:translateX(-50%);
+  z-index:4;
+  display:none;
+  align-items:center;
+  gap:10px;
+  padding:4px 12px;
+  border-radius:999px;
+  background:rgba(10,16,38,.72);
+  border:1px solid rgba(170,190,255,.18);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+  font-size:11.5px;
+  color:rgba(232,236,250,.82);
+  white-space:nowrap;
+  pointer-events:none;
+}
+#kbHintBar kbd{display:inline-block;padding:0 5px;margin:0 2px 0 0;border:1px solid rgba(255,210,122,.45);border-radius:4px;font-size:10.5px;color:var(--accent);opacity:1}
+
+/* =====================================================================
+ * 1) 電腦版 GUI (body.ui-desktop)
+ * 大螢幕滑鼠鍵盤：頂部模式列 + 左側常駐列表 + 右側並排資訊卡 + 快捷鍵提示
+ * 保留拉開式主選單 (#navToggle + #navDrawer)
+ * ===================================================================== */
+body.ui-desktop #desktopBar{display:flex}
+body.ui-desktop #kbHintBar{display:flex}
+body.ui-desktop #kbSheet{display:flex;flex-direction:column;gap:6px;border-top:1px solid rgba(170,190,255,.16);padding-top:8px}
+body.ui-desktop kbd{display:inline-block;margin-left:4px;padding:0 4px;border:1px solid currentColor;border-radius:4px;font-size:10.5px;opacity:.72}
+body.ui-desktop #navToggle{
+  position:static;
+  min-height:36px;
+  min-width:auto;
+  padding:0 12px;
+  font-size:13px;
+  box-shadow:none;
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+}
+body.ui-desktop #navBackdrop{
+  background:transparent;
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+}
+body.ui-desktop #navModesSection,
+body.ui-desktop #navGridPrimary,
+body.ui-desktop #navTimeAnchor{display:none}
+body.ui-desktop #navDrawer{
+  top:58px;
+  left:12px;
+  width:min(380px,calc(100vw - 24px));
+  max-height:calc(100dvh - 70px);
+  z-index:16;
+}
+body.ui-desktop #modes{
+  display:flex;
+  align-items:center;
+  gap:4px;
+}
+body.ui-desktop #modes button,
+body.ui-desktop #deskActions button{
+  min-height:34px;
+  padding:5px 11px;
+  font-size:12.5px;
+  border-radius:9px;
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(170,190,255,.16);
+  white-space:nowrap;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:3px;
+}
+body.ui-desktop #modes button.on,
+body.ui-desktop #deskActions button.on{
+  background:var(--accent);
+  color:#171203;
+  border-color:var(--accent);
+  font-weight:600;
+}
+body.ui-desktop #timeBar{
+  position:fixed;
+  top:58px;
+  right:12px;
+  width:316px;
+  z-index:16;
+  background:rgba(12,18,42,.92);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+  box-shadow:0 10px 30px rgba(0,0,0,.45);
+}
+body.ui-desktop #list{
+  left:10px;
+  top:62px;
+  bottom:12px;
+  width:272px;
+  z-index:8;
+}
+body.ui-desktop #cfg{
+  left:10px;
+  top:62px;
+  width:272px;
+  max-height:calc(100dvh - 74px);
+  z-index:9;
+}
+body.ui-desktop #info{
+  right:10px;
+  top:62px;
+  bottom:12px;
+  width:304px;
+  max-height:none;
+  z-index:8;
+}
+body.ui-desktop #sim,
+body.ui-desktop #interHud{
+  left:50%;
+  transform:translateX(-50%);
+  bottom:38px;
+  width:min(490px,calc(100vw - 60px));
+  z-index:6;
+}
+body.ui-desktop.desk-list-open.desk-info-open #sim,
+body.ui-desktop.desk-list-open.desk-info-open #interHud{
+  left:292px;
+  right:324px;
+  transform:none;
+  width:auto;
+  max-width:560px;
+  margin:0 auto;
+}
+body.ui-desktop.desk-list-open:not(.desk-info-open) #sim,
+body.ui-desktop.desk-list-open:not(.desk-info-open) #interHud{
+  left:292px;
+  right:12px;
+  transform:none;
+  width:auto;
+  max-width:540px;
+  margin:0 auto;
+}
+body.ui-desktop:not(.desk-list-open).desk-info-open #sim,
+body.ui-desktop:not(.desk-list-open).desk-info-open #interHud{
+  left:12px;
+  right:324px;
+  transform:none;
+  width:auto;
+  max-width:540px;
+  margin:0 auto;
+}
+body.ui-desktop #pad{
+  right:12px;
+  bottom:40px;
+  width:180px;
+}
+body.ui-desktop.desk-info-open #pad{
+  right:326px;
+}
+body.ui-desktop #list button{min-height:36px;padding:6px 9px;font-size:13px}
+body.ui-desktop #catTabs button{min-height:30px;font-size:11.5px}
+body.ui-desktop #sim .hudBody button,
+body.ui-desktop #interHud .hudBody button{min-height:32px;padding:4px 9px;font-size:12px}
+body.ui-desktop .presets button{min-height:28px!important;font-size:11.5px}
+
+@media (min-width:1280px){
+  body.ui-desktop #list,body.ui-desktop #cfg{width:292px}
+  body.ui-desktop #info{width:332px}
+  body.ui-desktop.desk-list-open.desk-info-open #sim,
+  body.ui-desktop.desk-list-open.desk-info-open #interHud{left:314px;right:354px;max-width:620px}
+  body.ui-desktop.desk-list-open:not(.desk-info-open) #sim,
+  body.ui-desktop.desk-list-open:not(.desk-info-open) #interHud{left:314px}
+  body.ui-desktop:not(.desk-list-open).desk-info-open #sim,
+  body.ui-desktop:not(.desk-list-open).desk-info-open #interHud{right:354px}
+  body.ui-desktop.desk-info-open #pad{right:354px}
+}
+
+/* =====================================================================
+ * 2) 平板版 GUI (body.ui-tablet)
+ * 中等寬度觸控：抽屜選單 + 可收合浮動面板 + 大觸控目標 (≥48px)
+ * ===================================================================== */
+body.ui-tablet #tabletChips{display:flex}
+body.ui-tablet #navToggle{
+  top:calc(12px + var(--st));
+  left:calc(12px + var(--sl));
+  min-height:48px;
+  min-width:112px;
+  padding:0 18px;
+  font-size:15px;
+}
+body.ui-tablet #navDrawer{
+  top:calc(12px + var(--st));
+  left:calc(12px + var(--sl));
+  bottom:calc(12px + var(--sb));
+  width:min(420px,54vw);
+  max-height:none;
+  padding:16px;
+  gap:14px;
+  border-radius:20px;
+}
+body.ui-tablet button:not(.lab),
+body.ui-tablet select,
+body.ui-tablet input:not([type=checkbox]):not([type=range]){
+  min-height:48px;
+  font-size:14.5px;
+}
+body.ui-tablet .iconClose{min-width:44px;min-height:44px;font-size:16px}
+body.ui-tablet input[type=checkbox]{width:24px;height:24px}
+body.ui-tablet input[type=range]{min-height:40px}
+body.ui-tablet input[type=range]::-webkit-slider-thumb{width:24px;height:24px}
+body.ui-tablet #modes{grid-template-columns:repeat(2,1fr);gap:8px}
+body.ui-tablet #modes button,
+body.ui-tablet .navGrid button,
+body.ui-tablet #timeBar button{min-height:50px;font-size:14.5px;border-radius:12px}
+body.ui-tablet .navGrid{gap:8px}
+body.ui-tablet .navToggleRow{min-height:50px;padding:8px 12px}
+body.ui-tablet #list{
+  left:calc(12px + var(--sl));
+  top:calc(70px + var(--st));
+  bottom:calc(12px + var(--sb));
+  width:min(368px,48vw);
+  padding:14px;
+  gap:8px;
+}
+body.ui-tablet #list button{min-height:48px;padding:10px 12px;font-size:14.5px}
+body.ui-tablet #catTabs{grid-template-columns:repeat(4,1fr);gap:6px}
+body.ui-tablet #catTabs button{min-height:44px;font-size:13px}
+body.ui-tablet #cfg{
+  left:calc(12px + var(--sl));
+  top:calc(70px + var(--st));
+  width:min(368px,48vw);
+  max-height:calc(100dvh - 82px - var(--st) - var(--sb));
+  padding:16px;
+  gap:10px;
+  font-size:14px;
+}
+body.ui-tablet #info{
+  right:calc(12px + var(--sr));
+  top:calc(70px + var(--st));
+  bottom:calc(12px + var(--sb));
+  width:min(368px,46vw);
+  max-height:none;
+  padding:16px;
+  font-size:14px;
+}
+body.ui-tablet #info .row button{min-height:46px;font-size:13.5px;padding:8px 14px}
+body.ui-tablet #sim,
+body.ui-tablet #interHud{
+  left:calc(12px + var(--sl));
+  bottom:calc(12px + var(--sb));
+  width:min(460px,58vw);
+  padding:10px 12px;
+}
+body.ui-tablet .hudToggleBtn{min-height:44px;padding:6px 14px;font-size:13.5px}
+body.ui-tablet #sim .hudBody button,
+body.ui-tablet #interHud .hudBody button{min-height:46px;font-size:13.5px;padding:8px 12px}
+body.ui-tablet .presets button{min-height:42px!important;font-size:13px;padding:6px 11px!important}
+body.ui-tablet #pad{
+  right:calc(12px + var(--sr));
+  bottom:calc(14px + var(--sb));
+  width:216px;
+  gap:7px;
+}
+body.ui-tablet #pad button{min-height:56px;font-size:16px;border-radius:12px}
+
+/* =====================================================================
+ * 3) 手機版 GUI (body.ui-mobile)
+ * 小螢幕直式 / 橫置：單一選單按鈕拉開、面板全屏抽屜互斥收合、不遮主畫面
+ * ===================================================================== */
+body.ui-mobile #navToggle{
+  top:calc(10px + var(--st));
+  left:calc(10px + var(--sl));
+  min-height:44px;
+  min-width:94px;
+  padding:0 14px;
+  font-size:14px;
+  z-index:12;
+  transition:opacity .15s ease;
+}
+body.ui-mobile.drawer-active #navToggle{
+  opacity:0;
+  pointer-events:none;
+}
+body.ui-mobile #navDrawer,
+body.ui-mobile #list,
+body.ui-mobile #cfg,
+body.ui-mobile #info{
+  inset:0;
+  top:0;
+  left:0;
+  right:0;
+  bottom:0;
+  width:100%;
+  height:100%;
+  height:100dvh;
+  max-height:none;
+  border-radius:0;
+  border:0;
+  z-index:14;
+  padding:calc(12px + var(--st)) calc(12px + var(--sr)) calc(14px + var(--sb)) calc(12px + var(--sl));
+  background:rgba(10,16,38,.96);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+}
+body.ui-mobile #navDrawer{gap:12px}
+body.ui-mobile #navDrawer .panelHead,
+body.ui-mobile #list .panelHead,
+body.ui-mobile #cfg .panelHead,
+body.ui-mobile #info .infoHead{
+  position:sticky;
+  top:0;
+  z-index:2;
+  background:rgba(10,16,38,.96);
+  padding:4px 0 10px;
+  margin-bottom:2px;
+  border-bottom:1px solid rgba(170,190,255,.18);
+}
+body.ui-mobile .iconClose{min-width:44px;min-height:44px;font-size:16px}
+body.ui-mobile #modes{grid-template-columns:repeat(2,1fr);gap:8px}
+body.ui-mobile #modes button,
+body.ui-mobile .navGrid button,
+body.ui-mobile #timeBar button{min-height:46px;font-size:14px}
+body.ui-mobile .navGrid{grid-template-columns:repeat(2,1fr);gap:8px}
+body.ui-mobile #sim,
+body.ui-mobile #interHud{
+  left:calc(8px + var(--sl));
+  right:calc(8px + var(--sr));
+  bottom:calc(8px + var(--sb));
+  width:auto;
+  padding:6px 10px;
+  z-index:6;
+}
+body.ui-mobile #sim:not(.collapsed),
+body.ui-mobile #interHud:not(.collapsed){
+  z-index:13;
+  background:rgba(10,16,38,.94);
+}
+body.ui-mobile #pad{
+  right:calc(8px + var(--sr));
+  bottom:calc(68px + var(--sb));
+  width:174px;
+  gap:5px;
+  z-index:7;
+}
+body.ui-mobile #pad button{min-height:44px;font-size:14px}
+body.ui-mobile.flying #sim.collapsed{right:auto;width:calc(100vw - 196px - var(--sl) - var(--sr))}
+body.ui-mobile #info .row button{min-height:44px;font-size:13.5px}
+
+/* 手機直式窄螢幕 */
+@media (max-width:359px){
+  body.ui-mobile #modes{grid-template-columns:1fr 1fr}
+  body.ui-mobile #catTabs{grid-template-columns:repeat(2,1fr)}
+}
+
+/* 手機橫置（矮螢幕 320–540px 高）：全屏抽屜改多欄排版避免過度捲動 */
+@media (orientation:landscape) and (max-height:540px){
+  body.ui-mobile #navToggle{top:calc(8px + var(--st));left:calc(8px + var(--sl));min-height:40px;font-size:13.5px}
+  body.ui-mobile #navDrawer,
+  body.ui-mobile #list,
+  body.ui-mobile #cfg,
+  body.ui-mobile #info{
+    padding:calc(8px + var(--st)) calc(12px + var(--sr)) calc(10px + var(--sb)) calc(12px + var(--sl));
+    gap:8px;
+  }
+  body.ui-mobile #modes{grid-template-columns:repeat(4,1fr)}
+  body.ui-mobile .navGrid{grid-template-columns:repeat(4,1fr)}
+  body.ui-mobile #modes button,
+  body.ui-mobile .navGrid button,
+  body.ui-mobile #timeBar button{min-height:40px;font-size:13px}
+  body.ui-mobile #catTabs{grid-template-columns:repeat(8,1fr);gap:4px}
+  body.ui-mobile #results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+  body.ui-mobile #info dl{grid-template-columns:auto 1fr auto 1fr;gap:4px 10px}
+  body.ui-mobile #sim,
+  body.ui-mobile #interHud{
+    left:calc(8px + var(--sl));
+    right:auto;
+    width:min(380px,calc(100vw - 16px - var(--sl) - var(--sr)));
+  }
+  body.ui-mobile #sim:not(.collapsed),
+  body.ui-mobile #interHud:not(.collapsed){
+    right:calc(8px + var(--sr));
+    width:auto;
+  }
+  body.ui-mobile .hudBody{max-height:56dvh}
+  body.ui-mobile #pad{bottom:calc(8px + var(--sb));right:calc(8px + var(--sr));width:162px}
+  body.ui-mobile #pad button{min-height:40px;font-size:13px}
+  body.ui-mobile.flying #sim.collapsed{width:min(320px,calc(100vw - 186px - var(--sl) - var(--sr)))}
 }
 </style>
 </head>
 <body>
-<nav id="modes" class="glass"><button id="mEarth" class="on">地面<kbd>1</kbd></button><button id="mReal">真實影像<kbd>2</kbd></button><button id="mSpace">太空 3D<kbd>3</kbd></button><button id="mInter">星際<kbd>4</kbd></button></nav>
-<button id="aboutb" class="glass">來源・方法</button>
-<!-- 全站單一共用時間控制列（地面星象、太陽系、衛星、彗星、S星、系外行星與銀河差速自轉共用） -->
-<div id="timeBar" class="glass" role="region" aria-label="全站時間控制">
-  <button id="tPlay">暫停</button>
-  <input id="when" type="datetime-local" aria-label="日期時間">
-  <select id="rate" aria-label="時間流速">
-    <option value="0">暫停</option>
-    <option value="1" selected>即時</option>
-    <option value="60">1 分/秒</option>
-    <option value="600">10 分/秒</option>
-    <option value="3600">1 小時/秒</option>
-    <option value="86400">1 天/秒</option>
-    <option value="2592000">30 天/秒</option>
-    <option value="31557600">1 年/秒</option>
-    <option value="315576000">10 年/秒</option>
-    <option value="315576000000">1 萬年/秒</option>
-    <option value="31557600000000">100 萬年/秒</option>
-    <option value="315576000000000">1000 萬年/秒</option>
-    <option value="-3600">−1 小時/秒</option>
-    <option value="-31557600">−1 年/秒</option>
-    <option value="-31557600000000">−100 萬年/秒</option>
-  </select>
-  <button id="now">現在</button>
-  <button id="t0">演化歸零</button>
-  <label id="truesizeWrap" hidden><input id="truesize" type="checkbox"> 真實比例</label>
-  <span id="lstMini"></span>
+<!-- 桌面版頂部模式列（ui-desktop 時 JS 將共用控制項移入此列，並保留 #navToggle 拉開選單） -->
+<header id="desktopBar" role="banner" aria-label="頂部模式列">
+  <div id="deskLeft">
+    <span class="deskBrand">三維深空 v8</span>
+    <span id="uiBadgeDesk" class="uiBadge">電腦版</span>
+  </div>
+  <div id="deskCenter"></div>
+  <div id="deskRight">
+    <div id="deskActions"></div>
+  </div>
+</header>
+<!-- 平板版快速收合邊緣按鈕（僅 ui-tablet 且對應面板收合時顯示） -->
+<div id="tabletChips" aria-label="平板快速面板">
+  <button id="tabListChip" type="button">列表</button>
+  <button id="tabInfoChip" type="button">資訊</button>
+</div>
+<!-- 桌面版底部快捷鍵提示（僅 ui-desktop 顯示） -->
+<div id="kbHintBar" aria-hidden="true">
+  <span><kbd>1</kbd>–<kbd>4</kbd> 模式</span>
+  <span><kbd>L</kbd> 列表</span>
+  <span><kbd>I</kbd> 資訊</span>
+  <span><kbd>T</kbd> 時間</span>
+  <span><kbd>M</kbd> 選單</span>
+  <span><kbd>F</kbd> 飛行</span>
+  <span><kbd>/</kbd> 搜尋</span>
+  <span><kbd>Esc</kbd> 收合</span>
+</div>
+<!-- 唯一頂部主選單按鈕（手機/平板）與拉開式選單按鈕（三套皆保留） -->
+<button id="navToggle" class="glass" type="button" aria-expanded="false" aria-controls="navDrawer">☰ 選單</button>
+<div id="navBackdrop" hidden></div>
+<div id="navDrawer" class="glass" hidden role="region" aria-label="主選單">
+  <div class="panelHead">
+    <div style="display:flex;align-items:center;gap:6px;min-width:0">
+      <strong>三維深空天體探索 v8</strong>
+      <span id="uiBadge" class="uiBadge">電腦版</span>
+    </div>
+    <button id="navClose" class="iconClose" type="button" aria-label="收合選單">✕</button>
+  </div>
+  <div class="navSection" id="navModesSection">
+    <div class="navLabel">視角模式</div>
+    <nav id="modes">
+      <button id="mEarth" class="on" type="button">地面<kbd>1</kbd></button>
+      <button id="mReal" type="button">真實影像<kbd>2</kbd></button>
+      <button id="mSpace" type="button">太空 3D<kbd>3</kbd></button>
+      <button id="mInter" type="button">星際<kbd>4</kbd></button>
+    </nav>
+  </div>
+  <div class="navSection" id="navActionsSection">
+    <div class="navLabel">功能與面板</div>
+    <div class="navGrid" id="navGridPrimary">
+      <button id="menu" type="button">天體列表<kbd>L</kbd></button>
+      <button id="cfgb" type="button">觀測設定</button>
+      <button id="timeToggle" type="button" aria-expanded="false" aria-controls="timeBar">時間控制<kbd>T</kbd></button>
+      <button id="aboutb" type="button">來源・方法</button>
+    </div>
+    <div class="navToggleRow" id="truesizeWrap" hidden>
+      <label><input id="truesize" type="checkbox"> 真實比例（距離與半徑還原真實比例）</label>
+    </div>
+    <div class="navToggleRow" id="bands" hidden>
+      <label for="band">巡天波段</label>
+      <select id="band" aria-label="巡天波段"><option value="P/DSS2/color">DSS2 光學</option><option value="P/2MASS/color">2MASS 紅外</option><option value="P/allWISE/color">WISE 中紅外</option><option value="CDS/P/Finkbeiner">H-alpha</option><option value="P/GALEXGR6/AIS/color">GALEX 紫外</option></select>
+    </div>
+    <div class="navGrid" id="navGridSecondary">
+      <button id="quickInfo" type="button">資訊卡<kbd>I</kbd></button>
+      <button id="hudToggle" type="button" hidden>視角控制列</button>
+    </div>
+  </div>
+  <div id="navTimeAnchor">
+    <!-- 全站單一共用時間控制（電腦版彈出於頂列下方，平板/手機收合於選單內） -->
+    <div id="timeBar" role="region" aria-label="全站時間控制" hidden>
+      <div class="tbRow">
+        <button id="tPlay" type="button">暫停</button>
+        <button id="now" type="button">現在</button>
+        <button id="t0" type="button">演化歸零</button>
+      </div>
+      <label class="tbField"><span>日期</span><input id="when" type="datetime-local" aria-label="日期時間"></label>
+      <label class="tbField"><span>流速</span><select id="rate" aria-label="時間流速">
+        <option value="0">暫停</option>
+        <option value="1" selected>即時</option>
+        <option value="60">1 分/秒</option>
+        <option value="600">10 分/秒</option>
+        <option value="3600">1 小時/秒</option>
+        <option value="86400">1 天/秒</option>
+        <option value="2592000">30 天/秒</option>
+        <option value="31557600">1 年/秒</option>
+        <option value="315576000">10 年/秒</option>
+        <option value="315576000000">1 萬年/秒</option>
+        <option value="31557600000000">100 萬年/秒</option>
+        <option value="315576000000000">1000 萬年/秒</option>
+        <option value="-3600">−1 小時/秒</option>
+        <option value="-31557600">−1 年/秒</option>
+        <option value="-31557600000000">−100 萬年/秒</option>
+      </select></label>
+      <span id="lstMini"></span>
+    </div>
+  </div>
+  <!-- 桌面版快捷鍵一覽（僅 ui-desktop 顯示） -->
+  <div id="kbSheet">
+    <div class="navLabel">鍵盤快捷鍵（電腦版）</div>
+    <div class="kbGrid">
+      <div class="kbItem"><span>切換模式</span><kbd>1</kbd>–<kbd>4</kbd></div>
+      <div class="kbItem"><span>天體列表</span><kbd>L</kbd></div>
+      <div class="kbItem"><span>資訊卡</span><kbd>I</kbd></div>
+      <div class="kbItem"><span>時間控制</span><kbd>T</kbd></div>
+      <div class="kbItem"><span>主選單</span><kbd>M</kbd></div>
+      <div class="kbItem"><span>自由飛行</span><kbd>F</kbd></div>
+      <div class="kbItem"><span>飛行移動</span><kbd>WASD</kbd></div>
+      <div class="kbItem"><span>飛行升降</span><kbd>E</kbd>/<kbd>Q</kbd></div>
+      <div class="kbItem"><span>搜尋天體</span><kbd>/</kbd></div>
+      <div class="kbItem"><span>收合面板</span><kbd>Esc</kbd></div>
+    </div>
+  </div>
 </div>
 <div id="real" hidden><div id="aladin"></div><div id="realmsg" class="glass"></div></div>
-<div id="bands" class="glass" hidden><select id="band" aria-label="巡天波段"><option value="P/DSS2/color">DSS2 光學</option><option value="P/2MASS/color">2MASS 紅外</option><option value="P/allWISE/color">WISE 中紅外</option><option value="CDS/P/Finkbeiner">H-alpha</option><option value="P/GALEXGR6/AIS/color">GALEX 紫外</option></select></div>
-<div id="sim" class="glass" hidden><div><button id="flyb">自由飛行</button><button id="infob">資訊</button><button id="galSpinBtn" title="切換至 1000 萬年/秒觀察銀河差速自轉">看銀河自轉</button><label style="margin-left:6px"><input id="ringon" type="checkbox" checked> 尺度圈</label><label style="margin-left:6px"><input id="refonSpace" type="checkbox" checked> 參考結構</label></div>
-<div id="bar"></div><div id="scale"></div><small id="tinfo"></small><small id="truenote" style="display:block;color:#ffd27a"></small>
-<div id="pad" hidden><button data-k="f">前</button><button data-k="b">後</button><button data-k="l">左</button><button data-k="r">右</button><button data-k="u">上</button><button data-k="n">下</button></div></div>
+<div id="sim" class="glass" hidden>
+  <div class="hudMini">
+    <div class="hudScaleCol"><div id="bar"></div><div id="scale"></div></div>
+    <button id="simToggle" class="hudToggleBtn" type="button" aria-expanded="true">控制 ▾</button>
+  </div>
+  <div class="hudBody">
+    <div class="hudBtnRow"><button id="flyb" type="button">自由飛行</button><button id="infob" type="button">資訊</button><button id="galSpinBtn" type="button" title="切換至 1000 萬年/秒觀察銀河差速自轉">看銀河自轉</button><label><input id="ringon" type="checkbox" checked> 尺度圈</label><label><input id="refonSpace" type="checkbox" checked> 參考結構</label></div>
+    <small id="tinfo"></small><small id="truenote" style="display:block;color:#ffd27a"></small>
+  </div>
+</div>
+<div id="pad" hidden><button data-k="f" type="button">前</button><button data-k="b" type="button">後</button><button data-k="l" type="button">左</button><button data-k="r" type="button">右</button><button data-k="u" type="button">上</button><button data-k="n" type="button">下</button></div>
 <!-- 星際視角控制列（太陽系結構已併入星際尺度階梯，與太空 3D 共用同一宇宙場景） -->
 <div id="interHud" class="glass" hidden>
-<div><button id="coordb" class="on">銀河座標</button><button id="sunb">太陽系</button><button id="gotob">飛向選取</button><button id="iinfob">資訊</button><label style="margin-left:4px"><input id="refon" type="checkbox" checked> 參考結構</label></div>
-<div class="presets"><button data-sc="earth">地面</button><button data-sc="solin">內太陽系</button><button data-sc="solout">外太陽系</button><button data-sc="near">太陽近鄰</button><button data-sc="bubble">本地泡</button><button data-sc="orion">獵戶臂</button><button data-sc="mw">銀河系</button><button data-sc="sgra">人馬座 A*</button><button data-sc="obj">單一天體</button></div>
-<label>連續尺度 <input id="iscale" type="range" min="0" max="100" step="0.2" value="58"></label>
-<div id="ibar"></div><div id="iscaleTxt"></div><small id="iinfo"></small>
+  <div class="hudMini">
+    <div class="hudScaleCol"><div id="ibar"></div><div id="iscaleTxt"></div></div>
+    <button id="interToggle" class="hudToggleBtn" type="button" aria-expanded="true">控制 ▾</button>
+  </div>
+  <div class="hudBody">
+    <div class="hudBtnRow"><button id="coordb" class="on" type="button">銀河座標</button><button id="sunb" type="button">太陽系</button><button id="gotob" type="button">飛向選取</button><button id="iinfob" type="button">資訊</button><label><input id="refon" type="checkbox" checked> 參考結構</label></div>
+    <div class="presets"><button data-sc="earth" type="button">地面</button><button data-sc="solin" type="button">內太陽系</button><button data-sc="solout" type="button">外太陽系</button><button data-sc="near" type="button">太陽近鄰</button><button data-sc="bubble" type="button">本地泡</button><button data-sc="orion" type="button">獵戶臂</button><button data-sc="mw" type="button">銀河系</button><button data-sc="sgra" type="button">人馬座 A*</button><button data-sc="obj" type="button">單一天體</button></div>
+    <label style="flex-direction:column;align-items:stretch;gap:2px">連續尺度 <input id="iscale" type="range" min="0" max="100" step="0.2" value="58"></label>
+    <small id="iinfo"></small>
+  </div>
 </div>
-<button id="menu" class="glass">天體列表</button>
-<aside id="list" class="glass">
-  <input id="q" placeholder="搜尋 M31、TRAPPIST、哈雷、韋伯" aria-label="搜尋天體">
+<aside id="list" class="glass" aria-label="天體列表">
+  <div class="panelHead">
+    <strong>天體列表</strong>
+    <button id="listClose" class="iconClose" type="button" aria-label="收合天體列表">✕</button>
+  </div>
+  <input id="q" placeholder="搜尋 M31、比鄰星、TRAPPIST、哈雷、韋伯" aria-label="搜尋天體">
   <div id="catTabs" role="tablist" aria-label="天體分類">
-    <button data-cat="全部" class="on">全部</button>
-    <button data-cat="深空">深空</button>
-    <button data-cat="太陽系">太陽系</button>
-    <button data-cat="衛星">衛星</button>
-    <button data-cat="彗星">彗星</button>
-    <button data-cat="探測器">探測器</button>
-    <button data-cat="恆星">恆星</button>
-    <button data-cat="系外行星">系外行星</button>
+    <button data-cat="全部" class="on" type="button">全部</button>
+    <button data-cat="深空" type="button">深空</button>
+    <button data-cat="太陽系" type="button">太陽系</button>
+    <button data-cat="衛星" type="button">衛星</button>
+    <button data-cat="彗星" type="button">彗星</button>
+    <button data-cat="探測器" type="button">探測器</button>
+    <button data-cat="恆星" type="button">恆星</button>
+    <button data-cat="系外行星" type="button">系外行星</button>
   </div>
   <div id="dsoFilters">
     <select id="ftype" aria-label="深空子類型"><option value="">全部深空類型</option><option>星系</option><option>星雲</option><option>球狀星團</option><option>疏散星團</option><option>行星狀星雲</option><option>超新星遺跡</option><option>其他</option></select>
     <label>星等上限 <span id="fmagv">11</span><input id="fmag" type="range" min="4" max="20" value="11"></label>
   </div>
-  <small id="status"></small>
+  <div id="statusRow"><small id="status"></small><small id="catCount"></small></div>
   <div id="results"></div>
   <details id="starOpts">
     <summary>恆星資料庫（HYG / 顯示設定）</summary>
     <label>恆星數量上限 <span id="scapv"></span><input id="scap" type="range" min="1000" max="120000" step="1000" value="120000"></label>
     <label>極限星等 <span id="slimv">7.0</span><input id="slim" type="range" min="3" max="12" step="0.5" value="7"></label>
-    <button id="hygb">載入 HYG 12 萬星</button>
+    <button id="hygb" type="button">載入 HYG 12 萬星</button>
     <small id="sinfo"></small>
   </details>
   <div id="listFooter">資料來源：OpenNGC · HYG v4.1 · Aladin/DSS2 · Sharpless · JPL · NASA Exoplanet</div>
 </aside>
-<button id="cfgb" class="glass">觀測設定</button>
-<section id="cfg" class="glass"><label>觀測地點<select id="site"></select></label><label>緯度（北正）<input id="lat" type="number" step="0.001"></label><label>經度（東正）<input id="lon" type="number" step="0.001"></label>
-<label>海拔 0–5000 m<input id="elev" type="range" min="0" max="5000" step="5"></label><small id="atm"></small>
-<label><input id="seeon" type="checkbox" checked> 大氣擾動</label><input id="see" type="range" min="0" max="1" step="0.05" value="0.3" aria-label="擾動強度">
-<small id="lst"></small></section>
+<section id="cfg" class="glass" aria-label="觀測設定">
+  <div class="panelHead">
+    <strong>觀測設定</strong>
+    <button id="cfgClose" class="iconClose" type="button" aria-label="收合觀測設定">✕</button>
+  </div>
+  <label>觀測地點<select id="site"></select></label>
+  <label>緯度（北正）<input id="lat" type="number" step="0.001"></label>
+  <label>經度（東正）<input id="lon" type="number" step="0.001"></label>
+  <label>海拔 0–5000 m<input id="elev" type="range" min="0" max="5000" step="5"></label>
+  <small id="atm"></small>
+  <label class="inlineCheck"><input id="seeon" type="checkbox" checked> 大氣擾動</label>
+  <input id="see" type="range" min="0" max="1" step="0.05" value="0.3" aria-label="擾動強度">
+  <small id="lst"></small>
+</section>
 <section id="info" class="glass" hidden></section>
 <!-- 學術參考、資料來源、方法說明與引用方式 -->
 <div id="aboutModal" hidden role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
@@ -591,7 +1296,7 @@ function initReal(){
   s.onload=()=>A.init.then(()=>{clearTimeout(timer);$('aladin').replaceChildren();aladin=A.aladin('#aladin',{survey:$('band').value,cooFrame:'ICRSd',fov:2,showCooGridControl:true});$('realmsg').hidden=true;loading=false;gotoReal()}).catch(fail);
   document.head.appendChild(s);
 }
-$('band').onchange=()=>{if(aladin)aladin.setImageSurvey($('band').value)};
+$('band').onchange=()=>{if(aladin)aladin.setImageSurvey($('band').value);closeNav()};
 function links(o){
   const ra=(o.ra*15).toFixed(5),id=o.id.replace(/^SH2-/,'Sh 2-');
   return [['ESASky',`https://sky.esa.int/esasky/?target=${ra}%20${o.dec.toFixed(5)}&fov=1&cooframe=J2000`],['SIMBAD',`https://simbad.cds.unistra.fr/simbad/sim-id?Ident=${encodeURIComponent(id)}`],['Stellarium Web',`https://stellarium-web.org/skysource/${encodeURIComponent(id)}`]].map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join('　');
@@ -954,7 +1659,7 @@ get('https://cdn.jsdelivr.net/npm/d3-celestial@0.7.35/data/stars.6.json').then(t
   bright=skyPoints(JSON.parse(t).features.map(f=>starAt(f.geometry.coordinates[0]*RAD,f.geometry.coordinates[1]*RAD,+f.properties.mag)),0)}).catch(()=>{});
 const groupColor={'星系':'#ffd27a','行星狀星雲':'#5ff0c8','球狀星團':'#ffe9b0','疏散星團':'#a9c4ff','超新星遺跡':'#ff9a4d','星雲':'#ff6f98','其他':'#999999'};
 let shown=[],curCat='全部';
-const BODY_CAT=b=>b.cat||(b.exoHost||b.isExo?'系外行星':b.isBH?'恆星':b.star?'恆星':b.craft?'探測器':b.comet?'彗星':b.parent?'衛星':'太陽系');
+const BODY_CAT=b=>b.cat||(b.isExo?'系外行星':b.exoHost||b.isExoHost?'恆星':b.isBH?'深空':b.star?'恆星':b.craft?'探測器':b.comet?'彗星':b.parent?'衛星':'太陽系');
 function matchCat(b,cat){return cat==='全部'||BODY_CAT(b)===cat}
 function syncFilterUI(){
   const showDso=curCat==='全部'||curCat==='深空';
@@ -973,20 +1678,23 @@ function refresh(){
   const out=[];
   // 合併深空天體與鄰近太空（太陽系/衛星/彗星/探測器/恆星/系外行星/人馬座A*）
   const bodyList=typeof BODIES!=='undefined'?BODIES:[];
-  if(q||curCat!=='深空'){
-    const bs=bodyList.filter(b=>{
-      if(!q&&!matchCat(b,curCat))return false;
-      if(!q)return true;
-      return b.name.toLowerCase().includes(rawQ)||(b.en&&b.en.toLowerCase().includes(rawQ))||(b.type&&b.type.toLowerCase().includes(rawQ))||(b.parent&&b.parent.toLowerCase().includes(rawQ))||(b.alias&&b.alias.toLowerCase().includes(rawQ));
-    });
-    if(curCat!=='深空')bs.forEach(b=>out.push({kind:'body',b}));
-  }
+  const bs=bodyList.filter(b=>{
+    if(!q&&!matchCat(b,curCat))return false;
+    if(!q)return true;
+    return b.name.toLowerCase().includes(rawQ)||(b.en&&b.en.toLowerCase().includes(rawQ))||(b.type&&b.type.toLowerCase().includes(rawQ))||(b.shortType&&b.shortType.toLowerCase().includes(rawQ))||(b.parent&&b.parent.toLowerCase().includes(rawQ))||(b.alias&&b.alias.toLowerCase().includes(rawQ))||BODY_CAT(b).includes(rawQ);
+  });
+  bs.forEach(b=>out.push({kind:'body',b}));
   if(curCat==='全部'||curCat==='深空'||q){
     const ds=q?CAT.filter(o=>norm(o.id).startsWith(q)||norm(o.name||'').includes(q)).sort((a,b)=>(norm(b.id)===q)-(norm(a.id)===q)):shown;
     ds.slice(0,curCat==='深空'?120:60).forEach(o=>out.push({kind:'dso',o}));
   }
+  if($('catCount')){
+    const totalMatch=bs.length+(curCat==='全部'||curCat==='深空'||q?(q?CAT.filter(o=>norm(o.id).startsWith(q)||norm(o.name||'').includes(q)).length:shown.length):0);
+    $('catCount').textContent=`${curCat}：${totalMatch} 筆`;
+  }
   const nodes=out.slice(0,120).map(it=>{
     const btn=document.createElement('button');
+    btn.type='button';
     if(it.kind==='dso'){
       const o=it.o;
       if(o===sel&&!follow)btn.classList.add('on');
@@ -994,7 +1702,7 @@ function refresh(){
       const s=document.createElement('small');
       s.textContent=`深空｜${o.type}${o.mag<30?'｜'+o.mag+' 等':''}`;
       btn.appendChild(s);
-      btn.onclick=()=>{$('list').classList.remove('open');select(o)};
+      btn.onclick=()=>{onResultPick();select(o)};
     }else{
       const b=it.b;
       if(b===follow)btn.classList.add('on');
@@ -1002,7 +1710,7 @@ function refresh(){
       const s=document.createElement('small');
       s.textContent=`${BODY_CAT(b)}｜${b.shortType||b.type}`;
       btn.appendChild(s);
-      btn.onclick=()=>{$('list').classList.remove('open');if(typeof goBody==='function')goBody(b)};
+      btn.onclick=()=>{onResultPick();if(typeof goBody==='function')goBody(b)};
     }
     return btn;
   });
@@ -1316,7 +2024,7 @@ function setFly(f){
   $('flyb').textContent=f?'回到環繞':'自由飛行';$('pad').hidden=!f;
 }
 $('flyb').onclick=()=>setFly(!fly);
-$('t0').onclick=()=>{EV.T.value=0;sim=J2000_MS;$('when').value=localStr(sim);if(follow)bodyCard();else card()};
+$('t0').onclick=()=>{EV.T.value=0;sim=J2000_MS;$('when').value=localStr(sim);if(follow)bodyCard();else card();closeNav()};
 $('ringon').onchange=e=>{if(rings)rings.g.visible=mode==='space'&&e.target.checked};
 $('refonSpace').onchange=e=>{$('refon').checked=e.target.checked};
 $('refon').onchange=e=>{$('refonSpace').checked=e.target.checked};
@@ -1325,6 +2033,7 @@ $('galSpinBtn').onclick=()=>{
   $('rate').value='315576000000000';
   if(mode==='space')flyCameraTo(new V(GC_LY,0,0),75000,1.4);
   else if(mode==='inter')flyCameraTo(new V(GC_LY,0,0),75000,1.4);
+  if(isCompactUI())setHudCollapsed('sim',true);
 };
 $('infob').onclick=$('iinfob').onclick=()=>follow?bodyCard():card();
 const KEYS={w:'f',s:'b',a:'l',d:'r',e:'u',q:'n'};
@@ -1424,11 +2133,12 @@ $('coordb').onclick=()=>{
   $('coordb').textContent=interCoord==='gal'?'銀河座標':'赤道座標';
   $('coordb').classList.toggle('on',interCoord==='gal');
 };
-$('sunb').onclick=()=>{follow=null;flyCameraTo(new V(0,0,0),3500,1.2)};
-$('gotob').onclick=()=>{if(follow)goBody(follow);else if(sel)flyCameraTo(galPosNow(sel),Math.max(6,sel.physR*5),1.25)};
+$('sunb').onclick=()=>{follow=null;flyCameraTo(new V(0,0,0),3500,1.2);if(isCompactUI())setHudCollapsed('interHud',true)};
+$('gotob').onclick=()=>{if(follow)goBody(follow);else if(sel)flyCameraTo(galPosNow(sel),Math.max(6,sel.physR*5),1.25);if(isCompactUI())setHudCollapsed('interHud',true)};
 $('iscale').oninput=e=>{flyAnim=null;camTargetDist=sliderToDist(+e.target.value)};
 document.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{
   const sc=b.dataset.sc;
+  if(isCompactUI())setHudCollapsed('interHud',true);
   if(sc==='earth')return setMode('earth');
   if(sc==='solin')return typeof goView==='function'?goView(4.5):null;
   if(sc==='solout')return typeof goView==='function'?goView(95):null;
@@ -1454,10 +2164,10 @@ $('site').onchange=e=>{const s=SITES[e.target.value];if(s)setSite(...s.slice(1))
 $('elev').oninput=()=>{elev=+$('elev').value;atmos()};$('see').oninput=$('seeon').onchange=atmos;
 const localStr=ms=>new Date(ms-new Date(ms).getTimezoneOffset()*6e4).toISOString().slice(0,16);
 $('when').onchange=e=>{const t=new Date(e.target.value).getTime();if(!isNaN(t))sim=t};
-$('now').onclick=()=>{sim=Date.now();$('rate').value='1';playing=true;$('tPlay').textContent='暫停'};
+$('now').onclick=()=>{sim=Date.now();$('rate').value='1';playing=true;$('tPlay').textContent='暫停';closeNav()};
 $('tPlay').onclick=()=>{playing=!playing;$('tPlay').textContent=playing?'暫停':'播放'};
 // 學術參考 / 方法說明 / 引用方式彈窗
-$('aboutb').onclick=()=>{$('aboutModal').hidden=false};
+$('aboutb').onclick=()=>{closeOverlays();$('aboutModal').hidden=false};
 $('aboutClose').onclick=()=>{$('aboutModal').hidden=true};
 $('aboutModal').onclick=e=>{if(e.target===$('aboutModal'))$('aboutModal').hidden=true};
 $('copyCite').onclick=()=>{
@@ -1478,13 +2188,224 @@ function altaz(o){const v=o.pos.clone().applyMatrix4(world.matrix).normalize();r
 // ===== 選取與模式切換（太空 3D / 星際共用同一宇宙場景，切換只調相機距離與 UI） =====
 let yaw=PI,pitch=.6,fov=75,earthAnim=null;
 const fmt=(n,est)=>!n?'未知':(n>=1e4?'約 '+Math.round(n/1e4).toLocaleString()+' 萬光年':'約 '+Math.round(n).toLocaleString()+' 光年')+(est?'<span class="est-tag">估計</span>':'<span class="obs-tag">實測</span>');
+// ===== 三套 GUI 偵測與版面切換（電腦 / 平板 / 手機共用同一 DOM 與資料） =====
+const COARSE_MQ=window.matchMedia?matchMedia('(pointer:coarse)'):{matches:false};
+const HOVER_NONE_MQ=window.matchMedia?matchMedia('(hover:none)'):{matches:false};
+const ANY_FINE_MQ=window.matchMedia?matchMedia('(any-pointer:fine)'):{matches:true};
+const UI_LABELS={desktop:'電腦版',tablet:'平板版',mobile:'手機版'};
+let uiMode='desktop';
+
+function detectUIMode(){
+  const w=innerWidth,h=innerHeight;
+  const isTouchPrimary=!!(COARSE_MQ.matches||(HOVER_NONE_MQ.matches&&!ANY_FINE_MQ.matches));
+  // 手機版：小螢幕直式 (≤767px) 或 橫置矮螢幕 (≤540px 高)
+  if(w<=767||(w>h&&h<=540))return 'mobile';
+  // 平板版：中等寬度 (768–1023px) 或 觸控為主裝置 (如 iPad 橫置)
+  if(w<1024||isTouchPrimary)return 'tablet';
+  // 電腦版：大螢幕 (≥1024px、高 >540px) 且滑鼠/指標為主
+  return 'desktop';
+}
+const isCompactUI=()=>uiMode!=='desktop';
+
+function syncDomForUIMode(m){
+  const navToggle=$('navToggle');
+  const navBackdrop=$('navBackdrop');
+  if(m==='desktop'){
+    const deskLeft=$('deskLeft');
+    if(navToggle.parentNode!==deskLeft)deskLeft.insertBefore(navToggle,deskLeft.firstChild);
+    $('deskCenter').appendChild($('modes'));
+    const da=$('deskActions');
+    ['menu','cfgb','timeToggle','quickInfo','aboutb'].forEach(id=>da.appendChild($(id)));
+    if($('timeBar').parentNode!==document.body)document.body.appendChild($('timeBar'));
+  }else{
+    if(navToggle.parentNode!==document.body)document.body.insertBefore(navToggle,navBackdrop);
+    $('navModesSection').appendChild($('modes'));
+    const ng1=$('navGridPrimary');
+    ['menu','cfgb','timeToggle','aboutb'].forEach(id=>ng1.appendChild($(id)));
+    const ng2=$('navGridSecondary');
+    ng2.insertBefore($('quickInfo'),$('hudToggle'));
+    $('navTimeAnchor').appendChild($('timeBar'));
+  }
+}
+
+function syncUIStateClasses(){
+  const navOpen=!$('navDrawer').hidden;
+  const listOpen=$('list').classList.contains('open');
+  const cfgOpen=$('cfg').classList.contains('open');
+  const infoOpen=!$('info').hidden;
+  const timeOpen=!$('timeBar').hidden;
+  document.body.classList.toggle('desk-list-open',uiMode==='desktop'&&listOpen);
+  document.body.classList.toggle('desk-info-open',uiMode==='desktop'&&infoOpen);
+  document.body.classList.toggle('drawer-active',uiMode==='mobile'&&(navOpen||listOpen||cfgOpen||infoOpen));
+  $('navToggle').classList.toggle('open',navOpen);
+  $('navToggle').setAttribute('aria-expanded',String(navOpen));
+  $('navToggle').textContent=navOpen?(uiMode==='desktop'?'✕ 選單':'✕ 關閉'):'☰ 選單';
+  $('timeToggle').classList.toggle('on',timeOpen);
+  $('timeToggle').setAttribute('aria-expanded',String(timeOpen));
+  if(uiMode==='desktop'){
+    $('menu').classList.toggle('on',listOpen);
+    $('cfgb').classList.toggle('on',cfgOpen);
+    $('quickInfo').classList.toggle('on',infoOpen);
+    $('navBackdrop').hidden=!(navOpen||timeOpen);
+  }else{
+    $('menu').classList.remove('on');
+    $('cfgb').classList.remove('on');
+    $('quickInfo').classList.remove('on');
+    $('navBackdrop').hidden=!(navOpen||listOpen||cfgOpen);
+  }
+  const lc=$('tabListChip'),ic=$('tabInfoChip');
+  if(lc)lc.hidden=uiMode!=='tablet'||listOpen;
+  if(ic)ic.hidden=uiMode!=='tablet'||infoOpen;
+}
+const syncBackdrop=syncUIStateClasses;
+
+function mobileExcludeExcept(keep){
+  if(uiMode!=='mobile')return;
+  if(keep!=='nav')$('navDrawer').hidden=true;
+  if(keep!=='list')$('list').classList.remove('open');
+  if(keep!=='cfg')$('cfg').classList.remove('open');
+  if(keep!=='info')$('info').hidden=true;
+  if(keep!=='hud'){setHudCollapsed('sim',true);setHudCollapsed('interHud',true)}
+}
+
+function closeNav(){$('navDrawer').hidden=true;syncUIStateClasses()}
+function closeOverlays(){
+  $('navDrawer').hidden=true;
+  $('cfg').classList.remove('open');
+  if(uiMode==='desktop'){
+    $('timeBar').hidden=true;
+  }else{
+    $('list').classList.remove('open');
+    if(uiMode==='mobile')$('info').hidden=true;
+  }
+  syncUIStateClasses();
+}
+function onResultPick(){
+  $('navDrawer').hidden=true;
+  if(uiMode==='desktop'){
+    $('timeBar').hidden=true;
+    // 電腦版保留左側常駐天體列表，方便連續點選瀏覽
+  }else{
+    $('list').classList.remove('open');
+    $('cfg').classList.remove('open');
+  }
+  syncUIStateClasses();
+}
+function toggleNav(){
+  const willOpen=$('navDrawer').hidden;
+  if(uiMode==='desktop'){
+    if(willOpen)$('timeBar').hidden=true;
+    $('navDrawer').hidden=!willOpen;
+  }else{
+    if(willOpen)mobileExcludeExcept('nav');
+    $('list').classList.remove('open');$('cfg').classList.remove('open');
+    $('navDrawer').hidden=!willOpen;
+  }
+  syncUIStateClasses();
+}
+function setHudCollapsed(id,collapsed){
+  const el=$(id);if(!el)return;
+  el.classList.toggle('collapsed',collapsed);
+  const btn=$(id==='sim'?'simToggle':'interToggle');
+  if(btn){btn.textContent=collapsed?'控制 ▴':'收合 ▾';btn.setAttribute('aria-expanded',String(!collapsed))}
+}
+function applyUIMode(force){
+  const next=detectUIMode();
+  const changed=force||next!==uiMode;
+  uiMode=next;
+  document.body.classList.toggle('ui-desktop',uiMode==='desktop');
+  document.body.classList.toggle('ui-tablet',uiMode==='tablet');
+  document.body.classList.toggle('ui-mobile',uiMode==='mobile');
+  const lbl=UI_LABELS[uiMode];
+  if($('uiBadge'))$('uiBadge').textContent=lbl;
+  if($('uiBadgeDesk'))$('uiBadgeDesk').textContent=lbl;
+  syncDomForUIMode(uiMode);
+  if(changed){
+    $('navDrawer').hidden=true;
+    $('cfg').classList.remove('open');
+    $('timeBar').hidden=true;
+    if(uiMode==='desktop'){
+      $('list').classList.add('open');
+      setHudCollapsed('sim',false);
+      setHudCollapsed('interHud',false);
+      if(typeof sel!=='undefined'&&sel){if(typeof follow!=='undefined'&&follow)bodyCard();else card()}
+    }else if(uiMode==='tablet'){
+      $('list').classList.remove('open');
+      setHudCollapsed('sim',true);
+      setHudCollapsed('interHud',true);
+      $('info').hidden=true;
+    }else{
+      $('list').classList.remove('open');
+      setHudCollapsed('sim',true);
+      setHudCollapsed('interHud',true);
+      $('info').hidden=true;
+    }
+  }
+  syncUIStateClasses();
+}
+
+$('navToggle').onclick=toggleNav;
+$('navClose').onclick=closeNav;
+$('navBackdrop').onclick=()=>{
+  if(uiMode==='desktop'){$('navDrawer').hidden=true;$('timeBar').hidden=true;syncUIStateClasses()}
+  else closeOverlays();
+};
+$('timeToggle').onclick=()=>{
+  const open=$('timeBar').hidden;
+  if(uiMode==='desktop'&&open)$('navDrawer').hidden=true;
+  $('timeBar').hidden=!open;
+  syncUIStateClasses();
+};
+$('quickInfo').onclick=()=>{
+  if(uiMode==='desktop'){
+    if($('info').hidden){if(follow)bodyCard();else card()}
+    else $('info').hidden=true;
+    syncUIStateClasses();
+    return;
+  }
+  closeOverlays();
+  if(follow)bodyCard();else card();
+  syncUIStateClasses();
+};
+$('hudToggle').onclick=()=>{
+  closeNav();
+  const id=mode==='space'?'sim':mode==='inter'?'interHud':'';
+  if(id){
+    const expand=$(id).classList.contains('collapsed');
+    if(expand&&uiMode==='mobile')mobileExcludeExcept('hud');
+    setHudCollapsed(id,!expand);
+    syncUIStateClasses();
+  }
+};
+$('simToggle').onclick=()=>{
+  const expand=$('sim').classList.contains('collapsed');
+  if(expand&&uiMode==='mobile')mobileExcludeExcept('hud');
+  setHudCollapsed('sim',!expand);
+  syncUIStateClasses();
+};
+$('interToggle').onclick=()=>{
+  const expand=$('interHud').classList.contains('collapsed');
+  if(expand&&uiMode==='mobile')mobileExcludeExcept('hud');
+  setHudCollapsed('interHud',!expand);
+  syncUIStateClasses();
+};
+$('listClose').onclick=()=>{$('list').classList.remove('open');syncUIStateClasses()};
+$('cfgClose').onclick=()=>{$('cfg').classList.remove('open');syncUIStateClasses()};
+if($('tabListChip'))$('tabListChip').onclick=()=>{$('navDrawer').hidden=true;$('cfg').classList.remove('open');$('list').classList.add('open');syncUIStateClasses()};
+if($('tabInfoChip'))$('tabInfoChip').onclick=()=>{if(follow)bodyCard();else card();syncUIStateClasses()};
+
+// 監聽面板顯隱與 class 變化，確保桌面並排版面、平板標籤、手機互斥遮罩永遠同步
+const uiObs=new MutationObserver(syncUIStateClasses);
+['info','list','cfg','navDrawer','timeBar'].forEach(id=>{if($(id))uiObs.observe($(id),{attributes:true,attributeFilter:['hidden','class']})});
+
 function card(){
   if(!sel)return;
+  if(uiMode==='mobile')mobileExcludeExcept('info');
   const o=sel,isGal=o.group==='星系';$('info').hidden=false;
   const modes=[['earth','地面'],['real','真實影像'],['space','太空 3D'],['inter','星際']].filter(m=>m[0]!==mode);
   const szTxt=o.size?(o.minSize?`${o.size.toFixed(1)}′×${o.minSize.toFixed(1)}′`:`${o.size.toFixed(1)}′`):'—';
   const srcNote=o.desc?'精選科普 + OpenNGC':'OpenNGC / Sharpless';
-  $('info').innerHTML=`<h2></h2><dl><dt>類型</dt><dd>${o.type}</dd><dt>${isGal?'核心距離基準':'距離'}</dt><dd>${fmt(o.ly,o.lyEst)}</dd><dt>視直徑／星等</dt><dd>${szTxt}（${o.mag<30?o.mag.toFixed(2)+' 等':'—'}）${o.mag<30?'<span class="obs-tag">觀測</span>':''}</dd><dt>星座</dt><dd>${o.con||'—'}</dd><dt>赤經／緯</dt><dd>${o.ra.toFixed(3)} 時／${o.dec.toFixed(2)}°</dd><dt>高度／方位</dt><dd id="aa"></dd><dt>資料來源</dt><dd>${srcNote}</dd></dl><p>${o.desc||''}</p><p>${links(o)}</p>${mode==='space'||mode==='inter'?'<p style="opacity:.68;font-size:12px">單一宇宙 3D 空間（1 單位＝1 光年）。銀河系內恆星與星雲隨全站時間進行差速自轉。'+(isGal?' 星系核心黑洞僅作距離基準。':'')+'</p>'+LEGEND:''}<div class="row">${modes.map(([k,n])=>`<button data-m="${k}">${n}</button>`).join('')}<button id="close">收合</button></div>`;
+  $('info').innerHTML=`<div class="infoHead"><h2></h2><button id="closeTop" class="iconClose" type="button" aria-label="收合資訊卡">✕</button></div><dl><dt>所屬分類</dt><dd>深空（${o.group}）</dd><dt>類型</dt><dd>${o.type}</dd><dt>${isGal?'核心距離基準':'距離'}</dt><dd>${fmt(o.ly,o.lyEst)}</dd><dt>視直徑／星等</dt><dd>${szTxt}（${o.mag<30?o.mag.toFixed(2)+' 等':'—'}）${o.mag<30?'<span class="obs-tag">觀測</span>':''}</dd><dt>星座</dt><dd>${o.con||'—'}</dd><dt>赤經／緯</dt><dd>${o.ra.toFixed(3)} 時／${o.dec.toFixed(2)}°</dd><dt>高度／方位</dt><dd id="aa"></dd><dt>資料來源</dt><dd>${srcNote}</dd></dl><p>${o.desc||''}</p><p>${links(o)}</p>${mode==='space'||mode==='inter'?'<p style="opacity:.68;font-size:12px">單一宇宙 3D 空間（1 單位＝1 光年）。銀河系內恆星與星雲隨全站時間進行差速自轉。'+(isGal?' 星系核心黑洞僅作距離基準。':'')+'</p>'+LEGEND:''}<div class="row">${modes.map(([k,n])=>`<button data-m="${k}" type="button">${n}</button>`).join('')}<button id="close" type="button">收合</button></div>`;
   $('info').querySelector('h2').textContent=`${o.id} ${o.name||''}`;
   if(o.ly>0&&isFinite(o.mag)&&o.mag<30){
     const dpc=o.ly/PC,mu=5*Math.log10(dpc/10),M=o.mag-mu;
@@ -1493,7 +2414,8 @@ function card(){
       $('info').querySelector('dl').insertAdjacentHTML('beforeend',photo(M,dpc,0)+note);
     }
   }
-  $('info').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>setMode(b.dataset.m));$('close').onclick=()=>$('info').hidden=true;aaText();
+  $('info').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+  $('close').onclick=$('closeTop').onclick=()=>$('info').hidden=true;aaText();
 }
 function aaText(){if(!sel||!$('aa'))return;const [h,a]=altaz(sel);$('aa').textContent=`${(h/RAD).toFixed(1)}°／${((a/RAD+360)%360).toFixed(1)}°${h<0?'（地平線下）':''}`}
 
@@ -1511,12 +2433,16 @@ function select(o){
   card();
 }
 function setMode(m){
-  if(m===mode)return;const prev=mode;mode=m;
+  if(m===mode){closeNav();return}const prev=mode;mode=m;
   [['mEarth','earth'],['mReal','real'],['mSpace','space'],['mInter','inter']].forEach(([i,k])=>$(i).classList.toggle('on',m===k));
-  $('cfg').hidden=$('cfgb').hidden=m!=='earth';$('real').hidden=$('bands').hidden=m!=='real';
+  $('cfgb').hidden=m!=='earth';if(m!=='earth')$('cfg').classList.remove('open');
+  $('real').hidden=$('bands').hidden=m!=='real';
   $('truesizeWrap').hidden=m!=='space'&&m!=='inter';
+  $('hudToggle').hidden=m!=='space'&&m!=='inter';
   if(!sel)sel=index.get('M31');
   $('sim').hidden=m!=='space';$('interHud').hidden=m!=='inter';
+  if(m==='space'&&isCompactUI())setHudCollapsed('sim',true);
+  if(m==='inter'&&isCompactUI())setHudCollapsed('interHud',true);
   if(m!=='space'){held.clear();setFly(false)}
   if(m==='space'||m==='inter'){
     earthAnim=null;initCosmos();updateScaleRingsFor(sel);
@@ -1529,17 +2455,37 @@ function setMode(m){
       if(m==='space'&&!follow)flyCameraTo(galPosNow(sel),Math.max(5,sel.physR*4.2),1.05);
       else if(m==='inter'&&!follow)flyCameraTo(galPosNow(sel),sel.ly>1e5?85000:Math.max(sel.physR*18,Math.min(12000,Math.max(1200,sel.ly*.9))),1.15);
     }
-    if(LOW)$('info').hidden=true;else if(follow)bodyCard();else card();
+    if(isCompactUI())$('info').hidden=true;else if(follow)bodyCard();else card();
   }else{
     flyAnim=null;earthAnim=null;
     if(m==='earth'){const [h,a]=altaz(sel);pitch=h;yaw=a;cam.near=.05;cam.far=2000}
     else initReal();
-    card();
+    if(isCompactUI())$('info').hidden=true;else card();
   }
+  closeNav();
 }
 $('mEarth').onclick=()=>setMode('earth');$('mReal').onclick=()=>setMode('real');$('mSpace').onclick=()=>setMode('space');$('mInter').onclick=()=>setMode('inter');
-$('menu').onclick=()=>{$('list').classList.toggle('open');$('cfg').classList.remove('open')};
-$('cfgb').onclick=()=>{$('cfg').classList.toggle('open');$('list').classList.remove('open')};
+$('menu').onclick=()=>{
+  if(uiMode==='desktop'){
+    const willOpen=!$('list').classList.contains('open');
+    $('list').classList.toggle('open',willOpen);
+    if(willOpen)$('cfg').classList.remove('open');
+    syncUIStateClasses();
+    return;
+  }
+  if(uiMode==='mobile')mobileExcludeExcept('list');
+  closeNav();$('list').classList.add('open');$('cfg').classList.remove('open');syncUIStateClasses();
+};
+$('cfgb').onclick=()=>{
+  if(uiMode==='desktop'){
+    const willOpen=!$('cfg').classList.contains('open');
+    $('cfg').classList.toggle('open',willOpen);
+    syncUIStateClasses();
+    return;
+  }
+  if(uiMode==='mobile')mobileExcludeExcept('cfg');
+  closeNav();$('cfg').classList.add('open');$('list').classList.remove('open');syncUIStateClasses();
+};
 $('q').oninput=refresh;$('ftype').onchange=$('fmag').onchange=refresh;
 $('q').onkeydown=e=>{if(e.key==='Enter'){const o=index.get(norm(e.target.value));if(o)select(o);else status('找不到這個編號')}};
 
@@ -1766,15 +2712,15 @@ function body(name,type,km,cols,opt={}){
 }
 
 // 太陽與八大行星
-body('太陽','恆星 G2V',RS,['#ffd95a','#ffb52e','#fff1a8'],{sun:true,pole:[286.13,63.87],spin:25.4,info:'太陽系中心，距離地球平均 1 AU（約 1.496 億公里）。',src:'JPL / 實測'});
-body('水星','行星',2440,['#8d8680','#6c6660','#aaa39b'],{spots:500,pole:[281.01,61.41],spin:58.6,info:'最接近太陽的岩質行星，晝夜溫差劇烈。'});
-body('金星','行星',6052,['#e3c58a','#d2a967','#f0dcae'],{bands:1,pole:[272.76,67.16],spin:-243,info:'逆向自轉的類地行星，濃厚二氧化碳大氣造成極端溫室效應。'});
-body('地球','行星',6371,['#2463b8','#3f8a4a','#f2f6ff','#8a7a50'],{pole:[0,90],spin:.997,info:'目前已知唯一孕育生命的藍色行星。'});
-body('火星','行星',3390,['#c1582f','#8f3b22','#dc8a58'],{spots:300,pole:[317.68,52.89],spin:1.026,info:'紅色沙漠行星，擁有太陽系最高火山奧林匹斯山。'});
-body('木星','行星',69911,['#d9b992','#a8744f','#efe0c4','#c79a72'],{bands:1,spots:25,pole:[268.06,64.5],spin:.414,info:'太陽系最大的氣態巨行星，擁有強大磁層與伽利略衛星群。'});
-body('土星','行星（環系）',58232,['#e2c78f','#c9a86a','#f1e0b4'],{bands:1,spots:0,pole:[40.59,83.54],spin:.444,ring:[[1.24,1.52,0x8b7b66,.45],[1.52,1.95,0xe6d3aa,.85],[2.03,2.27,0xc9b48e,.65]],info:'以冰岩粒子構成壯觀環系的氣態巨行星。'});
-body('天王星','行星（環系，軸傾約 98°）',25362,['#9fe0e6','#84cdd8'],{bands:1,spots:0,pole:[257.31,-15.18],spin:-.718,ring:[[1.62,1.66,0x8899aa,.5],[1.98,2.02,0xaab8c8,.7]],info:'自轉軸幾乎躺在軌道面上側滾公轉的冰巨星。'});
-body('海王星','行星',24622,['#3b66d6','#2c4ea8','#7ea2f0'],{bands:1,spots:20,pole:[299.36,43.46],spin:.671,info:'太陽系最外側的風暴冰巨星，衛星海衛一為逆行軌道。'});
+body('太陽','恆星 G2V',RS,['#ffd95a','#ffb52e','#fff1a8'],{sun:true,cat:'太陽系',shortType:'太陽系中心恆星 G2V',pole:[286.13,63.87],spin:25.4,info:'太陽系中心恆星，距離地球平均 1 AU（約 1.496 億公里）。',src:'JPL / 實測'});
+body('水星','行星（類地行星）',2440,['#8d8680','#6c6660','#aaa39b'],{cat:'太陽系',shortType:'類地行星',spots:500,pole:[281.01,61.41],spin:58.6,info:'最接近太陽的岩質行星，晝夜溫差劇烈。'});
+body('金星','行星（類地行星）',6052,['#e3c58a','#d2a967','#f0dcae'],{cat:'太陽系',shortType:'類地行星',bands:1,pole:[272.76,67.16],spin:-243,info:'逆向自轉的類地行星，濃厚二氧化碳大氣造成極端溫室效應。'});
+body('地球','行星（類地行星）',6371,['#2463b8','#3f8a4a','#f2f6ff','#8a7a50'],{cat:'太陽系',shortType:'類地行星',pole:[0,90],spin:.997,info:'目前已知唯一孕育生命的藍色行星。'});
+body('火星','行星（類地行星）',3390,['#c1582f','#8f3b22','#dc8a58'],{cat:'太陽系',shortType:'類地行星',spots:300,pole:[317.68,52.89],spin:1.026,info:'紅色沙漠行星，擁有太陽系最高火山奧林匹斯山。'});
+body('木星','行星（氣態巨行星）',69911,['#d9b992','#a8744f','#efe0c4','#c79a72'],{cat:'太陽系',shortType:'氣態巨行星',bands:1,spots:25,pole:[268.06,64.5],spin:.414,info:'太陽系最大的氣態巨行星，擁有強大磁層與伽利略衛星群。'});
+body('土星','行星（氣態巨行星・環系）',58232,['#e2c78f','#c9a86a','#f1e0b4'],{cat:'太陽系',shortType:'氣態巨行星・環系',bands:1,spots:0,pole:[40.59,83.54],spin:.444,ring:[[1.24,1.52,0x8b7b66,.45],[1.52,1.95,0xe6d3aa,.85],[2.03,2.27,0xc9b48e,.65]],info:'以冰岩粒子構成壯觀環系的氣態巨行星。'});
+body('天王星','行星（冰巨星・環系，軸傾約 98°）',25362,['#9fe0e6','#84cdd8'],{cat:'太陽系',shortType:'冰巨星・環系',bands:1,spots:0,pole:[257.31,-15.18],spin:-.718,ring:[[1.62,1.66,0x8899aa,.5],[1.98,2.02,0xaab8c8,.7]],info:'自轉軸幾乎躺在軌道面上側滾公轉的冰巨星。'});
+body('海王星','行星（冰巨星）',24622,['#3b66d6','#2c4ea8','#7ea2f0'],{cat:'太陽系',shortType:'冰巨星',bands:1,spots:20,pole:[299.36,43.46],spin:.671,info:'太陽系最外側的風暴冰巨星，衛星海衛一為逆行軌道。'});
 
 // 小行星帶四大天體 + 古柏帶矮行星
 [
@@ -1826,7 +2772,7 @@ craft('朱諾號','木星軌道器（位置示意）','2016 抵達木星，研�
 craft('卡西尼號（歷史）','土星軌道器，任務已結束','2004–2017 環繞土星並釋放惠更斯號降落土衛六，2017 年墜入土星大氣。',{dish:true,parent:'土星',a:900000*KM,P:20,until:2458012});
 craft('哈伯望遠鏡','低地球軌道（相位示意）','1990 升空，紫外、可見光與近紅外觀測。',{scope:true,parent:'地球',a:6910*KM,P:.066});
 craft('韋伯望遠鏡','日地 L2（位置近似）','2021 升空，次世代大型紅外太空望遠鏡。',{scope:true,l2:.01,from:2459600});
-craft('蓋亞衛星','原位於日地 L2（歷史位置）','精準測量超過十億顆恆星位置與距離，觀測已於 2025 年結束並離開 L2。',{l2:.0102,from:2456650,until:2460760});
+craft('蓋亞衛星','太空望遠鏡（原位於日地 L2，歷史位置）','精準測量超過十億顆恆星位置與距離，觀測已於 2025 年結束並離開 L2。',{l2:.0102,from:2456650,until:2460760,shortType:'太空望遠鏡（歷史・L2）'});
 craft('歐幾里得','日地 L2（位置近似）','2023 升空，測繪宇宙大尺度結構以研究暗物質與暗能量。',{scope:true,l2:.0098,from:2460150});
 
 const byName=n=>BODIES.find(b=>b.name===n);
@@ -1867,7 +2813,8 @@ function capStars(){if(!$('scap'))return;const n=Math.min(starN,+$('scap').value
 const FAMOUS=[['天狼星','Sirius',6.752,-16.72,8.6,-1.46,'A',1.71],['老人星','Canopus',6.399,-52.7,310,-.74,'F',71],['南門二','Rigil Kentaurus',14.66,-60.83,4.37,-.01,'G',1.22],['比鄰星','Proxima Centauri',14.495,-62.68,4.24,11.13,'M',.15],['巴納德星','Barnard\'s Star',17.963,4.69,5.96,9.51,'M',.2],['大角星','Arcturus',14.261,19.18,36.7,-.05,'K',25],['織女星','Vega',18.615,38.78,25,.03,'A',2.4],['五車二','Capella',5.278,46,43,.08,'G',12],['參宿七','Rigel',5.242,-8.2,860,.13,'B',79],['南河三','Procyon',7.655,5.22,11.5,.34,'F',2],['參宿四','Betelgeuse',5.919,7.41,550,.5,'M',760],['牛郎星','Altair',19.846,8.87,16.7,.76,'A',1.8],['畢宿五','Aldebaran',4.599,16.51,65,.86,'K',44],['心宿二','Antares',16.49,-26.43,550,1.06,'M',700],['角宿一','Spica',13.42,-11.16,250,.97,'B',7.5],['北河三','Pollux',7.755,28.03,34,1.14,'K',9],['北落師門','Fomalhaut',22.961,-29.62,25,1.16,'A',1.8],['天津四','Deneb',20.69,45.28,2600,1.25,'A',200],['軒轅十四','Regulus',10.14,11.97,79,1.35,'B',3.5],['北極星','Polaris',2.53,89.26,430,1.98,'F',45]];
 FAMOUS.forEach(([name,en,ra,dec,d,m,s,R])=>{
   const basePos=eqToGal(ra,dec,d),sys=makeSystem(()=>galDiffRotVec(basePos,galDeltaYr()),name);
-  const o=body(name,`恆星 ${s} 型（${en}）`,R*RS,[SC[s],'#fff2d0'],{sun:true,star:{d,m,R},en,sys,basePos,cat:'恆星',shortType:`恆星 ${s} 型・${d} ly`});
+  const isNear=d<=12;
+  const o=body(name,`${isNear?'近鄰恆星':'恆星'} ${s} 型（${en}）`,R*RS,[SC[s],'#fff2d0'],{sun:true,star:{d,m,R},en,sys,basePos,cat:'恆星',shortType:`${isNear?'近鄰恆星':'恆星'} ${s} 型・${d} ly`});
   o.localPos=new V(0,0,0);o.obj.position.set(0,0,0);o.present=true;
 });
 
@@ -1903,16 +2850,24 @@ EXO_SYSTEMS.forEach(cfg=>{
   if(hostBody){
     sys=hostBody.sys;
     hostBody.isExoHost=true;
+    hostBody.cat='恆星';
+    hostBody.shortType=`近鄰恆星 ${hostBody.star&&hostBody.name==='比鄰星'?'M':''} 型・${hostBody.star.d} ly（母恆星）`.replace('  ',' ');
+    if(hostBody.name==='比鄰星'){
+      hostBody.type='近鄰恆星 M5.5Ve（Proxima Centauri・系外行星母星）';
+      hostBody.info=`距離太陽最近的恆星（約 4.24 光年，非太陽系天體），位於南門二三星系統。其周圍擁有系外行星「比鄰星 b（Proxima b）」，綠色環帶為適居帶近似範圍（${cfg.hz[0]}–${cfg.hz[1]} AU）。`;
+      hostBody.alias='Proxima Centauri α Centauri C 母恆星';
+    }
   }else{
     const basePos=eqToGal(cfg.ra,cfg.dec,cfg.d);
     sys=makeSystem(()=>galDiffRotVec(basePos,galDeltaYr()),cfg.host);
     hostBody=body(cfg.host,`母恆星 ${cfg.sp} 型（${cfg.en}）`,cfg.R*RS,[SC[cfg.sp],'#fff2d0'],{
-      sun:true,star:{d:cfg.d,m:cfg.mag,R:cfg.R},sys,basePos,en:cfg.en,exoHost:true,cat:'系外行星',
+      sun:true,star:{d:cfg.d,m:cfg.mag,R:cfg.R},sys,basePos,en:cfg.en,exoHost:true,cat:'恆星',
       shortType:`母恆星 ${cfg.sp} 型・${cfg.d} ly`,
-      info:`系外行星系統母星（距離約 ${cfg.d} 光年，光度約 ${cfg.L} L☉）。綠色環帶為保守／樂觀適居帶近似範圍（${cfg.hz[0]}–${cfg.hz[1]} AU）。`
+      info:`系外行星系統母恆星（距離約 ${cfg.d} 光年，光度約 ${cfg.L} L☉，非太陽系天體）。綠色環帶為保守／樂觀適居帶近似範圍（${cfg.hz[0]}–${cfg.hz[1]} AU）。`
     });
     hostBody.localPos=new V(0,0,0);hostBody.obj.position.set(0,0,0);hostBody.present=true;
   }
+  hostBody.exoPlanets=hostBody.exoPlanets||[];
   // 繪製綠色適居帶（Habitable Zone）半透明環帶
   const hzRing=new THREE.Mesh(
     new THREE.RingGeometry(cfg.hz[0]*AU,cfg.hz[1]*AU,96),
@@ -1933,6 +2888,7 @@ EXO_SYSTEMS.forEach(cfg=>{
     });
     p.localPos=new V(aAU*AU,0,0);
     p.line=loopLine([...Array(96)].map((_,k)=>new V(Math.cos(k*PI/48)*aAU*AU,0,Math.sin(k*PI/48)*aAU*AU)),inHZ?0x66ffaa:0x88b4ff,sys.grp,inHZ?.68:.45);
+    hostBody.exoPlanets.push(p);
     EXO_BODIES.push(p);
   });
 });
@@ -1944,7 +2900,7 @@ const sgraBH=createSupermassiveBH(sgraGrp,{radius:1,jet:false});
 GC_SYS.grp.add(sgraGrp);
 const sgraBody={
   name:'人馬座 A*',en:'Sgr A* Sagittarius A*',type:'超大質量黑洞（銀河系中心）',
-  shortType:'銀河中心黑洞・430 萬 M☉',cat:'恆星',isBH:true,sys:GC_SYS,
+  shortType:'銀河中心黑洞・430 萬 M☉',cat:'深空',isBH:true,sys:GC_SYS,
   r:SGRA_RS_KM*KM,obj:sgraGrp,bhObj:sgraBH,localPos:new V(0,0,0),present:true,
   alias:'SgrA Sgr A* 銀心 黑洞',
   info:'位於銀河系中心（距地球約 26,670 光年），質量約 430 萬太陽質量。模型顯示事件視界、光子環、都卜勒增亮吸積盤與重力透鏡彎折光環（尺寸為便於觀察而誇大），周圍展示 S2、S1、S14、S38、S55、S62 等真實高偏心率 S 星軌道。'
@@ -2047,9 +3003,10 @@ function bodyGalPos(b,out){
 const worldPos=b=>bodyGalPos(b).applyQuaternion(cosmosRoot.quaternion);
 function bodyCard(){
   const b=follow;if(!b)return;
+  if(uiMode==='mobile')mobileExcludeExcept('info');
   const cd=cam.position.distanceTo(worldPos(b));
   const tag=b.isExo?'<span class="obs-tag">實測</span><span class="sim-tag">相位示意</span>':b.parent?'<span class="sim-tag">相位示意</span>':b.isBH?'<span class="obs-tag">EHT/GRAVITY</span><span class="sim-tag">尺寸誇大</span>':'<span class="obs-tag">實測/近似</span>';
-  let h=`<h2>${b.name}</h2><dl><dt>類型</dt><dd>${b.type}${tag}</dd><dt>距相機</dt><dd>${distTxt(cd)}</dd>`;
+  let h=`<div class="infoHead"><h2>${b.name}</h2><button id="bxTop" class="iconClose" type="button" aria-label="收合資訊卡">✕</button></div><dl><dt>所屬分類</dt><dd>${BODY_CAT(b)}</dd><dt>類型</dt><dd>${b.type}${tag}</dd><dt>距相機</dt><dd>${distTxt(cd)}</dd>`;
   if(b.sys===SOL_SYS)h+=`<dt>距太陽</dt><dd>${distTxt(b.localPos.length())}</dd>`;
   else if(b.isExo)h+=`<dt>母恆星</dt><dd>${b.host.name}（距太陽 ${ly(b.host.star.d)}）</dd><dt>軌道半長軸</dt><dd>${b.aAU} AU（週期 ${b.P} 天）</dd><dt>適居帶狀態</dt><dd>${b.inHZ?'<span class="hz-badge">適居帶內</span>':'非適居帶'}</dd>`;
   else if(b.isBH)h+=`<dt>黑洞質量</dt><dd>約 4.3 × 10⁶ M☉</dd><dt>事件視界半徑</dt><dd>約 1,270 萬 km（0.085 AU）</dd><dt>距太陽</dt><dd>約 ${GC_LY.toLocaleString()} 光年</dd>`;
@@ -2057,15 +3014,22 @@ function bodyCard(){
   if(!b.craft&&!b.isBH)h+=`<dt>半徑</dt><dd>${Math.round(b.r/KM).toLocaleString()} km</dd>`;
   if(b.star){const M=b.star.m-5*Math.log10(b.star.d/PC/10);h+=photo(M,Math.max(cd,b.r)/PC,.3*Math.min(cd,1e4)/3261.56)}
   if(b.name==='太陽')h+=photo(4.83,Math.max(cd,b.r)/PC,0);
-  $('info').innerHTML=h+`</dl><p>${b.info||''}${b.until&&jdNow()>b.until?'（此日期任務已結束，顯示歷史位置）':''}</p><p style="font-size:11px;opacity:.68">${b.isExo?'資料來源：NASA Exoplanet Archive（適居帶依母星光度近似）。':b.isBH?'資料來源：EHT / GRAVITY 公開軌道參數。':'資料來源：JPL / MPC 近似根數；核對請開啟右上角「來源・方法」。'}</p><div class="row"><button id="bx">收合</button></div>`;
-  $('info').hidden=false;$('bx').onclick=()=>$('info').hidden=true;
+  let jumpRow='';
+  if(b.isExo&&b.host)jumpRow+=`<button id="jHost" type="button">查看母恆星：${b.host.name}</button>`;
+  if(b.parent){const pb=byName(b.parent);if(pb)jumpRow+=`<button id="jParent" type="button">查看母天體：${b.parent}</button>`}
+  if(b.exoPlanets&&b.exoPlanets.length)b.exoPlanets.slice(0,4).forEach((ep,idx)=>{jumpRow+=`<button data-ep="${idx}" type="button">系外行星：${ep.name}</button>`});
+  $('info').innerHTML=h+`</dl><p>${b.info||''}${b.until&&jdNow()>b.until?'（此日期任務已結束，顯示歷史位置）':''}</p><p style="font-size:11px;opacity:.68">${b.isExo?'資料來源：NASA Exoplanet Archive（適居帶依母星光度近似）。':b.isBH?'資料來源：EHT / GRAVITY 公開軌道參數。':'資料來源：JPL / MPC 近似根數；核對請開啟選單中的「來源・方法」。'}</p><div class="row">${jumpRow}<button id="bx" type="button">收合</button></div>`;
+  $('info').hidden=false;$('bx').onclick=$('bxTop').onclick=()=>$('info').hidden=true;
+  if($('jHost'))$('jHost').onclick=()=>goBody(b.host);
+  if($('jParent'))$('jParent').onclick=()=>goBody(byName(b.parent));
+  $('info').querySelectorAll('[data-ep]').forEach(btn=>btn.onclick=()=>goBody(b.exoPlanets[+btn.dataset.ep]));
 }
 function goBody(b){
   if(mode!=='space'&&mode!=='inter')setMode('space');
   initCosmos();setFly(false);follow=b;updateBodies();
   const targetGal=bodyGalPos(b);
   let d=b.craft?6e-13:b.isBH?3500*AU:b.exoHost||b.isExoHost?Math.max(b.r*12,(EXO_SYSTEMS.find(s=>s.host===b.name)?.hz[1]||0.2)*AU*3.6):b.isExo?Math.max(b.r*5.5,b.a*.6):b.comet?Math.max(.18*AU,b.r*30):Math.max(b.r*4.5,b.r+1e-12);
-  flyCameraTo(targetGal,d,1.8);bodyCard();refresh();if(LOW)$('info').hidden=true;
+  flyCameraTo(targetGal,d,1.8);bodyCard();refresh();if(isCompactUI())$('info').hidden=true;
 }
 function goView(au){if(mode!=='space'&&mode!=='inter')setMode('space');setFly(false);follow=null;$('info').hidden=true;pitch=.75;flyCameraTo(new V(),au*AU,1.5)}
 const tags=[...Array(56)].map(()=>{const e=document.createElement('button');e.className='lab';e.hidden=true;document.body.appendChild(e);e.onclick=()=>goBody(e.b);return e});
@@ -2141,8 +3105,8 @@ function preFrame(){
   if(flyAnim)flyAnim.toTarget.copy(p);else camTarget.copy(p);
 }
 
-// 整合設定控制（已移除獨立「太空導覽」按鈕與浮動面板）
-$('truesize').onchange=e=>$('truenote').textContent=e.target.checked?'距離與半徑皆為真實比例：行星小到看不見是正常的，請靠標籤與軌道線定位。':'';
+// 整合設定控制
+$('truesize').onchange=e=>{$('truenote').textContent=e.target.checked?'距離與半徑皆為真實比例：行星小到看不見是正常的，請靠標籤與軌道線定位。':'';closeNav()};
 $('scap').value=LOW?30000:120000;
 $('scap').oninput=capStars;
 $('slim').oninput=e=>{HU.lim.value=+e.target.value;if($('slimv'))$('slimv').textContent=(+e.target.value).toFixed(1)};
@@ -2150,8 +3114,8 @@ $('hygb').onclick=loadHYG;
 capStars();
 initCosmos();cosmosRoot.add(starGroup);cosmosBgStars.visible=false;if(!LOW)loadHYG();
 
-// 初次初始化：確保 PC、BODIES、Sgr A*、系外行星皆就緒後再選取 M31（徹底根除 NaN！）
-setSite(...SITES[0].slice(1));orient();refresh();select(index.get('M31'));loadCatalogs();
+// 初次初始化：確保 PC、BODIES、Sgr A*、系外行星皆就緒後再依裝置套用三套 GUI 並選取 M31
+setSite(...SITES[0].slice(1));orient();refresh();select(index.get('M31'));applyUIMode(true);loadCatalogs();
 
 const clock=new THREE.Clock();let tick=0,animClock=0;
 (function loop(){
@@ -2187,17 +3151,40 @@ const clock=new THREE.Clock();let tick=0,animClock=0;
   if(inSpace&&follow&&tick===0&&!$('info').hidden)bodyCard();
 })();
 
-// ===== 響應式版面 =====
+// ===== 響應式版面（依裝置寬度與觸控能力自動切換電腦 / 平板 / 手機三套 GUI） =====
 const landMQ=window.matchMedia?matchMedia('(orientation:landscape) and (max-height:540px)'):{matches:false};
-function layout(){const pad=$('pad');if(pad)(landMQ.matches?document.body:$('sim')).appendChild(pad);held.clear();resize()}
+function layout(){
+  held.clear();resize();applyUIMode(false);
+}
 if(landMQ.addEventListener)landMQ.addEventListener('change',layout);else if(landMQ.addListener)landMQ.addListener(layout);
-addEventListener('orientationchange',()=>setTimeout(resize,250));
+if(COARSE_MQ.addEventListener)COARSE_MQ.addEventListener('change',layout);
+addEventListener('resize',()=>applyUIMode(false));
+addEventListener('orientationchange',()=>setTimeout(()=>{resize();layout()},250));
 if(window.visualViewport)visualViewport.addEventListener('resize',resize);
 new MutationObserver(()=>document.body.classList.toggle('flying',!$('pad').hidden)).observe($('pad'),{attributes:true,attributeFilter:['hidden']});
 layout();
-addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.target.isContentEditable||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
-  const m={'1':'earth','2':'real','3':'space','4':'inter'}[e.key];if(m)setMode(m)});
-const TIPS={mEarth:'地面觀星（快捷鍵 1）',mReal:'真實巡天影像（快捷鍵 2）',mSpace:'太空 3D 近距視角（快捷鍵 3）',mInter:'星際空間遠距視角（快捷鍵 4）',aboutb:'查看資料來源、方法說明與引用方式',tPlay:'播放或暫停全站共用時間',q:'搜尋深空編號、行星、衛星、彗星、探測器、恆星或系外行星',ftype:'依深空子類型篩選',fmag:'只顯示亮於此星等的天體',site:'選擇觀測地點',lat:'緯度，北正南負',lon:'經度，東正西負',elev:'觀測海拔，影響消光與極限星等',seeon:'開關大氣擾動',see:'擾動強度',when:'全站共用日期時間',rate:'全站共用時間流速（可切換至百萬年觀察銀河差速自轉）',now:'回到現在時刻',t0:'深空演化時間歸零並回到 J2000',truesize:'切換真實距離與半徑比例',flyb:'切換環繞／自由飛行（WASD 移動，E/Q 升降）',galSpinBtn:'切換至 1000 萬年/秒並拉遠觀看銀河差速自轉',infob:'顯示資訊卡',iinfob:'顯示資訊卡',ringon:'顯示尺度參考圈',refonSpace:'顯示參考結構',band:'切換巡天波段',close:'收起資訊卡',retry:'重新載入真實影像',coordb:'切換銀河座標／赤道座標方向',sunb:'飛回太陽系中心',gotob:'相機飛向目前選取天體',iscale:'連續縮放視距（內太陽系→外太陽系→近鄰→銀河）',refon:'顯示本地泡、獵戶臂與銀盤參考結構',hygb:'下載完整 HYG v4.1 約 12 萬顆恆星資料'};
+addEventListener('keydown',e=>{
+  if(e.key==='Escape'){closeOverlays();if(!$('aboutModal').hidden)$('aboutModal').hidden=true;return}
+  if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.target.isContentEditable||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+  const k=e.key.toLowerCase();
+  const m={'1':'earth','2':'real','3':'space','4':'inter'}[k];if(m){setMode(m);return}
+  if(k==='l'){$('menu').click();return}
+  if(k==='i'){$('quickInfo').click();return}
+  if(k==='m'){toggleNav();return}
+  if(k==='t'){
+    if(uiMode!=='desktop'&&$('navDrawer').hidden){toggleNav();$('timeBar').hidden=false;syncUIStateClasses()}
+    else $('timeToggle').click();
+    return;
+  }
+  if(k==='f'&&mode==='space'){setFly(!fly);return}
+  if(e.key==='/'){
+    e.preventDefault();
+    if(uiMode==='mobile')mobileExcludeExcept('list');
+    $('navDrawer').hidden=true;$('cfg').classList.remove('open');$('list').classList.add('open');
+    syncUIStateClasses();setTimeout(()=>$('q').focus(),20);
+  }
+});
+const TIPS={navToggle:'開啟或收合主選單（快捷鍵 M）',navClose:'收合主選單',tabListChip:'展開天體列表',tabInfoChip:'顯示資訊卡',timeToggle:'展開或收合時間控制（快捷鍵 T）',quickInfo:'顯示或收合資訊卡（快捷鍵 I）',hudToggle:'展開或收合視角控制列',simToggle:'展開或收合太空 3D 控制',interToggle:'展開或收合星際控制',listClose:'收合天體列表',cfgClose:'收合觀測設定',menu:'開啟或收合天體列表（快捷鍵 L）',mEarth:'地面觀星（快捷鍵 1）',mReal:'真實巡天影像（快捷鍵 2）',mSpace:'太空 3D 近距視角（快捷鍵 3）',mInter:'星際空間遠距視角（快捷鍵 4）',aboutb:'查看資料來源、方法說明與引用方式',tPlay:'播放或暫停全站共用時間',q:'搜尋深空編號、行星、衛星、彗星、探測器、恆星或系外行星（快捷鍵 /）',ftype:'依深空子類型篩選',fmag:'只顯示亮於此星等的天體',site:'選擇觀測地點',lat:'緯度，北正南負',lon:'經度，東正西負',elev:'觀測海拔，影響消光與極限星等',seeon:'開關大氣擾動',see:'擾動強度',when:'全站共用日期時間',rate:'全站共用時間流速（可切換至百萬年觀察銀河差速自轉）',now:'回到現在時刻',t0:'深空演化時間歸零並回到 J2000',truesize:'切換真實距離與半徑比例',flyb:'切換環繞／自由飛行（快捷鍵 F；WASD 移動，E/Q 升降）',galSpinBtn:'切換至 1000 萬年/秒並拉遠觀看銀河差速自轉',infob:'顯示資訊卡',iinfob:'顯示資訊卡',ringon:'顯示尺度參考圈',refonSpace:'顯示參考結構',band:'切換巡天波段',close:'收起資訊卡',retry:'重新載入真實影像',coordb:'切換銀河座標／赤道座標方向',sunb:'飛回太陽系中心',gotob:'相機飛向目前選取天體',iscale:'連續縮放視距（內太陽系→外太陽系→近鄰→銀河）',refon:'顯示本地泡、獵戶臂與銀盤參考結構',hygb:'下載完整 HYG v4.1 約 12 萬顆恆星資料'};
 const PADTIP={f:'前進（W）',b:'後退（S）',l:'左移（A）',r:'右移（D）',u:'上升（E）',n:'下降（Q）'};
 document.addEventListener('pointerover',e=>{const t=e.target.closest('button,input,select,a');if(!t||t.title)return;
   const tip=TIPS[t.id]||PADTIP[t.dataset.k]||(t.dataset.m?'切換到'+t.textContent:t.tagName==='A'?'在新分頁開啟 '+t.textContent:t.closest('#results,.lab')||t.classList.contains('lab')?'選取 '+t.textContent:'');if(tip)t.title=tip});
