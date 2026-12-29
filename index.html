@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>三維深空天體探索 v11 — 天文推廣與學術參考</title>
+<title>三維深空天體探索 v12 — 天文推廣與學術參考</title>
 <style>
 :root{
   --st:env(safe-area-inset-top,0px);
@@ -723,7 +723,7 @@ body.ui-mobile #info .row button{min-height:44px;font-size:13.5px}
 <!-- 桌面版頂部模式列（ui-desktop 時 JS 將共用控制項移入此列，並保留 #navToggle 拉開選單） -->
 <header id="desktopBar" role="banner" aria-label="頂部模式列">
   <div id="deskLeft">
-    <span class="deskBrand">三維深空 v11</span>
+    <span class="deskBrand">三維深空 v12</span>
     <span id="uiBadgeDesk" class="uiBadge">電腦版</span>
   </div>
   <div id="deskCenter"></div>
@@ -753,7 +753,7 @@ body.ui-mobile #info .row button{min-height:44px;font-size:13.5px}
 <div id="navDrawer" class="glass" hidden role="region" aria-label="主選單">
   <div class="panelHead">
     <div style="display:flex;align-items:center;gap:6px;min-width:0">
-      <strong>三維深空天體探索 v11</strong>
+      <strong>三維深空天體探索 v12</strong>
       <span id="uiBadge" class="uiBadge">電腦版</span>
     </div>
     <button id="navClose" class="iconClose" type="button" aria-label="收合選單">✕</button>
@@ -907,7 +907,7 @@ body.ui-mobile #info .row button{min-height:44px;font-size:13.5px}
 <!-- 學術參考、資料來源、方法說明與引用方式 -->
 <div id="aboutModal" hidden role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
   <div id="aboutBox">
-    <h2 id="aboutTitle">三維深空天體探索 v11 — 定位、資料來源與方法說明</h2>
+    <h2 id="aboutTitle">三維深空天體探索 v12 — 定位、資料來源與方法說明</h2>
     <p>本工具定位為<strong>天文推廣與學術參考視覺化平台</strong>，以繁體中文科普方式整合地面觀星、真實多波段巡天影像、單一宇宙座標 3D 天體與鄰近太空（太陽系、衛星、彗星、探測器、HYG 恆星、系外行星與銀河系中心人馬座 A*）。畫面中所有數值均區分標示為 <span class="obs-tag">實測</span>（星表/論文/觀測值）、<span class="est-tag">估計</span>（類型統計或近似模型）或 <span class="sim-tag">示意</span>（相位、比例放大或視覺化效果）。</p>
     <h3>資料來源</h3>
     <ul>
@@ -928,7 +928,7 @@ body.ui-mobile #info .row button{min-height:44px;font-size:13.5px}
       <li><strong>比例說明</strong>：預設啟用視覺放大以便在同畫面辨識行星與衛星；勾選「真實比例」後所有天體距離與半徑皆還原真實比例。</li>
     </ul>
     <h3>建議引用方式</h3>
-    <pre id="citeText">三維深空天體探索 v11（2026）。天文推廣與學術參考互動式 3D 視覺化平台。資料整合自 OpenNGC (Mattia Verga, CC BY-SA 4.0)、HYG Database v4.1 (David Nash, CC BY-SA 4.0)、Aladin Lite / CDS HiPS2FITS、VizieR Sharpless (VII/20)、JPL 近似軌道根數、NASA Exoplanet Archive 與 EHT / GRAVITY 公開觀測參數。</pre>
+    <pre id="citeText">三維深空天體探索 v12（2026）。天文推廣與學術參考互動式 3D 視覺化平台。資料整合自 OpenNGC (Mattia Verga, CC BY-SA 4.0)、HYG Database v4.1 (David Nash, CC BY-SA 4.0)、Aladin Lite / CDS HiPS2FITS、VizieR Sharpless (VII/20)、JPL 近似軌道根數、NASA Exoplanet Archive 與 EHT / GRAVITY 公開觀測參數。</pre>
     <div class="row">
       <button id="copyCite">複製引用文字</button>
       <span id="copyMsg" style="align-self:center;font-size:12px;color:#7cf0b0"></span>
@@ -956,6 +956,12 @@ const DATA=[
 ['IC 443','水母星雲','超新星遺跡',6.283,22.52,5000,'雙子座','ic443','雙子座的超新星遺跡，弧狀明亮殼層與向下垂墜的絲狀觸鬚宛如水母。',50,40,35,10.5,'SNR'],
 ['IC 434','馬頭星雲','發射／暗星雲',5.683,-2.46,1375,'獵戶座','ic434','暗星雲 Barnard 33 剪影映照在紅色發射星雲 IC 434 幕簾之前。',60,18,170,7.3,'HII'],
 ['NGC 6960','面紗星雲（西）','超新星遺跡',20.761,30.72,2400,'天鵝座','ngc6960','天鵝座環狀超新星遺跡的西翼，弧狀紅藍交織的絲狀激波殼層。',70,10,15,7.0,'SNR'],
+['SN 1006','SN 1006 遺跡','超新星遺跡',15.047,-41.95,7100,'豺狼座','',"1006 年超新星的球殼狀遺跡。",30,30,0,11,'SNR'],
+['SN 1181','SN 1181 遺跡（Pa 30）','超新星遺跡',0.886,67.5,7100,'仙后座','',"1181 年客星的遺跡 Pa 30。",3,3,0,11,'SNR'],
+['Tycho SNR','第谷超新星遺跡','超新星遺跡',0.422,64.14,8000,'仙后座','',"第谷觀測的 1572 年超新星遺跡。",8,8,0,11,'SNR'],
+['Kepler SNR','克卜勒超新星遺跡','超新星遺跡',17.512,-21.48,16000,'蛇夫座','',"克卜勒觀測的 1604 年超新星遺跡。",4,4,0,11,'SNR'],
+['Cas A','仙后座 A','超新星遺跡',23.391,58.81,11000,'仙后座','',"年輕的核塌縮超新星遺跡，爆發年份為估計。",5,5,0,11,'SNR'],
+['SN 1987A','SN 1987A 遺跡','超新星遺跡',5.591,-69.27,168000,'劍魚座','',"大麥哲倫雲的超新星，1987 年觀測到。",2,2,0,11,'SNR'],
 ['IC 1805','心臟星雲','發射星雲',2.545,61.45,7500,'仙后座','ic1805','英仙臂內的心形電離氫雲，中心由年輕星團 Melotte 15 吹出空腔。',150,150,0,6.5,'Cl+N'],
 ['IC 1848','靈魂星雲','發射星雲',2.853,60.43,7350,'仙后座','ic1848','緊鄰心臟星雲的雙腔發射星雲，內含多個年輕造星星團與電離前緣。',150,75,110,6.5,'Cl+N'],
 ['SH2-101','鬱金香星雲','發射星雲',19.998,35.28,6000,'天鵝座','sh2101','天鵝座的鬱金香花瓣狀電離氫區，鄰近著名黑洞雙星天鵝座 X-1。',16,9,30,9.0,'HII'],
@@ -1402,6 +1408,7 @@ function curated(){DATA.forEach(a=>{const k=norm(a[0]);let o=index.get(k);if(!o)
 })}
 M110.split(';').forEach(r=>{const [id,t,ra,dec,mag,size,con]=r.split(',');addObj({id,t,ra:+ra,dec:+dec,mag:+mag,size:+size,con})});
 curated();
+['SN 1006','SN 1181','Tycho SNR','Kepler SNR','Cas A','SN 1987A'].forEach(i=>{const o=index.get(norm(i));o.noMag=true;delete o.key});
 const sex=s=>{const [a,b,c]=s.replace(/^[+-]/,'').split(':').map(Number);return (s[0]==='-'?-1:1)*(a+b/60+c/3600)};
 async function get(url){const c=new AbortController(),t=setTimeout(()=>c.abort(),20000);try{const r=await fetch(url,{signal:c.signal});if(!r.ok)throw 0;return await r.text()}finally{clearTimeout(t)}}
 async function openNGC(file){
@@ -2063,8 +2070,8 @@ function stepCosmos(dt){
     galDiffRotVec(entry.o.galPos,dYr,entry.root.position);
   });
   // 更新本地泡與獵戶座複合體標籤中心位置
-  if(lbMesh)galDiffRotVec(new V(0,0,0),dYr,lbMesh.position);
-  if(sunDotPts)galDiffRotVec(new V(0,0,0),dYr,sunDotPts.position);
+  if(lbMesh)lbMesh.position.set(0,0,0);
+  if(sunDotPts)sunDotPts.position.copy(SOL_SYS.originGalFn());GAL_REFS[0].pos.copy(SOL_SYS.originGalFn());
   if(rings&&sel&&!follow)galPosNow(sel,rings.g.position);
 
   // 座標系方向切換僅旋轉 cosmosRoot，不重建或搬移任何天體
@@ -3414,6 +3421,7 @@ const clock=new THREE.Clock();let tick=0,animClock=0;
   if(!inSpace)solarFrame(false);
   if(mode==='real')return;
   if(window.evoOpen)return;
+  if(window.snHook&&mode!=='earth')snHook();
   renderer.render(mode==='earth'?sky:cosmos,cam);
   solarFrame(inSpace);
   if(inSpace&&follow&&tick===0&&!$('info').hidden)bodyCard(true);
@@ -3425,7 +3433,7 @@ const D=s=>Date.parse(s),iso=ms=>new Date(ms).toISOString().slice(0,10),jdOf=ms=
 function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>e.hidden=true,6000)}
 document.body.insertAdjacentHTML('beforeend',`<div id="toast" class="glass" hidden></div><div id="shower" class="glass" hidden></div>
 <section id="layers" class="glass" hidden><button id="lyX" class="iconClose">✕</button><b>圖層</b>
-${[['path','探測器路徑',1],['lb','本地泡範圍',1],['con','星座連線',1],['sky','日月與白天天空',1],['terr','地形與光害',0],['met','流星雨提示',1]].map(([i,n,c])=>`<label><input type="checkbox" id="ly_${i}"${c?' checked':''}> ${n}</label>`).join('')}
+${[['path','探測器路徑',1],['lb','本地泡範圍',1],['con','星座連線',1],['sky','日月與白天天空',1],['terr','地形與光害',1],['met','流星雨提示',1]].map(([i,n,c])=>`<label><input type="checkbox" id="ly_${i}"${c?' checked':''}> ${n}</label>`).join('')}
 <small id="terrMsg">地形：AWS Terrain Tiles（Mapzen 彙整）<br>夜光：NASA GIBS VIIRS Black Marble 2016</small></section>`);
 document.head.insertAdjacentHTML('beforeend',`<style>#toast,#shower,#layers{position:fixed;z-index:60}#toast[hidden],#shower[hidden],#layers[hidden]{display:none}#toast{left:50%;top:64px;transform:translateX(-50%);padding:8px 14px;width:min(92vw,420px);font-size:13px}
 #shower{left:8px;bottom:110px;max-width:min(70vw,320px);padding:8px 10px;font-size:12px;pointer-events:none}#layers{left:50%;top:50%;transform:translate(-50%,-50%);padding:14px;width:min(86vw,300px);max-height:80vh;overflow:auto}
@@ -3456,12 +3464,28 @@ const go0=goBody;goBody=function(b){const o=OPS[b.name];
     if(early||late){sim=o[2]?D(o[2]):Date.now();playing=false;$('tPlay').textContent='播放';syncTimeUI();toast(`${b.name}：${early?'原時間在發射前':'原時間任務已結束'}，已切換到 ${iso(sim)}`)}}
   go0(b)};
 // --- 超新星前身：以「地球看到的時間」切換 ---
-const SNNOTE={M1:'超新星 SN 1054（天關客星）：地球於公元 1054 年觀測到；距離約 6,500 光年（不確定約 ±1,600），回推實際爆發約在公元前 5450 年。時間軸以地球所見為準：1054 年前顯示前身星（外觀為推測）。'};
-let pre;function snUpdate(){const e=objEntries.get('M1');if(!e)return;const before=2026.99+offYr()<1054.5;
-  if(!pre||pre.parent!==e.root){pre=new THREE.Sprite(new THREE.SpriteMaterial({map:dot,color:0xff8a50,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));e.root.add(pre);
-    const bb=new THREE.Box3().setFromObject(e.root);pre.userData.s=1}
-  if(before){const d=cam.position.distanceTo(e.root.getWorldPosition(new V()));pre.scale.setScalar(d*.08/(e.root.scale.x||1))}
-  e.root.children.forEach(c=>c.visible=c===pre?before:!before)}
+// [觀測年, 距離光年, 距離說明, 名稱, 前身星說明, 顏色, 年份是否為估計]
+const SNR={'M1':[1054.5,6500,'約 ±1,600','SN 1054（天關客星）','紅超巨星（推測）',0xff8a50],
+'SN 1006':[1006.33,7100,'約 7,100–7,500','SN 1006','白矮星系統（Ia 型，推測）',0xdfe8ff],
+'SN 1181':[1181.6,7100,'約 7,100；Pa 30 的對應為近年研究認定','SN 1181（Pa 30）','白矮星併合前系統（推測）',0xdfe8ff],
+'Tycho SNR':[1572.86,8000,'各研究約 8,000–10,000','SN 1572（第谷）','白矮星系統（Ia 型，推測）',0xdfe8ff],
+'Kepler SNR':[1604.77,16000,'各研究約 13,000–20,000','SN 1604（克卜勒）','白矮星系統（Ia 型，推測）',0xdfe8ff],
+'Cas A':[1680,11000,'約 11,000','仙后座 A','大質量超巨星（推測）',0xffb070,true],
+'SN 1987A':[1987.15,168000,'約 168,000（大麥哲倫雲）','SN 1987A','藍超巨星 Sanduleak −69° 202',0x9ab8ff]};
+const bc=y=>{const v=Math.round(y/10)*10;return v<=0?`公元前約 ${(-v).toLocaleString()} 年`:`公元約 ${v} 年`};
+function snNote(id){const [y,d,du,n,pn,,est]=SNR[id];return `${n}：距離 ${d.toLocaleString()} 光年（${du}）。地球${est?'推估約':'於'}公元 ${Math.floor(y)} 年看到爆發${est?'（由殘骸膨脹回推，沒有可靠的目擊紀錄，年份為估計，不確定約 ±20 年）':''}；扣掉光行時間，實際爆發約在${bc(y-d)}（隨距離誤差變動）。時間軸以地球所見為準，之前顯示前身星：${pn}。`}
+const pres={};
+window.snHook=()=>{const year=2026.99+offYr();
+  for(const id in SNR){const e=objEntries.get(norm(id));if(!e)continue;const before=year<SNR[id][0];let s=pres[id];
+    if(!s||s.parent!==e.root){s=pres[id]=new THREE.Sprite(new THREE.SpriteMaterial({map:dot,color:SNR[id][5],transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));e.root.add(s)}
+    if(before){const d=cam.position.distanceTo(e.root.getWorldPosition(new V()));s.scale.setScalar(d*.06/(e.root.scale.x||1));e.root.visible=true}
+    e.root.children.forEach(c=>{if(c===s)c.visible=before;else if(before){if(c.userData.pv===undefined)c.userData.pv=c.visible;c.visible=false}else if(c.userData.pv!==undefined){c.visible=c.userData.pv;delete c.userData.pv}})}};
+function snJump(id,after){sim=NOW0+(SNR[id][0]+(after?5:-5)-2026.99)*YR;playing=false;$('tPlay').textContent='播放';syncTimeUI()}
+// --- 本地泡：固定在銀河座標（不隨太陽公轉） ---
+function goBubble(){if(mode!=='space')setMode('space');follow=null;setFly(false);const sun=SOL_SYS.originGalFn(),apart=sun.length();
+  const d=(460+apart*.7)/(Math.tan(cam.fov*RAD/2)*Math.min(1,cam.aspect||innerWidth/innerHeight));$('ly_lb').checked=true;
+  flyCameraTo(sun,d,1.8);$('info').classList.add('craftCard');$('info').hidden=false;
+  $('info').innerHTML=`<h2>本地泡</h2><p>太陽附近的低密度高溫氣體區域，跨度約一千光年；圖中球面是示意範圍（半徑約 360 光年），固定不隨太陽移動。</p><p>太陽目前距本地泡中心 ${Math.round(apart).toLocaleString()} 光年。</p><div class="row"><button id="lbx">✕ 關閉</button></div>`;$('lbx').onclick=()=>$('info').hidden=true}
 // --- 太陽系繞銀河中心（約 2.3 億年一圈），行星與探測器一起移動 ---
 SOL_SYS.originGalFn=()=>{const a=2*PI*(offYr()%2.3e8)/2.3e8;return new V(GC_LY*(1-Math.cos(a)),0,-GC_LY*Math.sin(a))};
 let sunOrbit;const gv0=goView;goView=function(au){gv0(au);if(flyAnim)flyAnim.toTarget.copy(SOL_SYS.originGalFn())};
@@ -3493,29 +3517,49 @@ function meteors(){const d=new Date(sim);if(isNaN(d))return null;const k=(d.getM
   const nx=MET.map(m=>({m,w:(m[1]-k+1300)%1300})).sort((a,b)=>a.w-b.w)[0].m;return {m:nx,text:`下一個：${nx[0]}流星雨（${md(nx[1])} 起）`}}
 // --- 地形與光害（僅下載目前地點需要的磚，快取） ---
 const tiles=new Map();
-function tile(url){if(!tiles.has(url))tiles.set(url,new Promise((ok,no)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.drawImage(i,0,0);ok(x.getImageData(0,0,256,256).data)};i.onerror=()=>{tiles.delete(url);no(new Error(url))};i.src=url}));return tiles.get(url)}
-async function sample(kind,z,la,lo){const n=2**z,x=((lo+180)/360*n%n+n)%n,y=(1-Math.asinh(Math.tan(Math.max(-85,Math.min(85,la))*RAD))/PI)/2*n;
-  const t=await tile(kind==='dem'?`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x|0}/${y|0}.png`:`https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_Black_Marble/default/2016-01-01/GoogleMapsCompatible_Level8/${z}/${y|0}/${x|0}.png`);
-  const i=(((y%1)*256|0)*256+((x%1)*256|0))*4;return kind==='dem'?t[i]*256+t[i+1]+t[i+2]/256-32768:(t[i]+t[i+1]+t[i+2])/765}
-let terr,terrKey='',lp=0;const atm0=atmos;atmos=function(){atm0();U.lim.value-=lp*2.5};
-async function terrain(){const key=lat.toFixed(3)+','+lon.toFixed(3);if(key===terrKey)return;terrKey=key;if(terr){sky.remove(terr);terr=null}lp=0;atmos();$('terrMsg').textContent='載入地形與夜光中…';
-  try{const at=(az,km)=>[lat+km*Math.cos(az)/111,lon+km*Math.sin(az)/(111*Math.max(.1,Math.cos(lat*RAD)))],h0=await sample('dem',10,lat,lon)+2,N=90,prof=[],glow=[];
-    for(let i=0;i<=N;i++){const az=i/N*2*PI;let m=0,gl=0;
-      for(const km of [.3,.7,1.5,3,5,8,12,18,25,35]){const e=await sample('dem',10,...at(az,km));m=Math.max(m,Math.atan((e-h0)/(km*1000)-km*1000/1.274e7))}
-      for(const km of [5,20,50,100])gl+=await sample('lit',7,...at(az,km))/4;prof.push(m);glow.push(Math.min(1,gl*2))}
-    if(key!==terrKey)return;lp=glow.reduce((a,b)=>a+b)/glow.length;atmos();
-    const strip=(lo,hi,col,add)=>{const p=[],c=[];for(let i=0;i<N;i++){const q=j=>[hdir(j/N*2*PI,lo(j)).multiplyScalar(360),hdir(j/N*2*PI,hi(j)).multiplyScalar(360),col(j,0),col(j,1)];
-        const A=q(i),B=q(i+1);for(const [v,k] of [[A[0],A[2]],[B[0],B[2]],[B[1],B[3]],[A[0],A[2]],[B[1],B[3]],[A[1],A[3]]]){p.push(v.x,v.y,v.z);c.push(...k)}}
-      const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));
-      const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,transparent:true,depthWrite:false,blending:add?THREE.AdditiveBlending:THREE.NormalBlending}));m.renderOrder=add?2.5:3;return m};
-    terr=new THREE.Group();terr.add(strip(j=>-.05,j=>Math.max(0,prof[j]),()=>[.04,.07,.05]),strip(j=>Math.max(0,prof[j]),j=>Math.max(0,prof[j])+.22,(j,top)=>top?[0,0,0]:[glow[j]*.55,glow[j]*.33,glow[j]*.12],true));sky.add(terr);
-    $('terrMsg').textContent=`已載入（磚 ${tiles.size} 張）；光害指數 ${lp.toFixed(2)}。AWS Terrain Tiles；NASA GIBS VIIRS Black Marble 2016`}
-  catch(e){terrKey=key;$('terrMsg').textContent='地形或夜光載入失敗，使用平坦地平線。'}}
+function tile(url){if(!tiles.has(url))tiles.set(url,new Promise((ok,no)=>{const i=new Image();i.crossOrigin='anonymous';const h=setTimeout(()=>{tiles.delete(url);no(new Error('逾時'))},15000);
+  i.onload=()=>{clearTimeout(h);try{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.drawImage(i,0,0);ok(x.getImageData(0,0,256,256).data)}catch(e){tiles.delete(url);no(e)}};
+  i.onerror=()=>{clearTimeout(h);tiles.delete(url);no(new Error('無法載入或被 CORS 擋下'))};i.src=url}));return tiles.get(url)}
+const DEM=[(z,x,y)=>`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`,(z,x,y)=>`https://elevation-tiles-prod.s3.amazonaws.com/terrarium/${z}/${x}/${y}.png`];
+const LIT=(z,x,y)=>`https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_Black_Marble/default/2016-01-01/GoogleMapsCompatible_Level8/${z}/${y}/${x}.png`;
+function xyz(z,la,lo){const n=2**z,x=((lo+180)/360*n%n+n)%n,y=(1-Math.asinh(Math.tan(Math.max(-85,Math.min(85,la))*RAD))/PI)/2*n;return {x:x|0,y:Math.min(n-1,y|0),i:(((y%1)*256|0)*256+((x%1)*256|0))*4}}
+async function raster(url,z,pts,dec){const q=pts.map(p=>xyz(z,...p));return Promise.all(q.map(async c=>{const t=await tile(url(z,c.x,c.y));return dec(t,c.i)}))}
+async function elevations(pts){
+  for(const url of DEM)try{return {src:'AWS Terrain Tiles（terrarium）',h:await raster(url,10,pts,(t,i)=>t[i]*256+t[i+1]+t[i+2]/256-32768)}}catch(e){console.warn('DEM',e.message)}
+  const h=[];for(let i=0;i<pts.length;i+=100){const s=pts.slice(i,i+100),r=await fetch(`https://api.open-meteo.com/v1/elevation?latitude=${s.map(p=>Math.max(-90,Math.min(90,p[0])).toFixed(4))}&longitude=${s.map(p=>(((p[1]+540)%360)-180).toFixed(4))}`);
+    if(!r.ok)throw new Error('Open-Meteo '+r.status);h.push(...(await r.json()).elevation)}
+  return {src:'Open-Meteo Elevation API（備援，Copernicus DEM）',h}}
+let terr,terrGlow,terrKey='',lp=0,terrInfo=null;const atm0=atmos;atmos=function(){atm0();U.lim.value-=lp*2.5};
+async function terrain(){const key=lat.toFixed(3)+','+lon.toFixed(3);if(key===terrKey)return;terrKey=key;if(terr){sky.remove(terr);terr=null}lp=0;terrInfo=null;atmos();
+  const say=t=>{if(key===terrKey)$('terrMsg').textContent=t};say('載入地形中…');
+  const at=(az,km)=>[lat+km*Math.cos(az)/111,lon+km*Math.sin(az)/(111*Math.max(.1,Math.cos(lat*RAD)))],N=72,R=[.3,.7,1.5,3,5,8,12,18,25,35],L=[5,20,50,100],az=[...Array(N)].map((_,i)=>i/N*2*PI);
+  let dem;try{dem=await elevations([[lat,lon],...az.flatMap(a=>R.map(k=>at(a,k)))])}catch(e){say('地形載入失敗（'+e.message+'），目前為平坦地平線。可按「重新載入」。');return}
+  const h0=dem.h[0]+2,prof=az.map((a,i)=>Math.max(0,...R.map((k,j)=>Math.atan((dem.h[1+i*R.length+j]-h0)/(k*1000)-k*1000/1.274e7))));
+  let glow=az.map(()=>0),lit='夜光：NASA GIBS Black Marble 2016';
+  try{const v=await raster(LIT,7,az.flatMap(a=>L.map(k=>at(a,k))),(t,i)=>(t[i]+t[i+1]+t[i+2])/765);glow=az.map((a,i)=>Math.min(1,L.reduce((s,_,j)=>s+v[i*L.length+j],0)/L.length*2))}catch(e){lit='夜光載入失敗（'+e.message+'），未顯示光害'}
+  if(key!==terrKey)return;lp=glow.reduce((a,b)=>a+b)/N;atmos();
+  const strip=(lo,hi,col,add)=>{const p=[],c=[];for(let i=0;i<N;i++){const q=j=>[hdir(j/N*2*PI,lo(j%N)).multiplyScalar(360),hdir(j/N*2*PI,hi(j%N)).multiplyScalar(360),col(j%N,0),col(j%N,1)],A=q(i),B=q(i+1);
+      for(const [v,k] of [[A[0],A[2]],[B[0],B[2]],[B[1],B[3]],[A[0],A[2]],[B[1],B[3]],[A[1],A[3]]]){p.push(v.x,v.y,v.z);c.push(...k)}}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));
+    const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,transparent:true,depthWrite:false,blending:add?THREE.AdditiveBlending:THREE.NormalBlending}));m.renderOrder=add?2.5:3;return m};
+  terrGlow=strip(j=>prof[j],j=>prof[j]+.22,(j,top)=>top?[0,0,0]:[glow[j]*.6,glow[j]*.36,glow[j]*.13],true);
+  const ridge=new THREE.Line(new THREE.BufferGeometry().setFromPoints([...Array(N+1)].map((_,i)=>hdir(i/N*2*PI,prof[i%N]).multiplyScalar(359))),new THREE.LineBasicMaterial({color:0x6f9a78,transparent:true,depthWrite:false}));ridge.renderOrder=3.5;
+  terr=new THREE.Group();terr.add(strip(j=>-.05,j=>prof[j],()=>[.05,.09,.06]),terrGlow,ridge);sky.add(terr);
+  const top=prof.indexOf(Math.max(...prof));terrInfo={src:dem.src,h0:Math.round(h0-2),max:prof[top]/RAD,az:top*360/N,lp,prof:prof.map(v=>v/RAD)};
+  say(`地形：${dem.src}。地面海拔 ${terrInfo.h0} m，地平線最高 ${terrInfo.max.toFixed(1)}°（方位 ${terrInfo.az.toFixed(0)}°）。${lit}${lp?`，光害指數 ${lp.toFixed(2)}`:''}。`)}
+// 自我測試：在使用者的瀏覽器直接檢查各來源能否跨網域讀取
+async function selfTest(){const c=xyz(10,lat,lon),l=xyz(7,lat,lon),out=[];$('terrMsg').textContent='測試中…';
+  for(const [n,u] of [['AWS 主網址',DEM[0](10,c.x,c.y)],['AWS 副網址',DEM[1](10,c.x,c.y)],['GIBS 夜光',LIT(7,l.x,l.y)],['Open-Meteo',`https://api.open-meteo.com/v1/elevation?latitude=${lat}&longitude=${lon}`]])
+    try{const r=await fetch(u,{mode:'cors'});out.push(`${n}：${r.ok?'可讀':'HTTP '+r.status}`)}catch(e){out.push(`${n}：被擋或連不到`)}
+  $('terrMsg').textContent=out.join('｜')}
+$('terrMsg').insertAdjacentHTML('beforebegin','<button id="terrR">重新載入</button> <button id="terrT">測試圖磚來源</button>');
+$('terrR').onclick=()=>{terrKey='';tiles.clear();$('ly_terr').checked=true;terrain()};$('terrT').onclick=selfTest;
 // --- 中英文搜尋與分享連結 ---
-const ZH={'蟹狀星雲':'M1','天關客星':'M1','仙女座星系':'M31','仙女座大星系':'M31','獵戶座星雲':'M42','昴宿星團':'M45','七姊妹':'M45','環狀星雲':'M57','啞鈴星雲':'M27','渦狀星系':'M51','草帽星系':'M104','礁湖星雲':'M8','鷹星雲':'M16','北美洲星雲':'NGC7000','武仙座球狀星團':'M13','三角座星系':'M33','馬頭星雲':'IC434','玫瑰星雲':'NGC2237','面紗星雲':'NGC6960'};
+const ZH={'蟹狀星雲':'M1','天關客星':'M1','仙女座星系':'M31','仙女座大星系':'M31','獵戶座星雲':'M42','昴宿星團':'M45','七姊妹':'M45','環狀星雲':'M57','啞鈴星雲':'M27','渦狀星系':'M51','草帽星系':'M104','礁湖星雲':'M8','鷹星雲':'M16','北美洲星雲':'NGC7000','武仙座球狀星團':'M13','三角座星系':'M33','馬頭星雲':'IC434','玫瑰星雲':'NGC2237','面紗星雲':'NGC6960','第谷超新星':'Tycho SNR','克卜勒超新星':'Kepler SNR','仙后座A':'Cas A','超新星1987A':'SN 1987A'};
 const EN={voyager1:'航海家 1 號',voyager2:'航海家 2 號',pioneer10:'先鋒 10 號',pioneer11:'先鋒 11 號',newhorizons:'新視野號',parker:'帕克太陽探測器',juno:'朱諾號',cassini:'卡西尼號（歷史）',jwst:'韋伯望遠鏡',webb:'韋伯望遠鏡',hubble:'哈伯望遠鏡',gaia:'蓋亞衛星',euclid:'歐幾里得',sun:'太陽',earth:'地球',moon:'月球',mars:'火星',jupiter:'木星',saturn:'土星',pluto:'冥王星',halley:'哈雷彗星',halebopp:'海爾波普彗星',crabnebula:'M1',andromeda:'M31'};
 const K=s=>String(s).toLowerCase().replace(/[\s\-_()（）]+/g,'').replace(/號$/,'');
 function resolve(q){const k=K(q);if(!k)return null;
+  if(/^(本地泡|localbubble)$/.test(k))return {name:'本地泡',go:goBubble};
   if(/^(太陽系|solarsystem)$/.test(k))return {name:'太陽系',go(){if(mode!=='space')setMode('space');follow=null;goView(45)}};
   const t=ZH[q.trim()]||EN[k]||q.trim();
   const b=BODIES.find(b=>K(b.name)===K(t))||(k.length>1&&/[\u4e00-\u9fff]/.test(t)&&BODIES.find(b=>K(b.name).startsWith(K(t))));
@@ -3525,16 +3569,16 @@ const q0=$('q').oninput;$('q').oninput=e=>{q0(e);const r=resolve($('q').value);i
 $('q').onkeydown=e=>{if(e.key==='Enter'){const r=resolve(e.target.value);if(r)r.go();else status('找不到這個名稱或編號')}};
 function share(){const id=follow?follow.name:sel&&sel.id;if(!id)return;const u=location.href.split(/[?#]/)[0]+'?obj='+encodeURIComponent(id);
   const fail=()=>toast('請手動複製：'+u);navigator.clipboard?navigator.clipboard.writeText(u).then(()=>toast('已複製分享連結'),fail):fail()}
-new MutationObserver(()=>{const i=$('info');if(!i.firstChild||$('shareBtn'))return;const b=document.createElement('button');b.id='shareBtn';b.textContent='複製分享連結';b.onclick=share;i.appendChild(b);
-  if(!follow&&sel&&sel.id==='M1')i.insertAdjacentHTML('beforeend',`<p>${SNNOTE.M1}</p>`);
-  else if(!follow&&sel&&sel.group==='超新星遺跡')i.insertAdjacentHTML('beforeend','<p>此遺跡的爆發年份不確定，不做前身星切換。</p>')}).observe($('info'),{childList:true});
+new MutationObserver(()=>{const i=$('info');if(!i.firstChild||$('shareBtn')||$('lbx'))return;const b=document.createElement('button');b.id='shareBtn';b.textContent='複製分享連結';b.onclick=share;i.appendChild(b);
+  if(!follow&&sel&&SNR[sel.id]&&$('info').querySelector('dl')){const id=sel.id;i.insertAdjacentHTML('beforeend',`<p>${snNote(id)}</p><div class="row"><button id="snA">看爆發前</button><button id="snB">看爆發後</button></div>`);$('snA').onclick=()=>snJump(id,false);$('snB').onclick=()=>snJump(id,true)}
+  else if(!follow&&sel&&sel.group==='超新星遺跡'&&$('info').querySelector('dl'))i.insertAdjacentHTML('beforeend','<p>此遺跡的爆發年份不確定，不做前身星切換。</p>')}).observe($('info'),{childList:true});
 let want=new URLSearchParams(location.search).get('obj'),tries=0;
 (function open(){if(!want)return;try{const r=resolve(want);if(r){r.go();return}}catch(e){console.warn(e);return}if(++tries<12)setTimeout(open,1500);else toast('找不到分享的天體')})();
 // --- 每幀 ---
 let slow=0;(function extra(now){requestAnimationFrame(extra);
   const earth=mode==='earth',space=mode==='space'||mode==='inter';
   lines.forEach(l=>l.visible=on('path'));
-  if(typeof lbMesh!=='undefined'&&lbMesh){if(!on('lb')){if(lbMesh.visible)lbMesh.userData.off=true;lbMesh.visible=false}else if(lbMesh.userData.off){lbMesh.userData.off=false;lbMesh.visible=true}}
+  if(typeof lbMesh!=='undefined'&&lbMesh){if(lbMesh.parent!==cosmosRoot)cosmosRoot.add(lbMesh);lbMesh.visible=on('lb')&&space&&camDist>60}
   dome.visible=sunS.visible=moon.visible=on('sky');con.visible=on('con');
   const sm=sunMoon(),w=v=>v.clone().applyMatrix4(world.matrix).normalize();
   sunS.position.copy(sm.a).multiplyScalar(375);moon.position.copy(sm.b).multiplyScalar(370);sunDir.copy(w(sm.a));moonU.s.value.copy(sunDir);
@@ -3542,13 +3586,13 @@ let slow=0;(function extra(now){requestAnimationFrame(extra);
   const mt=meteors();$('shower').hidden=!(earth&&on('met')&&mt);
   if(earth&&on('met')&&mt){const m=mt.m,v=w(dir(m[4]*RAD,m[5]*RAD)),az=(Math.atan2(v.x,-v.z)/RAD+360)%360,alt=Math.asin(v.y)/RAD;
     $('shower').textContent=`${mt.text}｜極大約 ${md(m[3])}｜ZHR ${m[6]}｜輻射點方位 ${az.toFixed(0)}°、高度 ${alt.toFixed(0)}°`;radLab.textContent='✦ '+m[0]+'輻射點';if(v.y>0)place(radLab,v.multiplyScalar(360));else radLab.hidden=true}else radLab.hidden=true;
-  if(terr)terr.visible=on('terr');
-  if(space){if(on('path'))updHalos();snUpdate();
+  if(terr){terr.visible=on('terr');const night=1-Math.max(0,Math.min(1,(sunDir.y+.2)/.3));terrGlow.material.opacity=night}
+  if(space){if(on('path'))updHalos();
     if(!sunOrbit&&typeof cosmosRoot!=='undefined'){sunOrbit=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([...Array(128)].map((_,i)=>new V(GC_LY*(1-Math.cos(i*PI/64)),0,-GC_LY*Math.sin(i*PI/64)))),new THREE.LineBasicMaterial({color:0xffe27a,transparent:true,opacity:.35}));sunOrbit.frustumCulled=false;cosmosRoot.add(sunOrbit)}
     if(sunOrbit)sunOrbit.visible=camDist>2000}
   if(earth&&on('terr')&&now-slow>1000){slow=now;terrain()}
 })(0);
-window.V11={resolve,sunMoon,meteors,tiles};
+window.V12={pres:()=>pres,terrain:()=>terrInfo,SNR,goBubble,snNote,resolve,sunMoon,meteors,tiles};
 })();
 
 
