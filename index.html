@@ -3595,5 +3595,6 @@ document.addEventListener('pointerover',e=>{const t=e.target.closest('button,inp
 var el=document.createElement('div');el.id='moonPhase';el.style.cssText='position:fixed;right:10px;bottom:10px;z-index:60;background:rgba(10,16,34,.82);color:#e8ecff;padding:8px 12px;border-radius:12px;font-size:13px;backdrop-filter:blur(8px)';
 function upd(){var m=moonPhase(Date.now());el.textContent='🌙 '+m.name+'・照亮 '+(m.ill*100).toFixed(0)+'%・月齡 '+m.age.toFixed(1)+' 天'}upd();setInterval(upd,60000);document.body.appendChild(el)})();
 </script>
+<!-- Idea by coconoao -->
 </body>
 </html>
