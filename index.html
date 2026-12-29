@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>三維深空天體探索 v9 — 天文推廣與學術參考</title>
+<title>三維深空天體探索 v10 — 天文推廣與學術參考</title>
 <style>
 :root{
   --st:env(safe-area-inset-top,0px);
@@ -723,7 +723,7 @@ body.ui-mobile #info .row button{min-height:44px;font-size:13.5px}
 <!-- 桌面版頂部模式列（ui-desktop 時 JS 將共用控制項移入此列，並保留 #navToggle 拉開選單） -->
 <header id="desktopBar" role="banner" aria-label="頂部模式列">
   <div id="deskLeft">
-    <span class="deskBrand">三維深空 v8</span>
+    <span class="deskBrand">三維深空 v10</span>
     <span id="uiBadgeDesk" class="uiBadge">電腦版</span>
   </div>
   <div id="deskCenter"></div>
@@ -753,7 +753,7 @@ body.ui-mobile #info .row button{min-height:44px;font-size:13.5px}
 <div id="navDrawer" class="glass" hidden role="region" aria-label="主選單">
   <div class="panelHead">
     <div style="display:flex;align-items:center;gap:6px;min-width:0">
-      <strong>三維深空天體探索 v8</strong>
+      <strong>三維深空天體探索 v10</strong>
       <span id="uiBadge" class="uiBadge">電腦版</span>
     </div>
     <button id="navClose" class="iconClose" type="button" aria-label="收合選單">✕</button>
@@ -907,7 +907,7 @@ body.ui-mobile #info .row button{min-height:44px;font-size:13.5px}
 <!-- 學術參考、資料來源、方法說明與引用方式 -->
 <div id="aboutModal" hidden role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
   <div id="aboutBox">
-    <h2 id="aboutTitle">三維深空天體探索 v8 — 定位、資料來源與方法說明</h2>
+    <h2 id="aboutTitle">三維深空天體探索 v10 — 定位、資料來源與方法說明</h2>
     <p>本工具定位為<strong>天文推廣與學術參考視覺化平台</strong>，以繁體中文科普方式整合地面觀星、真實多波段巡天影像、單一宇宙座標 3D 天體與鄰近太空（太陽系、衛星、彗星、探測器、HYG 恆星、系外行星與銀河系中心人馬座 A*）。畫面中所有數值均區分標示為 <span class="obs-tag">實測</span>（星表/論文/觀測值）、<span class="est-tag">估計</span>（類型統計或近似模型）或 <span class="sim-tag">示意</span>（相位、比例放大或視覺化效果）。</p>
     <h3>資料來源</h3>
     <ul>
@@ -928,7 +928,7 @@ body.ui-mobile #info .row button{min-height:44px;font-size:13.5px}
       <li><strong>比例說明</strong>：預設啟用視覺放大以便在同畫面辨識行星與衛星；勾選「真實比例」後所有天體距離與半徑皆還原真實比例。</li>
     </ul>
     <h3>建議引用方式</h3>
-    <pre id="citeText">三維深空天體探索 v8（2026）。天文推廣與學術參考互動式 3D 視覺化平台。資料整合自 OpenNGC (Mattia Verga, CC BY-SA 4.0)、HYG Database v4.1 (David Nash, CC BY-SA 4.0)、Aladin Lite / CDS HiPS2FITS、VizieR Sharpless (VII/20)、JPL 近似軌道根數、NASA Exoplanet Archive 與 EHT / GRAVITY 公開觀測參數。</pre>
+    <pre id="citeText">三維深空天體探索 v10（2026）。天文推廣與學術參考互動式 3D 視覺化平台。資料整合自 OpenNGC (Mattia Verga, CC BY-SA 4.0)、HYG Database v4.1 (David Nash, CC BY-SA 4.0)、Aladin Lite / CDS HiPS2FITS、VizieR Sharpless (VII/20)、JPL 近似軌道根數、NASA Exoplanet Archive 與 EHT / GRAVITY 公開觀測參數。</pre>
     <div class="row">
       <button id="copyCite">複製引用文字</button>
       <span id="copyMsg" style="align-self:center;font-size:12px;color:#7cf0b0"></span>
@@ -1824,7 +1824,8 @@ function galDiffRotVec(v,yrs,out){
 // 僅對銀河系內天體（非河外星系）套用差速自轉
 function galPosNow(o,out){
   if(!o)return out?out.set(0,0,0):new V();
-  if(o.group==='星系'||o.ly>180000)return out?out.copy(o.galPos):o.galPos.clone();
+  if(o.group==='星系')return galaxyShift(o,out||new V());
+  if(o.ly>180000)return out?out.copy(o.galPos):o.galPos.clone();
   return galDiffRotVec(o.galPos,galDeltaYr(),out);
 }
 
@@ -2025,7 +2026,7 @@ function setFly(f){
   $('flyb').textContent=f?'回到環繞':'自由飛行';$('pad').hidden=!f;
 }
 $('flyb').onclick=()=>setFly(!fly);
-$('t0').onclick=()=>{EV.T.value=0;sim=J2000_MS;$('when').value=localStr(sim);if(follow)bodyCard();else card();closeNav()};
+$('t0').onclick=()=>{sim=NOW0=Date.now();$('when').value=localStr(sim);if(follow)bodyCard();else card();closeNav()};
 $('ringon').onchange=e=>{if(rings)rings.g.visible=mode==='space'&&e.target.checked};
 $('refonSpace').onchange=e=>{$('refon').checked=e.target.checked};
 $('refon').onchange=e=>{$('refonSpace').checked=e.target.checked};
@@ -2055,10 +2056,7 @@ function stepCosmos(dt){
   GAL_U.uGalYr.value=dYr;
   // 深空模型內部演化時間跟著共用時間流速（維持合理視覺比例）
   const rVal=+$('rate').value||0;
-  if(playing&&rVal!==0&&mode==='space'){
-    const evoStep=Math.sign(rVal)*(Math.abs(rVal)>=1e9?Math.abs(rVal)*dt*1e-6:dt*evoRange/18);
-    EV.T.value+=evoStep;if(EV.T.value>evoRange)EV.T.value=-evoRange;if(EV.T.value<-evoRange)EV.T.value=evoRange;
-  }
+  EV.T.value=Math.max(-evoRange,Math.min(evoRange,offYr()));applyGalaxyTime();
   // 同步更新銀河系內 3D 天體模型之差速自轉位置（河外星系維持原位）
   objEntries.forEach(entry=>{
     if(entry.o.group==='星系'||entry.o.ly>180000)return;
@@ -2122,7 +2120,7 @@ function stepCosmos(dt){
   if(mode==='space'){
     $('bar').style.width=pxW;
     $('scale').textContent=`${ly(bar)}${bar<1e-8?'':' ｜ '+pcFmt(bar)}`+(sel&&sel.lyEst&&!follow?'（距離估計）':'');
-    $('tinfo').textContent=`t = ${yrs(EV.T.value)}${galRotTxt}｜距焦點 ${ly(curD)}｜共存 3D：${objEntries.size}（高精 ${activeHighCount}）`;
+    $('tinfo').textContent=`時間 ${timeText()}｜距焦點 ${ly(curD)}｜共存 3D：${objEntries.size}（高精 ${activeHighCount}）`;
   }else{
     $('ibar').style.width=pxW;
     $('iscaleTxt').textContent=`${ly(bar)}${bar<1e-8?'':' ｜ '+pcFmt(bar)}`;
@@ -2166,7 +2164,7 @@ function atmos(){U.k.value=.1+.18*Math.exp(-elev/2000);U.lim.value=5.6+elev/5000
 $('site').onchange=e=>{const s=SITES[e.target.value];if(s)setSite(...s.slice(1))};
 ['lat','lon'].forEach(i=>$(i).onchange=()=>{$('site').value='x';setSite(+$('lat').value,+$('lon').value,elev)});
 $('elev').oninput=()=>{elev=+$('elev').value;atmos()};$('see').oninput=$('seeon').onchange=atmos;
-const localStr=ms=>new Date(ms-new Date(ms).getTimezoneOffset()*6e4).toISOString().slice(0,16);
+const localStr=ms=>{const y=new Date(ms).getUTCFullYear();return y>=1000&&y<=9999?new Date(ms-new Date(ms).getTimezoneOffset()*6e4).toISOString().slice(0,16):''};
 $('when').onchange=e=>{const t=new Date(e.target.value).getTime();if(!isNaN(t))sim=t};
 $('now').onclick=()=>{sim=Date.now();$('rate').value='1';playing=true;$('tPlay').textContent='暫停';closeNav()};
 $('tPlay').onclick=()=>{playing=!playing;$('tPlay').textContent=playing?'暫停':'播放'};
@@ -2403,6 +2401,7 @@ const uiObs=new MutationObserver(syncUIStateClasses);
 ['info','list','cfg','navDrawer','timeBar'].forEach(id=>{if($(id))uiObs.observe($(id),{attributes:true,attributeFilter:['hidden','class']})});
 
 function card(){
+  $('info').classList.remove('craftCard');
   if(!sel)return;
   if(uiMode==='mobile')mobileExcludeExcept('info');
   const o=sel,isGal=o.group==='星系';$('info').hidden=false;
@@ -2994,21 +2993,26 @@ async function loadHYG(){
 }
 
 // 更新所有系統與天體（float64 localPos + 彗尾背向太陽 + S 星克卜勒軌道）
+const L2AMP={'韋伯望遠鏡':[2e5,8e5,4e5],'蓋亞衛星':[1e5,3.4e5,1e5],'歐幾里得':[2e5,1e6,3e5]};
 function updateBodies(){
+  applyStarTime();
   const jd=jdNow(),earth=orbit('地球',jd),year=2000+(jd-2451545)/365.25;
   SYSTEMS.forEach(s=>s.originGal.copy(s.originGalFn()));
   for(const b of BODIES){
-    let show=true; // 退役/未發射仍顯示歷史/預定位置
+    let show=!(b.until&&jd>b.until&&b.name!=='卡西尼號（歷史）'&&b.name!=='蓋亞衛星')&&!(b.from&&jd<b.from);
+    if(b.craft&&b===follow)show=true;
     if(b.sys===SOL_SYS){
       let p=b.obj.position;
       if(PL[b.name]||DW[b.name])p.copy(orbit(b.name,jd));
       else if(b.parent){
         const t=(b.until?Math.min(jd,b.until):jd)/b.P*2*PI;
         p.copy(byName(b.parent).obj.position).addScaledVector(b.u,Math.cos(t)*b.a).addScaledVector(b.v,Math.sin(t)*b.a);
-      }else if(b.deep){
-        const [ra,dec,au,v,y0]=b.deep;show=year>y0;
-        p.copy(eqV(ra,dec).applyMatrix4(E2G).multiplyScalar((au+v*(year-2026.99))*AU));
-      }else if(b.l2)p.copy(earth).multiplyScalar(1+b.l2);
+      }else if(b.deep){show=year>b.deep[4]-10||b===follow;if(window.probePos){const ms=(jd-2440587.5)*864e5;probePos(b,ms,p);show=b===follow||ms>=Date.parse({'航海家 1 號':'1977-09-05','航海家 2 號':'1977-08-20','先鋒 10 號':'1972-03-02','先鋒 11 號':'1973-04-05','新視野號':'2006-01-19'}[b.name])}}else if(b.l2){
+        if(b.until&&jd>b.until)p.copy(orbit('地球',jd-(jd-b.until)*.01)).multiplyScalar(1.01); // 退役後：日心軌道（示意）
+        else{ // 繞 L2 的暈輪／利薩如軌道（週期約 180 天）
+          const [X,Y,Z]=L2AMP[b.name],w=(jd%180)/180*2*PI,rad=earth.clone().normalize(),n=ecl(0,0,1).normalize(),tg=n.clone().cross(rad);
+          p.copy(earth).multiplyScalar(1+b.l2).addScaledVector(tg,Math.cos(w)*Y*KM).addScaledVector(n,Math.sin(w)*Z*KM).addScaledVector(rad,Math.sin(w)*X*KM)}
+      }
       else p.set(0,0,0);
       b.localPos=p;
       if(b.spin)b.ball.rotation.y=((jd/b.spin)%1)*2*PI;
@@ -3053,7 +3057,7 @@ function bodyGalPos(b,out){
   return out.copy(b.sys.originGal).add(b.localPos||new V(0,0,0));
 }
 const worldPos=b=>bodyGalPos(b).applyQuaternion(cosmosRoot.quaternion);
-function bodyCard(){
+function bodyCard(update){
   const b=follow;if(!b)return;
   if(uiMode==='mobile')mobileExcludeExcept('info');
   const cd=cam.position.distanceTo(worldPos(b));
@@ -3070,8 +3074,12 @@ function bodyCard(){
   if(b.isExo&&b.host)jumpRow+=`<button id="jHost" type="button">查看母恆星：${b.host.name}</button>`;
   if(b.parent){const pb=byName(b.parent);if(pb)jumpRow+=`<button id="jParent" type="button">查看母天體：${b.parent}</button>`}
   if(b.exoPlanets&&b.exoPlanets.length)b.exoPlanets.slice(0,4).forEach((ep,idx)=>{jumpRow+=`<button data-ep="${idx}" type="button">系外行星：${ep.name}</button>`});
+  if(b.evo)h=h.replace('<dl>',`<dl><dt>演化階段</dt><dd>${b.evo.name}（${fmtOff(offYr())}）</dd>${b.evo.none?'':`<dt>當時半徑</dt><dd>${+b.evo.R.toPrecision(2)} R☉</dd><dt>當時光度</dt><dd>${(+b.evo.L.toPrecision(2)).toLocaleString()} L☉</dd>`}`);
+  if(b.craft){const jd=jdNow(),early=(b.from&&jd<b.from)||(b.deep&&2000+(jd-2451545)/365.25<=b.deep[4]);if(early)h=h.replace('<dl>','<p>此時間早於發射或最後一次飛掠，位置僅為示意。</p><dl>')}
+  const tail=`</dl><p>`;
+  if(update){const t=document.createElement('div');t.innerHTML=h+tail;const A=$('info').querySelectorAll('dd'),B=t.querySelectorAll('dd');if(A.length>=B.length){B.forEach((d,i)=>{if(A[i].textContent!==d.textContent&&!d.querySelector('button'))A[i].textContent=d.textContent});return}}
   $('info').innerHTML=h+`</dl><p>${b.info||''}${b.until&&jdNow()>b.until?'（此日期任務已結束，顯示歷史位置）':''}</p><p style="font-size:11px;opacity:.68">${b.isExo?'資料來源：NASA Exoplanet Archive（適居帶依母星光度近似）。':b.isBH?'資料來源：EHT / GRAVITY 公開軌道參數。':'資料來源：JPL / MPC 近似根數；核對請開啟選單中的「來源・方法」。'}</p><div class="row">${jumpRow}<button id="bx" type="button">收合</button></div>`;
-  $('info').hidden=false;$('bx').onclick=$('bxTop').onclick=()=>$('info').hidden=true;
+  $('info').hidden=false;$('info').classList.toggle('craftCard',!!b.craft);$('bx').onclick=$('bxTop').onclick=()=>$('info').hidden=true;
   if($('jHost'))$('jHost').onclick=()=>goBody(b.host);
   if($('jParent'))$('jParent').onclick=()=>goBody(byName(b.parent));
   $('info').querySelectorAll('[data-ep]').forEach(btn=>btn.onclick=()=>goBody(b.exoPlanets[+btn.dataset.ep]));
@@ -3083,7 +3091,7 @@ function goBody(b){
   let d=b.craft?b.r*7:b.isBH?3500*AU:b.exoHost||b.isExoHost?Math.max(b.r*12,(EXO_SYSTEMS.find(s=>s.host===b.name)?.hz[1]||0.2)*AU*3.6):b.isExo?Math.max(b.r*5.5,b.a*.6):b.comet?Math.max(.18*AU,b.r*30):Math.max(b.r*4.5,b.r+1e-12);
   if(b.craft&&SCOPES[b.name]){const nv=new V(.5,.3,1).normalize().applyQuaternion(b.obj.quaternion).applyQuaternion(cosmosRoot.quaternion);pitch=Math.asin(nv.y);yaw=Math.atan2(-nv.z,nv.x)}
   flyCameraTo(targetGal,d,1.8);if(b.cometTail){ // 從尾巴側面觀看
-    const q=b.cometTail.tailGrp.quaternion,nv=new V(0,1,0).applyQuaternion(q).applyQuaternion(cosmosRoot.quaternion);if(nv.y<0)nv.negate();pitch=Math.asin(Math.max(-.99,Math.min(.99,nv.y)));yaw=Math.atan2(-nv.z,nv.x)}bodyCard();refresh();if(isCompactUI())$('info').hidden=true;
+    const q=b.cometTail.tailGrp.quaternion,nv=new V(0,1,0).applyQuaternion(q).applyQuaternion(cosmosRoot.quaternion);if(nv.y<0)nv.negate();pitch=Math.asin(Math.max(-.99,Math.min(.99,nv.y)));yaw=Math.atan2(-nv.z,nv.x)}bodyCard();refresh();if(isCompactUI()&&!b.craft)$('info').hidden=true;
 }
 function goView(au){if(mode!=='space'&&mode!=='inter')setMode('space');setFly(false);follow=null;$('info').hidden=true;pitch=.75;flyCameraTo(new V(),au*AU,1.5)}
 const tags=[...Array(56)].map(()=>{const e=document.createElement('button');e.className='lab';e.hidden=true;document.body.appendChild(e);e.onclick=()=>goBody(e.b);return e});
@@ -3144,7 +3152,7 @@ function solarFrame(on){
       const v=w.clone().sub(cp).applyQuaternion(qInv);if(v.z>=0)continue;
       const x=(v.x/-v.z/(tanf*cam.aspect)+1)*innerWidth/2,y=(1-v.y/-v.z/tanf)*innerHeight/2;
       if(x<0||x>innerWidth||y<0||y>innerHeight||(b!==follow&&placed.some(p=>Math.abs(p[0]-x)<56&&Math.abs(p[1]-y)<18)))continue;
-      placed.push([x,y]);const e=tags[n++];e.hidden=false;e.b=b;e.textContent=b.name;e.style.left=x+'px';e.style.top=(b===follow&&b.craft&&d<b.r*30?y+innerHeight*.17:y)+'px';
+      placed.push([x,y]);const e=tags[n++];e.hidden=false;e.b=b;e.textContent=b.name+(b.evo?'｜'+b.evo.name:'');e.style.left=x+'px';e.style.top=(b===follow&&b.craft&&d<b.r*30?y+innerHeight*.17:y)+'px';
     }
   }
   // 縮放 S 星尺寸以便於 Sgr A* 視角清楚辨識
@@ -3192,6 +3200,190 @@ const SH2DATA='1,15.9800,-26.120,90,0;2,17.0680,-38.130,60,0;3,17.2067,-38.470,1
 SH2DATA.split(';').forEach(r=>{const [n,ra,dec,size,ly]=r.split(',').map(Number);addObj({id:'SH2-'+n,t:'HII',ra,dec,mag:9,noMag:true,size,ly:ly||0,lyEst:!ly,alias:['Sh 2-'+n,'Sharpless '+n]})});
 setSite(...SITES[0].slice(1));orient();refresh();select(index.get('M31'));applyUIMode(true);loadCatalogs();
 
+// ===== 演化模式：宇宙與恆星（解析函數，任意拖動皆連續） =====
+(()=>{
+document.body.insertAdjacentHTML('beforeend',`<section id="evo" hidden><div id="evoLabs"></div>
+<div class="evTop glass"><button data-tab="cos" class="on">宇宙演化</button><button data-tab="star">恆星演化</button><button id="evX">關閉</button></div>
+<div class="evBot glass"><div id="evInfo"></div><input id="evT" type="range" aria-label="時間軸" step="0.001">
+<div><button id="evP">播放</button><select id="evS"><option value=".35">慢</option><option value="1" selected>中</option><option value="3">快</option></select>
+<span class="cosOnly"><button id="evNear">本星系群</button><button id="evFar">大尺度</button></span><span class="starOnly" hidden></span></div><small id="evNote"></small></div></section>`);
+document.head.insertAdjacentHTML('beforeend',`<style>#evo{position:fixed;inset:0;z-index:100;background:#02040d;touch-action:none}#evo[hidden]{display:none}#evo canvas{position:absolute;inset:0}
+.evTop{left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);display:flex;padding:4px;white-space:nowrap;position:absolute!important}
+.evTop .on{background:#ffd27a;color:#171203}.evBot{position:absolute!important;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));padding:10px;max-width:720px;margin:auto;font-size:13px}
+#evT{width:100%;height:32px}.evBot button{background:rgba(255,255,255,.12);margin-right:6px}.evBot select{width:auto}.evBot small{display:block;opacity:.7}
+.evLab{position:absolute;transform:translate(-50%,0);font-size:11px;text-align:center;pointer-events:none;text-shadow:0 0 4px #000;white-space:pre;line-height:1.35}
+@media(max-height:540px){.evBot{padding:4px 8px;font-size:11px}.evBot small{display:none}}</style>`);
+let R,S,C,tab='cos',t=0,sy=4,play=false,yaw=.3,pitch=.75,dist=9,built=false;
+const cos=new THREE.Group(),star=new THREE.Group(),LAB=[];
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)},mix=(a,b,k)=>a+(b-a)*k;
+const lab=()=>{const e=document.createElement('div');e.className='evLab';$('evoLabs').appendChild(e);LAB.push(e);return e};
+function cloudPts(n,fn,color,size){const p=[],q=[];for(let i=0;i<n;i++){const v=fn(i);p.push(...v.slice(0,3));q.push(...(v[3]||[0,0,0]))}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('b',new THREE.Float32BufferAttribute(q,3));
+  const o=new THREE.Points(g,new THREE.PointsMaterial({color,size,map:dot,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));o.frustumCulled=false;return o}
+// 星系盤：潮汐尾與併合在著色器內依時間計算
+function galaxy(n,rad,color,tilt){const o=cloudPts(n,()=>{const r=.08+Math.pow(Math.random(),.8),a=(Math.random()<.5?0:PI)+r*3.2+g(.5),e=new V(g(),g(),g()).multiplyScalar(.75);
+  return [r*rad*Math.cos(a),g(.03)*rad,r*rad*Math.sin(a),[e.x*rad,e.y*rad*.7,e.z*rad]]},color,.028);
+  const u={tide:{value:0},merge:{value:0},spin:{value:0}};
+  o.material.onBeforeCompile=s=>{Object.assign(s.uniforms,u);s.vertexShader='attribute vec3 b;uniform float tide,merge,spin;\n'+s.vertexShader.replace('#include <begin_vertex>',
+  `float r=length(position.xz),w=spin/(r+.08);vec3 transformed=vec3(position.x*cos(w)-position.z*sin(w),position.y,position.x*sin(w)+position.z*cos(w));
+   float k=smoothstep(.45,1.,r/${rad.toFixed(3)});transformed*=1.+tide*k*2.6;transformed.y+=tide*k*sin(atan(transformed.z,transformed.x))*.25;transformed=mix(transformed,b,merge);`)};
+  o.rotation.set(...tilt);o.userData.u=u;return o}
+// [時間(十億年), 兩星系中心距離(百萬光年), 軌道角]
+const KEY=[[-10,4.6,-.5],[-5,3.8,-.3],[0,2.5,0],[2,1.7,.08],[3.5,.75,.3],[4.3,.12,1.4],[5.2,.55,2.9],[6.1,.09,4.4],[6.7,.2,5.4],[7.6,.02,6.6],[10,0,7.2]];
+function sepAt(t){let i=0;while(i<KEY.length-2&&t>KEY[i+1][0])i++;const k=cl((t-KEY[i][0])/(KEY[i+1][0]-KEY[i][0])),at=(j,c)=>KEY[cl(j,0,KEY.length-1)][c];
+  return [1,2].map(c=>{const p1=at(i,c),p2=at(i+1,c),m1=(p2-at(i-1,c))/2,m2=(at(i+2,c)-p1)/2,k2=k*k,k3=k2*k;return Math.max(c===1?0:-9,(2*k3-3*k2+1)*p1+(k3-2*k2+k)*m1*.6+(-2*k3+3*k2)*p2+(k3-k2)*m2*.6)})}
+// ΛCDM 平直宇宙尺度因子（現在=1）
+const aOf=age=>Math.pow(Math.sinh(1.5*.0692*Math.sqrt(.69)*age),2/3),A=t=>aOf(13.8+t)/aOf(13.8);
+let mw,an,far=[],web,clusters=[],sats;
+const toMly=(ra,dec,d)=>eqToGal(ra,dec,d).multiplyScalar(1e-6);
+function buildCos(){
+  const n=LOW?2200:5000;mw=galaxy(n,.22,0x9fbfff,[.2,0,.15]);an=galaxy(Math.round(n*1.4),.3,0xffd9a0,[1.1,0,-.6]);cos.add(mw,an);
+  sats=[['M33',1.564,30.66,2.73e6,.09],['大麥哲倫雲',5.392,-69.76,1.63e5,.05],['小麥哲倫雲',.877,-72.8,2e5,.035]].map(([name,ra,dec,d,r])=>{const p=toMly(ra,dec,d),o=cloudPts(250,()=>[g(r),g(r*.3),g(r)],0xbfd0ff,.025);cos.add(o);return {name,p,o,lab:lab()}});
+  const have=CAT.filter(o=>o.group==='星系'&&o.ly>5e6&&o.ly<3e8).sort((a,b)=>a.mag-b.mag).slice(0,LOW?120:300);
+  far=have.map((o,i)=>{const s=cloudPts(36,()=>[g(.35),g(.07),g(.35)],0xcfd8ff,.12);s.rotation.set(rnd(PI),0,rnd(PI));cos.add(s);return {p:o.galPos.clone().multiplyScalar(1e-6),o:s,name:i<6?o.id:null,lab:i<6?lab():null}});
+  clusters=[['室女座星系團',12.51,12.39,54e6,3],['天爐座星系團',3.64,-35.45,62e6,1.6],['半人馬座星系團',12.81,-41.3,150e6,3],['矩尺座（巨引源）',16.25,-60.9,222e6,4],['英仙座星系團',3.33,41.51,240e6,4],['后髮座星系團',12.99,27.98,321e6,5]]
+  .map(([name,ra,dec,d,r])=>{const p=toMly(ra,dec,d),o=cloudPts(LOW?220:500,()=>{const v=new V(g(),g(),g()).multiplyScalar(r*2);return [v.x,v.y,v.z]},0xffc98a,2.5);o.material.sizeAttenuation=false;cos.add(o);return {name,p,o,r,lab:lab()}});
+  // 纖維：示意結構，隨時間向兩端節點匯聚
+  const nodes=[new V(),...clusters.map(c=>c.p)],links=[[0,1],[0,2],[1,3],[3,4],[1,6],[0,5],[2,5],[4,3],[6,3]],seg=LOW?260:600;
+  web=cloudPts(links.length*seg,i=>{const [a,b]=links[i/seg|0],k=Math.random(),P=nodes[a].clone().lerp(nodes[b],k),J=new V(g(),g(),g()).multiplyScalar(14);return [P.x,P.y,P.z,[J.x,J.y,J.z]]},0x6b7bd0,1.6);web.material.sizeAttenuation=false;
+  web.userData.u={a:{value:1},clump:{value:1}};web.material.onBeforeCompile=s=>{Object.assign(s.uniforms,web.userData.u);s.vertexShader='attribute vec3 b;uniform float a,clump;\n'+s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=(position+b*clump)*a;')};cos.add(web);
+  mw.userData.lab=lab();an.userData.lab=lab();
+}
+function updCos(){
+  t=cl(offYr()/1e9,-10,10);
+  const [d,ang]=sepAt(t),dirA=toMly(.712,41.27,2.5e6).normalize(),side=new V(0,1,0).cross(dirA).normalize();
+  const rel=dirA.clone().multiplyScalar(Math.cos(ang)).addScaledVector(side,Math.sin(ang)).multiplyScalar(d);
+  // 質量比約 1 : 1.5（仙女座較重），繞共同質心
+  mw.position.copy(rel).multiplyScalar(-.6);an.position.copy(rel).multiplyScalar(.4);
+  const tide=Math.max(.55*Math.exp(-Math.pow((t-4.7)/.55,2)),.8*Math.exp(-Math.pow((t-6.4)/.6,2)),ss(4.2,5,t)*.35)*(1-.7*ss(7.4,9,t)),merge=ss(5.8,8.2,t);
+  [mw,an].forEach(x=>{x.userData.u.tide.value=tide;x.userData.u.merge.value=merge;x.userData.u.spin.value=t*.45});
+  const a=A(t),grow=cl((13.8+t)/13.8,.2,1.8);
+  sats.forEach((s,i)=>{const w=t*(i?1.1:.35);s.o.position.copy(s.p).applyAxisAngle(new V(0,1,0),w).multiplyScalar(i?mix(1,.15,ss(1,6+i,t)):1)});
+  far.forEach(f=>f.o.position.copy(f.p).multiplyScalar(a));
+  clusters.forEach(c=>{c.o.position.copy(c.p).multiplyScalar(a);c.o.scale.setScalar(mix(2.4,.75,cl(grow,0,1.3)/1.3))});
+  web.userData.u.a.value=a;web.userData.u.clump.value=mix(2.6,.25,cl((grow-.2)/1.4));
+  mw.userData.u.spin.value=t*.45;
+  const near=dist<40;web.visible=!near;clusters.forEach(c=>c.o.visible=!near);const put=(l,p,s,show)=>{l.textContent=s;l.userData={p,show}};
+  put(mw.userData.lab,mw.position,merge>.95?'併合後的橢圓星系':'銀河系',near);put(an.userData.lab,an.position,'仙女座 M31',near&&merge<.6);
+  sats.forEach(s=>put(s.lab,s.o.position,s.name,near&&dist<14));far.forEach(f=>f.lab&&put(f.lab,f.o.position,f.name,!near&&dist<250));clusters.forEach(c=>put(c.lab,c.o.position,c.name,!near));
+  const phase=t<0?'過去：結構逐漸聚集':t<3.6?'仙女座接近中':t<4.8?'第一次交會':t<5.6?'交會後拉開，甩出潮汐尾':t<6.5?'第二次交會':t<8?'併合中':'併合完成';
+  $('evInfo').textContent=`${timeText()}｜${phase}｜兩星系中心 ${d.toFixed(2)} 百萬光年｜宇宙尺度 ×${a.toFixed(2)}`;
+}
+// ----- 恆星演化 -----
+const TL={0.3:4e11,1:1e10,5:9.4e7,15:1.15e7,40:4.5e6};
+// [起點(生命進度), 名稱, 顏色, 半徑R☉, 光度L☉, 溫度K]；相鄰列之間平滑變化
+const TR={0.3:[[0,'紅矮星（主序）','#ff6a45',.3,.011,3400],[.6,'藍矮星（理論預測）','#bcd0ff',.2,.06,7000],[.8,'氦白矮星（理論預測）','#eef4ff',.015,.002,9000],[1,'白矮星（冷卻）','#d0d8ff',.015,.0003,5000]],
+1:[[0,'主序星（G 型）','#ffe680',1,1,5770],[.55,'次巨星','#ffc060',2.3,3,5200],[.63,'紅巨星','#ff7030',100,1800,3200],[.72,'漸近巨星分支','#ff4a20',200,3500,3000],[.77,'行星狀星雲','#9fe8ff',.1,3000,80000],[.86,'白矮星','#eef4ff',.012,.1,25000],[1,'白矮星（冷卻）','#c8d0ff',.012,.001,7000]],
+5:[[0,'主序星（B 型）','#aac4ff',2.9,600,16000],[.55,'紅巨星','#ff7a38',60,1500,4200],[.65,'藍迴圈（氦燃燒）','#fff0c0',30,2200,7000],[.72,'漸近巨星分支','#ff4a20',250,9000,3100],[.77,'行星狀星雲','#9fe8ff',.1,9000,120000],[.86,'白矮星（碳氧）','#eef4ff',.008,.5,40000],[1,'白矮星（冷卻）','#c8d0ff',.008,.003,9000]],
+15:[[0,'主序星（B 型）','#9ab4ff',6,2e4,30000],[.55,'藍超巨星','#b8ccff',25,4e4,18000],[.63,'紅超巨星','#ff4420',800,8e4,3500],[.77,'超新星爆炸','#ffffff',3000,1e9,1e5],[.86,'中子星','#bfe4ff',1.6e-5,.1,6e5],[1,'中子星','#bfe4ff',1.6e-5,.01,3e5]],
+40:[[0,'主序星（O 型）','#8a9bff',14,3e5,42000],[.55,'藍超巨星','#9ab8ff',35,4.5e5,25000],[.65,'沃夫－瑞葉星','#c0a0ff',8,5e5,80000],[.77,'超新星爆炸（亦可能直接塌縮）','#ffffff',3000,3e9,1e5],[.86,'黑洞','#000000',.00017,0,0],[1,'黑洞','#000000',.00017,0,0]]};
+let stars5=[];
+const fy=y=>y>=1e8?(+(y/1e8).toPrecision(3)).toLocaleString()+' 億年':y>=1e4?(+(y/1e4).toPrecision(3)).toLocaleString()+' 萬年':Math.round(y)+' 年';
+function buildStar(){
+  stars5=Object.keys(TR).map(Number).sort((a,b)=>a-b).map(m=>{const g0=new THREE.Group();star.add(g0);
+    const core=new THREE.Mesh(new THREE.SphereGeometry(1,32,20),new THREE.MeshBasicMaterial()),halo=new THREE.Sprite(new THREE.SpriteMaterial({map:dot,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));
+    const shell=cloudPts(LOW?500:1100,()=>{const v=new V(g(),g(),g()).normalize().multiplyScalar(1+g(.1));return [v.x,v.y,v.z]},0x70e0d0,.07);
+    const disk=new THREE.Mesh(new THREE.TorusGeometry(.3,.05,8,48),new THREE.MeshBasicMaterial({color:0xff9a3c}));disk.rotation.x=1.25;
+    const beam=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,1.5,8),new THREE.MeshBasicMaterial({color:0x9fd0ff,transparent:true,opacity:.6}));
+    g0.add(halo,core,shell,disk,beam);return {m,g:g0,core,halo,shell,disk,beam,lab:lab()}});
+}
+function updStar(){
+  const tall=innerWidth<innerHeight,age=Math.max(0,offYr());
+  stars5.forEach((s,i)=>{
+    const p=cl(age/TL[s.m]*.77),T=TR[s.m];let k=0;while(k<T.length-2&&p>=T[k+1][0])k++;
+    const a=T[k],b=T[k+1],isSN=/超新星/.test(a[1]),x=ss(Math.max(a[0],b[0]-.045),b[0],p); // 階段末端平滑過渡
+    const col=new THREE.Color(a[2]).lerp(new THREE.Color(b[2]),x),Rs=Math.exp(mix(Math.log(a[3]),Math.log(b[3]),x)),L=mix(a[4],b[4],x),K=mix(a[5],b[5],x);
+    const r=a[1]==='黑洞'?.17:cl(.19+.085*Math.log10(Rs),.045,.5),gl=cl(.35+Math.log10(L+1)*.13,.25,1.5);
+    s.core.scale.setScalar(isSN?mix(.5,.05,ss(a[0],b[0],p)):r);s.core.material.color.copy(col);
+    s.halo.material.color.copy(col);s.halo.scale.setScalar(a[1]==='黑洞'?.01:isSN?mix(1,3.2,Math.sin(PI*cl((p-a[0])/(b[0]-a[0])))):r*2+gl);
+    const pn=cl((p-.77)/.2),sn=(s.m>8),show=p>=.77&&s.m>=1;s.shell.visible=show&&pn<1;s.shell.scale.setScalar(.15+pn*(sn?1.3:.8));s.shell.material.color.set(sn?0xff8a50:0x70e0d0);s.shell.material.opacity=1-pn*.85;
+    s.disk.visible=s.m>30&&p>=.855;s.beam.visible=s.m===15&&p>=.855;s.beam.rotation.set(.5,0,.6);s.beam.rotateY(performance.now()/400);
+    s.g.position.set(tall?(i%2?1.15:-1.15)*(i<4?1:0):(i-2)*cl(C.aspect*1.6,1.6,3.3),tall?[1.9,1.9,.2,.2,-1.5][i]:innerHeight<540?1.6:.3,0);
+    const name=(p>=T[T.length-1][0]?T[T.length-1]:a)[1],real=age;
+    s.lab.textContent=`${s.m} M☉｜${name}\n${name==='黑洞'?'事件視界約 '+Math.round(.00017*695700)+' km':'半徑 '+(+Rs.toPrecision(2))+' R☉\n光度 '+(+L.toPrecision(2)).toLocaleString()+' L☉\n'+Math.round(K).toLocaleString()+' K'}｜年齡 ${fy(real)}`;
+    s.lab.userData={p:s.g.position.clone().add(new V(0,-.5,0)),show:true}});
+  $('evInfo').textContent=`${timeText()}｜五顆星假設「現在」同時誕生｜同一時間的太陽：${starState('太陽',offYr()).name}`;
+}
+window.sepAt=sepAt;window.cosA=A;window.trackAt=(m,p)=>{const T=TR[m];let k=0;while(k<T.length-2&&p>=T[k+1][0])k++;const a=T[k],b=T[k+1],x=ss(Math.max(a[0],b[0]-.045),b[0],p),n=p>=T[T.length-1][0]?T[T.length-1]:a;
+    return {name:n[1],col:'#'+new THREE.Color(a[2]).lerp(new THREE.Color(b[2]),x).getHexString(),R:Math.exp(mix(Math.log(a[3]),Math.log(b[3]),x)),L:mix(a[4],b[4],x)}};
+  function setTab(x){tab=x;play=false;$('evP').textContent='播放';const c=x==='cos';
+  if(c&&!mw)buildCos();if(!c&&!stars5.length)buildStar();cos.visible=c;star.visible=!c;
+  const T=$('evT');T.min=c?-10:4;T.max=c?10:12;evSync();yaw=c?.3:0;pitch=c?.75:0;dist=c?7:innerWidth<innerHeight?10:8.5;
+  document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===x));
+  document.querySelector('.cosOnly').hidden=!c;document.querySelector('.starOnly').hidden=c;LAB.forEach(l=>l.hidden=true);
+  $('evNote').textContent=c?'示意模型，非 N 體模擬。併合並非定局：2025 年一項研究估計 100 億年內併合的機率約五成。纖維結構為示意。':'典型理論值的簡化路徑；質量分界（約 8 與 20–25 M☉）並不精確。球體大小經對數壓縮。'}
+function evSync(){const y=offYr();$('evT').value=tab==='cos'?y/1e9:Math.log10(Math.max(1e4,y))}
+  function evSet(v){sim=NOW0+(tab==='cos'?v*1e9:v<=4?0:Math.pow(10,v))*YR}
+  function frame(last){
+  if(!window.evoOpen)return;const now=performance.now(),dt=Math.min(.1,(now-last)/1000);requestAnimationFrame(()=>frame(now));
+  if(play){const T=$('evT'),y=offYr();let v=tab==='cos'?y/1e9:Math.log10(Math.max(1e4,y));v+=dt*+$('evS').value*(tab==='cos'?.6:.28);if(v>=+T.max){v=+T.max;play=false;$('evP').textContent='播放'}evSet(v)}
+  evSync();
+  tab==='cos'?updCos():updStar();
+  C.position.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)).multiplyScalar(dist);C.lookAt(0,0,0);C.updateMatrixWorld();
+  R.render(S,C);
+  LAB.forEach(l=>{const u=l.userData;if(!u||!u.p||!u.show||(tab==='star')!==!!l.textContent.includes('M☉')){l.hidden=true;return}const v=u.p.clone().project(C);l.hidden=v.z>1;l.style.left=(v.x+1)/2*innerWidth+'px';l.style.top=(1-v.y)/2*innerHeight+'px'})}
+function size(){if(!R)return;R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix()}
+window.openEvo=(x)=>{$('evo').hidden=false;window.evoOpen=true;
+  if(!R){R=new THREE.WebGLRenderer({antialias:!LOW});R.setPixelRatio(Math.min(devicePixelRatio,1.5));$('evo').prepend(R.domElement);S=new THREE.Scene();C=new THREE.PerspectiveCamera(55,1,.05,5000);S.add(cos,star);size();bind()}
+  setTab(x||tab);frame(performance.now())};
+function bind(){const el=R.domElement,P=new Map();let pin=0;
+  el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);P.set(e.pointerId,e)};el.onpointerup=el.onpointercancel=e=>{P.delete(e.pointerId);pin=0};
+  const zoom=f=>dist=cl(dist*f,1,2500);
+  el.onpointermove=e=>{const o=P.get(e.pointerId);if(!o)return;P.set(e.pointerId,e);if(P.size>1){const [a,b]=[...P.values()],d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);if(pin)zoom(pin/d);pin=d;return}
+    yaw-=(e.clientX-o.clientX)*.006;pitch=cl(pitch+(e.clientY-o.clientY)*.006,-1.5,1.5)};
+  el.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(e.deltaY*.001))},{passive:false});addEventListener('resize',size)}
+$('evX').onclick=()=>{window.evoOpen=false;$('evo').hidden=true;LAB.forEach(l=>l.hidden=true)};
+$('evP').onclick=()=>{const T=$('evT');if(!play&&+T.value>=+T.max)evSet(+T.min);play=!play;if(play){playing=false;$('tPlay').textContent='播放'}$('evP').textContent=play?'暫停':'播放'};
+$('evT').oninput=e=>{evSet(+e.target.value);play=false;playing=false;$('tPlay').textContent='播放';$('evP').textContent='播放'};
+$('evNear').onclick=()=>dist=7;$('evFar').onclick=()=>dist=innerWidth<innerHeight?1300:750;
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+addEventListener('keydown',e=>{if(window.evoOpen){e.stopImmediatePropagation();if(e.key==='Escape')$('evX').click()}},true);
+$('modes').insertAdjacentHTML('beforeend','<button id="mEvo" type="button">演化</button>');$('mEvo').onclick=()=>openEvo();
+})();
+
+// ===== 全域時間：所有尺度都由 sim 換算出同一個偏移量 =====
+var YR=31557600000,NOW0=Date.now();
+function offYr(){return (sim-NOW0)/YR}
+function fmtOff(y){const a=Math.abs(y),s=y<0?'前':'後',n=v=>(+v.toPrecision(3)).toLocaleString();
+  return a>=1e8?n(a/1e8)+' 億年'+s:a>=1e4?n(a/1e4)+' 萬年'+s:Math.round(a).toLocaleString()+' 年'+s}
+const timeText=()=>Math.abs(offYr())<500?new Date(sim).toLocaleDateString('zh-TW'):fmtOff(offYr());
+function syncTimeUI(){const y=offYr(),far=Math.abs(y)>=500,w=$('when');w.hidden=far;$('whenBig').hidden=!far;if(far)$('whenBig').textContent=fmtOff(y);
+  const s=$('tOff');if(document.activeElement!==s)s.value=Math.abs(y)<1?0:Math.sign(y)*Math.log10(Math.abs(y));}
+// 恆星隨全域時間演化：[演化軌跡, 距今幾年後死亡, 現在年齡, 現在進度]
+const STARLIFE={'太陽':[1,7.7e9,4.6e9,.21],'天狼星':[5,1e9,2.4e8,.1],'織女星':[5,6e8,4.5e8,.3],'牛郎星':[5,1.2e9,1e9,.3],'參宿四':[15,1e5,1e7,.7],'心宿二':[15,1e6,1.2e7,.68],'參宿七':[15,8e6,8e6,.58],'天津四':[15,2e6,1e7,.6],'角宿一':[15,1e7,1.2e7,.3]};
+function starState(name,y){const [m,die,age,p0]=STARLIFE[name];if(y<-age)return {name:'尚未誕生',none:true};
+  const dur=Math.max(1e4,die*(m===1?.0005:.01)); // 爆發／行星狀星雲階段
+  const p=y<0?Math.max(0,p0*(1+y/age)):y<die?p0+(.77-p0)*(m===1?sunCurve(y):Math.pow(y/die,3)):Math.min(1,.77+.09*(y-die)/dur);
+  return trackAt(m,p)}
+const sunCurve=y=>{const K=[[0,0],[5.4e9,.6],[6.6e9,.75],[7.2e9,.9],[7.7e9,1]];let i=0;while(i<K.length-2&&y>K[i+1][0])i++;return K[i][1]+(K[i+1][1]-K[i][1])*(y-K[i][0])/(K[i+1][0]-K[i][0])};
+let starStamp=null;
+function applyStarTime(){const y=offYr();if(starStamp!==null&&Math.abs(y-starStamp)<50)return;starStamp=y;
+  for(const b of BODIES){if(!STARLIFE[b.name]||(b.sys!==SOL_SYS&&b.name==='太陽'))continue;
+    if(b.r0===undefined){b.r0=b.r;b.map0=b.ball.material.map;b.col0=b.ball.material.color.clone()}
+    const st=Math.abs(y)<1e4?null:starState(b.name,y),m=b.ball.material;
+    b.evo=st;b.r=st?(st.none?0:st.R*RS*KM):b.r0;const map=st?null:b.map0;if(m.map!==map){m.map=map;m.needsUpdate=true}
+    if(st)m.color.set(st.col||'#000');else m.color.copy(b.col0)}}
+// 星系：仙女座星系群依併合曲線、遠方星系依宇宙膨脹
+const M31GRP=/^M(31|32|110)$/;
+function galaxyShift(o,out){const t=Math.max(-10,Math.min(10,offYr()/1e9));
+  if(M31GRP.test(o.id)){const f=sepAt(t)[0]/2.5,gc=new V(GC_LY,0,0);return out.copy(o.galPos).sub(gc).multiplyScalar(f).add(gc)}
+  return out.copy(o.galPos).multiplyScalar(o.ly>4e6?cosA(t):1)}
+let galStamp=null;
+function applyGalaxyTime(){const y=offYr();if(!catalogPts||(galStamp===catalogPts&&Math.abs(y-applyGalaxyTime.y)<1e5))return;galStamp=catalogPts;applyGalaxyTime.y=y;
+  const a=catalogPts.geometry.attributes.position,v=new V();
+  interList.forEach((o,i)=>{if(o.group==='星系'){galaxyShift(o,v);a.setXYZ(i,v.x,v.y,v.z)}});a.needsUpdate=true;
+  objEntries.forEach(e=>{if(e.o.group==='星系')galaxyShift(e.o,e.root.position)})}
+// ----- 控制項 -----
+$('when').parentElement.insertAdjacentHTML('beforeend','<b id="whenBig" hidden></b>');
+$('when').parentElement.insertAdjacentHTML('afterend','<label class="tbField"><span>跨尺度</span><input id="tOff" type="range" min="-10" max="10" step="0.01" value="0" aria-label="以對數刻度拖動時間，最遠百億年"></label>');
+$('tOff').oninput=e=>{const x=+e.target.value;sim=NOW0+(Math.abs(x)<.3?0:Math.sign(x)*Math.pow(10,Math.abs(x)))*YR;playing=false;$('tPlay').textContent='播放';syncTimeUI()};
+document.head.insertAdjacentHTML('beforeend','<style>#whenBig{color:#ffd27a;font-size:15px;white-space:nowrap}#whenBig[hidden]{display:none}.infoHead{position:sticky;top:0;z-index:2;background:rgba(14,20,46,.96)}#info .iconClose{min-width:44px;min-height:44px}@media(max-width:600px){body #info#info.craftCard{top:auto!important;bottom:8px!important;height:auto!important;min-height:0!important;max-height:36dvh!important;overflow:auto}}@media(orientation:landscape) and (max-height:540px){body #info#info.craftCard{left:auto!important;right:8px!important;width:min(36vw,320px)!important}}</style>');
+// 點模型本身也能開資訊卡
+renderer.domElement.addEventListener('pointerup',e=>{if((mode!=='space'&&mode!=='inter')||moved>6)return;const q=cam.quaternion.clone().invert(),tf=Math.tan(cam.fov*RAD/2);
+  for(const b of BODIES){if(!b.craft||!b.present)continue;const v=worldPos(b).sub(cam.position).applyQuaternion(q);if(v.z>=0)continue;
+    const x=(v.x/-v.z/(tf*cam.aspect)+1)*innerWidth/2,y=(1-v.y/-v.z/tf)*innerHeight/2,hit=b===follow?Math.min(innerWidth,innerHeight)*.3:28;
+    if(Math.hypot(x-e.clientX,y-e.clientY)<hit){if(follow===b)bodyCard();else goBody(b);return}}});
+
 const clock=new THREE.Clock();let tick=0,animClock=0;
 (function loop(){
   requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.1);
@@ -3207,7 +3399,7 @@ const clock=new THREE.Clock();let tick=0,animClock=0;
   else if(mode==='space'||mode==='inter'){preFrame();stepCosmos(dt)}
   cam.updateProjectionMatrix();cam.updateMatrixWorld();SU.scale.value=renderer.domElement.height/(2*Math.tan(cam.fov*RAD/2));
   if((tick+=dt)>.1){
-    tick=0;labels();aaText();
+    tick=0;labels();aaText();syncTimeUI();
     if(document.activeElement!==$('when')&&isFinite(sim)){
       const yr=new Date(sim).getUTCFullYear();
       if(yr>=1000&&yr<=9999)$('when').value=localStr(sim);
@@ -3224,8 +3416,141 @@ const clock=new THREE.Clock();let tick=0,animClock=0;
   if(window.evoOpen)return;
   renderer.render(mode==='earth'?sky:cosmos,cam);
   solarFrame(inSpace);
-  if(inSpace&&follow&&tick===0&&!$('info').hidden)bodyCard();
+  if(inSpace&&follow&&tick===0&&!$('info').hidden)bodyCard(true);
 })();
+const CONLINES='31.0,42.3 17.4,35.6 9.8,30.9 2.1,29.1;14.3,23.4 11.8,24.3 9.6,29.3 9.8,30.9 9.2,33.7 -5.5,43.3 -14.5,42.3;-5.5,43.3 -4.9,44.3 -5.6,46.5;17.4,35.6 14.2,38.5 12.5,41.1 17.4,47.2 24.5,48.6;-4.9,44.3 -3.5,46.4;142.3,-36.0 156.8,-31.1 164.2,-37.1;-138.0,-79.0 -114.9,-78.7 -109.2,-77.5 -111.6,-78.9;-48.1,-9.5 -46.8,-9.0 -37.1,-5.6 -28.6,-0.3 -24.6,-1.4 -22.8,-0.0 -21.2,-0.1 -16.8,-7.6 -10.5,-9.2 -12.6,-21.2;-37.1,-5.6 -28.4,-13.9;-28.6,-0.3 -25.8,-7.8;-22.8,-0.0 -23.7,1.4;-9.3,-20.1 -10.5,-9.2 -4.6,-17.8;-63.4,10.6 -62.3,8.9 -61.2,6.4 -57.2,-0.8 -61.9,1.0 -68.6,3.1 -73.6,13.9 -62.3,8.9 -68.6,3.1 -73.4,-4.9;-98.7,-56.4 -97.2,-60.7 -107.6,-59.0 -105.3,-56.0 -105.1,-53.2 -97.0,-49.9 -98.7,-55.5;42.5,27.3 31.8,23.5 28.7,20.8 28.4,19.3;89.9,44.9 79.2,46.0 76.6,41.2 74.2,33.2 81.6,28.6 89.9,37.2 89.9,44.9 89.9,54.3 79.2,46.0 75.5,43.8 75.6,41.1;-153.2,17.5 -151.3,18.4 -146.1,19.2 -142.0,30.4 -142.0,38.3 -134.5,40.4 -131.1,33.3 -138.8,27.1 -146.1,19.2 -139.7,13.7;-142.0,38.3 -145.9,46.1 -146.6,51.8 -143.7,51.9 -145.9,46.1;67.7,-45.0 70.1,-41.9 70.5,-37.1 76.1,-35.5;74.3,53.8 75.9,60.4 73.5,66.3 57.6,71.3 57.4,65.5 52.3,59.9;73.5,66.3 94.7,69.3 105.0,77.0;134.6,11.9 131.2,18.2 130.8,21.5 131.7,28.8;131.2,18.2 124.1,9.2;-166.0,38.3 -171.6,41.4;95.7,-18.0 101.3,-16.7 105.8,-23.8 107.1,-26.4 105.4,-27.9 104.7,-29.0 95.1,-30.1;111.0,-29.3 107.1,-26.4;101.3,-16.7 104.0,-17.1 105.9,-15.6 103.5,-12.0 104.0,-17.1;114.8,5.2 111.8,8.3;-55.6,-12.5 -54.7,-14.8 -52.8,-17.8 -48.5,-25.3 -47.0,-26.9 -38.3,-22.4 -33.2,-16.1 -35.0,-16.7 -39.4,-16.8 -43.5,-17.2 -55.6,-12.5;99.4,-43.2 96.0,-52.7 138.3,-69.7 153.4,-70.0 160.7,-64.4 158.0,-61.7 154.3,-61.3 139.3,-59.3 125.6,-59.5 119.2,-53.0 122.4,-47.3 131.2,-54.7 139.3,-59.3;160.7,-64.4 166.6,-62.4 167.1,-61.9 168.2,-60.3 167.1,-59.0 163.4,-58.9 158.0,-61.7;28.6,63.7 21.5,60.2 14.2,60.7 10.1,56.5 2.3,59.1;170.3,-54.5 -177.9,-50.7 -173.0,-50.2 -169.6,-49.0 -155.0,-53.5 -151.1,-47.3 -152.6,-42.5 -152.6,-41.7 -148.3,-36.4 -141.1,-42.2 -135.2,-42.1;-152.6,-41.7 -159.9,-36.7;-140.1,-60.8 -155.0,-53.5 -149.0,-60.4;-173.0,-50.2 -177.1,-52.4 172.9,-59.4;-52.6,63.0 -48.7,61.8 -40.4,62.6 -34.1,58.8 -26.2,57.0 -27.3,58.2 -22.7,58.4 -17.6,66.2 -5.2,77.6 -37.8,70.6 -40.4,62.6;-37.8,70.6 -17.6,66.2;40.8,3.2 39.0,5.6 37.0,8.5 41.2,10.1 44.9,8.9 45.6,4.1 40.8,3.2 39.9,0.3 34.8,-3.0 27.9,-10.3 26.0,-15.9 10.9,-18.0 4.9,-8.8 17.1,-10.2 21.0,-8.2 27.9,-10.3;124.6,-76.9 158.9,-78.6 161.3,-80.5 -175.4,-79.3 179.9,-78.2 158.9,-78.6;-130.6,-58.8 -139.4,-65.0 -129.2,-59.3;95.5,-33.4 87.7,-35.8 84.9,-34.1 82.8,-35.5;87.7,-35.8 89.8,-42.8;-162.5,17.5 -162.0,27.9 -173.3,28.3;-75.3,-37.1 -73.4,-37.1 -72.6,-37.9 -72.5,-39.3 -72.9,-40.5 -74.2,-42.1 -77.6,-43.4 -81.6,-42.3;-126.8,31.4 -128.0,29.1 -126.3,26.7 -124.3,26.3 -122.6,26.1 -120.6,26.9 -119.6,29.9;-177.9,-24.7 -177.5,-22.6 -176.0,-17.5 -172.5,-16.5 -171.4,-23.4 -177.5,-22.6;174.2,-9.8 171.2,-10.9 169.8,-14.8 164.9,-18.3 167.9,-22.8 170.8,-18.8 171.2,-17.7 176.2,-18.4 179.0,-17.2;169.8,-14.8 171.2,-17.7;-168.1,-59.7 -176.2,-58.7;-173.4,-63.1 -172.2,-57.1;-41.8,30.2 -48.4,34.0 -54.4,40.3 -63.8,45.1 -67.6,51.7 -70.7,53.4;-49.6,45.3 -54.4,40.3 -60.9,35.1 -67.3,28.0;-51.7,11.3 -50.6,14.6 -50.1,15.9 -48.3,16.1 -49.1,15.1 -50.6,14.6;64.0,-51.5 68.5,-55.0 83.4,-62.5 86.2,-65.7 88.5,-63.1 83.4,-62.5 76.4,-57.5 68.5,-55.0;-91.6,56.9 -90.8,51.5 -97.4,52.3 -96.9,55.2 -91.6,56.9 -71.9,67.7 -84.8,71.3 -102.8,65.7 -114.0,61.5 -119.5,58.6 -128.8,59.0 -148.9,64.4 -171.6,69.8 172.9,69.3;-84.8,71.3 -84.7,72.7;-71.9,67.7 -63.0,70.3;-41.0,5.2 -41.4,10.0 -42.4,10.1;77.0,-5.1 71.4,-3.3 69.1,-3.4 63.0,-6.8 59.5,-13.5 56.5,-12.1 55.8,-9.8 53.2,-9.5 44.1,-8.9 41.0,-13.9 41.3,-18.6 45.6,-23.6 49.9,-21.8 53.4,-21.6 56.7,-23.2 68.9,-30.6 66.0,-34.0 64.5,-33.8 57.4,-36.2 54.3,-40.3 50.0,-43.1 44.6,-40.3 40.2,-39.9 36.7,-47.7 34.1,-51.5 29.0,-51.6 24.4,-57.2;48.0,-29.0 42.3,-32.4 31.1,-29.3;93.7,22.5 95.7,22.5 101.0,25.1 107.8,30.2 113.6,31.9 116.3,28.0 114.0,26.9 110.0,22.0 106.0,20.6 99.4,16.4 101.3,12.9;110.0,22.0 109.5,16.5;-14.8,-52.8 -17.9,-51.3 -19.3,-46.9 -22.6,-43.7 -27.9,-47.0 -19.3,-46.9;-22.7,-43.5 -26.1,-41.3 -28.5,-39.5 -31.5,-37.4;-114.5,19.2 -112.4,21.5 -109.7,31.6 -109.3,38.9 -111.5,42.4 -115.1,46.3 -117.8,44.9 -121.8,42.5;-109.7,31.6 -104.9,30.9;-109.3,38.9 -101.2,36.8;-90.9,37.3 -99.1,37.1 -101.2,36.8 -104.9,30.9 -101.2,24.8 -93.4,27.7 -90.6,29.2 -88.1,28.8;-101.3,14.4 -112.4,21.5;63.5,-42.3 40.6,-50.8 39.4,-52.5 40.2,-54.5 45.9,-59.7 44.7,-64.1;131.7,6.4 132.1,5.8 130.8,3.4 129.7,3.3 129.4,5.7 131.7,6.4 133.8,5.9 138.6,2.3 145.0,-1.1 141.9,-8.7 147.9,-14.8 152.6,-12.4 156.5,-16.8 162.4,-16.2 173.3,-31.9 178.2,-33.9 -160.3,-23.2 -148.4,-26.7 -137.4,-28.0;6.4,-77.3 56.8,-74.2 39.9,-68.3 35.4,-68.7 28.7,-67.6 29.7,-61.6;-50.6,-47.3 -49.0,-51.9 -46.3,-58.5 -30.5,-55.0 -40.0,-53.4 -50.6,-47.3;-24.1,52.2 -22.2,50.3 -22.6,47.7 -24.7,46.5 -22.4,43.1 -19.9,44.3 -22.6,47.7 -23.9,49.5 -24.1,52.2;-22.4,43.1 -26.5,39.7 -26.0,37.7;152.1,12.0 151.8,16.8 155.0,19.8 168.5,20.5 177.3,14.6 168.6,15.4 152.1,12.0;155.0,19.8 154.2,23.4 148.2,26.0 146.5,23.8;151.9,35.2 156.5,33.8 163.3,34.2 157.0,36.7 151.9,35.2 143.6,36.4;91.5,-14.9 89.1,-14.2 86.7,-14.8 83.2,-17.8 78.2,-16.2 76.4,-22.4 82.1,-20.8 86.1,-22.4 87.8,-20.9;78.3,-12.9 78.2,-16.2 79.9,-13.2;-134.0,-25.3 -137.3,-16.0 -130.7,-9.4 -126.1,-14.8 -125.7,-28.1 -125.3,-29.8;-137.3,-16.0 -126.1,-14.8;-122.3,-33.6 -125.1,-34.4 -129.5,-36.3 -129.7,-40.6 -135.4,-43.1 -139.5,-47.4 -131.9,-52.1 -130.4,-47.9 -129.3,-44.7 -126.2,-41.2 -120.0,-38.4 -118.4,-36.8;-129.7,-40.6 -126.2,-41.2;94.9,59.0 104.3,58.4 111.7,49.2 125.7,43.2 135.2,41.8 139.7,36.8 140.3,34.4;-78.8,37.6 -78.9,39.6 -80.8,38.8 -78.8,37.6 -76.4,36.9 -75.3,32.7 -77.5,33.4 -78.8,37.6;92.6,-74.8 83.0,-76.3 73.8,-74.9 75.7,-71.3;-47.5,-33.8 -47.9,-44.0 -39.8,-40.8 -40.5,-32.2 -44.7,-32.3 -47.5,-33.8;115.3,-9.6 122.1,-3.0 108.0,-0.5 97.2,-7.0 93.7,-6.3;108.0,-0.5 102.0,2.4 95.9,4.6 98.2,7.3 100.2,9.9;176.4,-66.7 -175.6,-68.0 -170.7,-69.1 -168.4,-68.1 -164.4,-71.5 -171.9,-72.1 -170.7,-69.1;-118.4,-45.2 -113.2,-47.6 -115.0,-50.2 -119.2,-49.2 -118.4,-45.2;-143.3,-83.7 -18.5,-81.4 -34.6,-77.4 -143.3,-83.7;-90.2,-9.8 -93.0,2.7 -94.1,4.6 -96.3,12.6 -105.6,9.4 -112.3,2.0 -116.4,-3.7 -115.4,-4.7 -110.7,-10.6 -102.4,-15.7;-105.6,9.4 -110.7,-10.6 -112.2,-16.6 -113.2,-18.5 -114.0,-20.0 -113.6,-23.4;-94.1,4.6 -102.4,-15.7 -99.5,-25.0 -98.2,-29.9;91.9,14.8 88.6,20.3 91.0,20.1 93.0,14.2 90.6,9.6 88.8,7.4 81.3,6.3 73.7,10.2;74.6,1.7 73.6,2.4 72.8,5.6 72.5,7.0 72.7,8.9 73.7,10.2 74.1,13.5 76.1,15.4 77.4,15.6;78.6,-8.2 81.1,-2.4 83.0,-0.3 81.3,6.3 83.8,9.9 88.8,7.4 85.2,-1.9 86.9,-9.7;85.2,-1.9 84.1,-1.2 83.0,-0.3;-53.6,-56.7 -48.8,-66.2 -57.8,-66.2 -76.9,-62.2 -84.2,-61.5 -87.9,-63.7 -93.6,-64.7 -79.2,-71.4 -59.9,-72.9 -48.8,-66.2 -38.4,-65.4;-27.5,33.2 -19.2,30.2 -14.1,28.1 2.1,29.1 3.3,15.2 -13.8,15.2 -18.3,12.2 -19.6,10.8 -27.5,6.2 -34.0,9.9;-13.8,15.2 -14.1,28.1 -17.5,24.6 -18.4,23.6 -28.2,25.3 -33.8,25.6;56.1,32.3 58.5,31.9 59.7,35.8 59.5,40.0 56.3,42.6 55.7,47.8 54.1,48.2 51.1,49.9 46.2,53.5 42.7,55.9 43.6,52.8 47.3,49.6 47.4,44.9 47.0,41.0 47.8,39.6 46.3,38.8 44.7,39.7 44.9,41.0 47.0,41.0;61.6,50.4 63.7,48.4 62.2,47.7 55.7,47.8;47.3,49.6 41.0,49.2 25.9,50.7;6.6,-42.3 16.5,-46.7 22.1,-43.3 22.8,-49.1 17.1,-55.2 16.5,-46.7 2.4,-45.7 6.6,-42.3;102.0,-61.9 87.5,-56.2 86.8,-51.1;18.4,24.6 17.9,30.1 19.9,27.3 18.4,24.6 17.9,21.0 22.9,15.3 26.3,9.2 30.5,2.8 28.4,3.2 25.4,5.5 22.5,6.1 18.4,7.6 15.7,7.9 12.2,7.6 -0.2,6.9 -5.0,5.6 -8.0,6.4 -9.9,5.4 -10.7,3.3 -8.3,1.3 -4.5,1.8 -3.4,3.5 -5.0,5.6;-10.7,3.3 -14.0,3.8;-19.8,-27.0 -15.6,-29.6 -16.0,-32.5 -16.9,-32.9 -22.1,-32.3 -27.9,-33.0 -33.8,-33.0 -33.1,-30.9 -27.9,-33.0 -19.8,-27.0;99.4,-43.2 109.3,-37.1 113.8,-28.4 114.7,-26.8 117.3,-24.9 119.2,-22.9 121.9,-24.3 120.9,-40.0 122.4,-47.3;117.3,-24.9 117.0,-25.9 116.0,-29.0 113.8,-28.4;120.9,-40.0 130.0,-35.3 130.9,-33.2 132.6,-27.7;63.6,-62.5 64.1,-59.3 59.7,-61.4 56.0,-64.8 63.6,-62.5;-65.0,18.0 -63.2,18.5 -60.3,19.5;-64.7,17.5 -63.2,18.5;-85.6,-36.8 -84.0,-34.4 -84.8,-29.8 -83.0,-25.4 -86.6,-21.1;-69.3,-44.5 -69.0,-40.6 -74.3,-29.9 -78.6,-27.0 -83.0,-25.4;-61.2,-41.9 -60.1,-35.3 -61.0,-26.3 -65.8,-24.9 -68.7,-24.5 -71.1,-25.3 -76.2,-26.3 -78.6,-27.0 -84.8,-29.8 -88.5,-30.4 -84.0,-34.4 -74.3,-29.9 -73.3,-27.7 -76.2,-26.3 -73.8,-21.7 -72.6,-21.0 -70.6,-19.0 -69.6,-17.8 -69.6,-16.0;-73.8,-21.7 -75.6,-21.1 -76.5,-22.7 -76.2,-26.3;-120.3,-26.1 -119.9,-22.6 -118.6,-19.8;-119.9,-22.6 -114.7,-25.6 -112.6,-26.4 -111.0,-28.2 -107.5,-34.3 -107.0,-38.0 -106.4,-42.4 -102.0,-43.2 -95.7,-43.0 -93.1,-40.1 -94.4,-39.0 -96.6,-37.1;14.7,-29.4 -2.8,-28.1 -10.3,-32.5 -6.8,-37.8;-81.2,-8.2 -78.2,-4.7 -79.4,-9.1 -82.7,-14.6 -81.2,-8.2;-123.5,15.4 -124.6,19.7 -122.8,18.1 -120.9,15.7 -123.5,15.4 -126.3,10.5 -123.9,6.4 -122.3,4.5 -116.4,-3.7;-102.4,-15.7 -95.6,-15.4 -90.2,-9.8 -89.2,-8.2 -84.7,-2.9 -75.9,4.2;152.0,-0.4 148.1,-8.1 157.4,-2.7 157.6,-0.6;84.4,21.1 69.0,16.5 67.2,15.9 64.9,15.6 65.7,17.5 67.2,19.2 81.6,28.6;64.9,15.6 60.2,12.5 51.8,9.7 60.8,6.0;51.8,9.7 51.2,9.0 54.2,0.4;-87.2,-46.0 -83.3,-46.0 -82.8,-49.1;28.3,29.6 32.4,35.0 34.3,33.8 28.3,29.6;-107.8,-69.0 -121.2,-63.4 -130.3,-68.7 -107.8,-69.0;-25.4,-60.3 -10.6,-58.2 7.9,-63.0 5.0,-64.9 -0.0,-65.6 -23.2,-65.0 -25.4,-60.3;-176.1,57.0 165.9,61.8 165.5,56.4 178.5,53.7 -176.1,57.0 -166.5,56.0 -159.0,54.9 -153.1,49.3;178.5,53.7 176.5,47.8 169.6,33.1 169.5,31.5;176.5,47.8 167.4,44.5 155.6,41.5;167.4,44.5 154.3,42.9;165.9,61.8 142.9,63.1 127.6,60.7 147.7,59.0 165.5,56.4;165.5,56.4 148.0,54.1 143.2,51.7 134.8,48.0;135.9,47.2 143.2,51.7;-124.0,77.8 -115.6,75.8 -129.8,71.8 -137.3,74.2 -124.0,77.8 -108.5,82.0 -96.9,86.6 38.0,89.3;131.2,-54.7 140.5,-55.0 149.2,-54.6 161.7,-49.4 153.7,-42.1 142.7,-40.5 137.0,-43.4 122.4,-47.3;176.5,6.5 177.7,1.8 -175.0,-0.7 -169.6,-1.4 -162.5,-5.5 -158.7,-11.2 -146.0,-6.0 -139.2,-5.7;-164.5,11.0 -166.1,3.4 -169.6,-1.4;-162.5,-5.5 -156.3,-0.6 -149.6,1.5 -138.4,1.9;135.6,-66.4 126.4,-66.1 122.0,-68.6 109.2,-68.0 107.2,-70.5 122.0,-68.6 135.6,-66.4;-70.9,21.4 -67.8,24.7 -61.6,24.1 -59.7,27.8 -56.1,27.8';
+// ===== v10 新增：路徑、自動時間、超新星前身、銀河公轉、日月藍天、地形光害、圖層、搜尋、分享 =====
+(()=>{
+const D=s=>Date.parse(s),iso=ms=>new Date(ms).toISOString().slice(0,10),jdOf=ms=>ms/864e5+2440587.5;
+function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>e.hidden=true,6000)}
+document.body.insertAdjacentHTML('beforeend',`<div id="toast" class="glass" hidden></div><div id="shower" class="glass" hidden></div>
+<section id="layers" class="glass" hidden><button id="lyX" class="iconClose">✕</button><b>圖層</b>
+${[['path','探測器路徑',1],['lb','本地泡範圍',1],['con','星座連線',1],['sky','日月與白天天空',1],['terr','地形與光害',0],['met','流星雨提示',1]].map(([i,n,c])=>`<label><input type="checkbox" id="ly_${i}"${c?' checked':''}> ${n}</label>`).join('')}
+<small id="terrMsg">地形：AWS Terrain Tiles（Mapzen 彙整）<br>夜光：NASA GIBS VIIRS Black Marble 2016</small></section>`);
+document.head.insertAdjacentHTML('beforeend',`<style>#toast,#shower,#layers{position:fixed;z-index:60}#toast[hidden],#shower[hidden],#layers[hidden]{display:none}#toast{left:50%;top:64px;transform:translateX(-50%);padding:8px 14px;width:min(92vw,420px);font-size:13px}
+#shower{left:8px;bottom:110px;max-width:min(70vw,320px);padding:8px 10px;font-size:12px;pointer-events:none}#layers{left:50%;top:50%;transform:translate(-50%,-50%);padding:14px;width:min(86vw,300px);max-height:80vh;overflow:auto}
+#layers label{display:flex;gap:10px;align-items:center;min-height:40px}#layers input{width:22px;height:22px}#lyX{float:right}#layers small{opacity:.7}</style>`);
+$('modes').insertAdjacentHTML('beforeend','<button id="mLay" type="button">圖層</button>');$('mLay').onclick=()=>$('layers').hidden=!$('layers').hidden;$('lyX').onclick=()=>$('layers').hidden=true;
+const on=i=>$('ly_'+i).checked;
+// --- 探測器：發射→飛掠→現在的路徑（飛掠點取當日行星位置，其間內插） ---
+const FLY={'航海家 1 號':['1977-09-05',['木星','1979-03-05'],['土星','1980-11-12']],'航海家 2 號':['1977-08-20',['木星','1979-07-09'],['土星','1981-08-25'],['天王星','1986-01-24'],['海王星','1989-08-25']],
+'先鋒 10 號':['1972-03-02',['木星','1973-12-03']],'先鋒 11 號':['1973-04-05',['木星','1974-12-02'],['土星','1979-09-01']],'新視野號':['2006-01-19',['木星','2007-02-28'],['冥王星','2015-07-14']]};
+const REF=D('2026-12-28'),ways={};
+function way(b){if(ways[b.name])return ways[b.name];const [start,...f]=FLY[b.name],[ra,dec,au]=b.deep;
+  const w=[[D(start),orbit('地球',jdOf(D(start)))],...f.map(([p,d])=>[D(d),orbit(p,jdOf(D(d)))]),[REF,eqV(ra,dec).applyMatrix4(E2G).multiplyScalar(au*AU)]];return ways[b.name]=w}
+window.probePos=(b,ms,out)=>{const w=way(b),n=w.length-1;
+  if(ms>=REF){const [ra,dec,au,v]=b.deep;return out.copy(eqV(ra,dec).applyMatrix4(E2G)).multiplyScalar(Math.min(3e5,au+v*(ms-REF)/YR)*AU)}
+  let i=0;while(i<n-1&&ms>w[i+1][0])i++;const k=Math.max(0,Math.min(1,(ms-w[i][0])/(w[i+1][0]-w[i][0])));return out.copy(w[i][1]).lerp(w[i+1][1],k)};
+const lines=[];const mkLine=(pts,c)=>{const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:c,transparent:true,opacity:.75,depthWrite:false}));l.frustumCulled=false;SOL_SYS.grp.add(l);lines.push(l);return l};
+BODIES.filter(b=>FLY[b.name]).forEach(b=>{const w=way(b),pts=[];for(let i=0;i<w.length-1;i++)for(let k=0;k<24;k++)pts.push(probePos(b,w[i][0]+(w[i+1][0]-w[i][0])*k/24,new V()));
+  pts.push(w[w.length-1][1].clone(),probePos(b,REF+30*YR,new V()));b.path=mkLine(pts,0xffb347)});
+const halos=Object.keys(L2AMP).map(n=>{const b=byName(n),[X,Y,Z]=L2AMP[n],l=mkLine([...Array(97)].map(()=>new V()),0x7fe0ff);return {b,l,X,Y,Z}});
+function updHalos(){const e=orbit('地球',jdNow()),rad=e.clone().normalize(),nn=ecl(0,0,1).normalize(),tg=nn.clone().cross(rad);
+  halos.forEach(({b,l,X,Y,Z})=>{const a=l.geometry.attributes.position,c=e.clone().multiplyScalar(1+b.l2),p=new V();
+    for(let i=0;i<97;i++){const w=i/96*2*PI;p.copy(c).addScaledVector(tg,Math.cos(w)*Y*KM).addScaledVector(nn,Math.sin(w)*Z*KM).addScaledVector(rad,Math.sin(w)*X*KM);a.setXYZ(i,p.x,p.y,p.z)}a.needsUpdate=true})}
+// --- 飛向探測器時切到運作期間 ---
+const OPS={'航海家 1 號':['1977-09-05'],'航海家 2 號':['1977-08-20'],'先鋒 10 號':['1972-03-02'],'先鋒 11 號':['1973-04-05'],'新視野號':['2006-01-19'],'帕克太陽探測器':['2018-08-12'],'朱諾號':['2016-07-05'],
+'卡西尼號（歷史）':['2004-07-01','2017-09-15','2010-06-01'],'哈伯望遠鏡':['1990-04-24'],'韋伯望遠鏡':['2022-01-24'],'蓋亞衛星':['2014-01-08','2025-03-27','2020-01-01'],'歐幾里得':['2023-08-01']};
+const go0=goBody;goBody=function(b){const o=OPS[b.name];
+  if(o){const y=offYr(),early=y<(D(o[0])-NOW0)/YR,late=o[1]&&y>(D(o[1])-NOW0)/YR;
+    if(early||late){sim=o[2]?D(o[2]):Date.now();playing=false;$('tPlay').textContent='播放';syncTimeUI();toast(`${b.name}：${early?'原時間在發射前':'原時間任務已結束'}，已切換到 ${iso(sim)}`)}}
+  go0(b)};
+// --- 超新星前身：以「地球看到的時間」切換 ---
+const SNNOTE={M1:'超新星 SN 1054（天關客星）：地球於公元 1054 年觀測到；距離約 6,500 光年（不確定約 ±1,600），回推實際爆發約在公元前 5450 年。時間軸以地球所見為準：1054 年前顯示前身星（外觀為推測）。'};
+let pre;function snUpdate(){const e=objEntries.get('M1');if(!e)return;const before=2026.99+offYr()<1054.5;
+  if(!pre||pre.parent!==e.root){pre=new THREE.Sprite(new THREE.SpriteMaterial({map:dot,color:0xff8a50,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));e.root.add(pre);
+    const bb=new THREE.Box3().setFromObject(e.root);pre.userData.s=1}
+  if(before){const d=cam.position.distanceTo(e.root.getWorldPosition(new V()));pre.scale.setScalar(d*.08/(e.root.scale.x||1))}
+  e.root.children.forEach(c=>c.visible=c===pre?before:!before)}
+// --- 太陽系繞銀河中心（約 2.3 億年一圈），行星與探測器一起移動 ---
+SOL_SYS.originGalFn=()=>{const a=2*PI*(offYr()%2.3e8)/2.3e8;return new V(GC_LY*(1-Math.cos(a)),0,-GC_LY*Math.sin(a))};
+let sunOrbit;const gv0=goView;goView=function(au){gv0(au);if(flyAnim)flyAnim.toTarget.copy(SOL_SYS.originGalFn())};
+// --- 日、月、藍天 ---
+const sunDir=new V(0,1,0);
+const dome=new THREE.Mesh(new THREE.SphereGeometry(385,48,24),new THREE.ShaderMaterial({side:THREE.BackSide,transparent:true,depthWrite:false,uniforms:{s:{value:sunDir}},
+vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+fragmentShader:`uniform vec3 s;varying vec3 p;void main(){vec3 d=normalize(p);float day=smoothstep(-.2,.12,s.y),h=clamp(d.y,0.,1.),near=pow(max(dot(d,s),0.),6.),tw=(1.-smoothstep(.0,.25,abs(s.y)))*(1.-h);
+vec3 c=mix(vec3(.62,.78,.95),vec3(.14,.36,.74),pow(h,.6));c=mix(c,vec3(1.,.48,.22),tw*(.35+.65*near));c+=near*day*.25;gl_FragColor=vec4(c,day*.96);}`}));
+dome.renderOrder=1;sky.add(dome);
+const sunS=new THREE.Sprite(new THREE.SpriteMaterial({map:dot,color:0xfff2b0,transparent:true,depthWrite:false}));sunS.scale.setScalar(16);sunS.renderOrder=1.5;
+const moonU={s:{value:new V(1,0,0)}},moon=new THREE.Mesh(new THREE.SphereGeometry(3.4,32,20),new THREE.ShaderMaterial({uniforms:moonU,transparent:true,
+vertexShader:'varying vec3 n;void main(){n=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+fragmentShader:'uniform vec3 s;varying vec3 n;void main(){float l=smoothstep(-.05,.15,dot(n,s));gl_FragColor=vec4(mix(vec3(.09,.1,.14),vec3(.93,.92,.86),l),1.);}'}));moon.renderOrder=1.6;world.add(sunS,moon);
+const sunLab=label('star'),moonLab=label('star'),radLab=label('star');
+function sunMoon(){const n=jdOf(sim)-2451545,r=RAD,g=(357.528+.9856003*n)*r,ls=(280.46+.9856474*n+1.915*Math.sin(g)+.02*Math.sin(2*g))*r,
+  M=(134.963+13.064993*n)*r,F=(93.272+13.22935*n)*r,lm=(218.316+13.176396*n)*r+6.289*r*Math.sin(M),bm=5.128*r*Math.sin(F),eps=23.439*r;
+  const eq=(l,b)=>{const x=Math.cos(b)*Math.cos(l),y=Math.cos(eps)*Math.cos(b)*Math.sin(l)-Math.sin(eps)*Math.sin(b),z=Math.sin(eps)*Math.cos(b)*Math.sin(l)+Math.cos(eps)*Math.sin(b);return [Math.atan2(y,x),Math.asin(z)]};
+  const a=dir(...eq(ls,0)),b=dir(...eq(lm,bm));return {a,b,illum:(1-a.dot(b))/2}}
+// --- 星座連線 ---
+const cp=[];CONLINES.split(';').forEach(s=>{const q=s.split(' ').map(t=>t.split(',').map(Number));for(let i=1;i<q.length;i++)for(const j of [i-1,i]){const v=dir(q[j][0]*RAD,q[j][1]*RAD).multiplyScalar(397);cp.push(v.x,v.y,v.z)}});
+const cg=new THREE.BufferGeometry();cg.setAttribute('position',new THREE.Float32BufferAttribute(cp,3));
+const con=new THREE.LineSegments(cg,new THREE.LineBasicMaterial({color:0x6f8fd8,transparent:true,opacity:.45,depthWrite:false}));world.add(con);
+// --- 流星雨（IMO 常年近似值）[名稱, 起, 迄, 極大, 赤經°, 赤緯°, ZHR] ---
+const MET=[['象限儀座',1228,112,103,230,49,110],['天琴座',414,430,422,271,34,18],['寶瓶座 η',419,528,506,338,-1,50],['寶瓶座 δ 南支',712,823,730,340,-16,25],['英仙座',717,824,812,48,58,100],['天龍座',1006,1010,1008,262,54,10],['獵戶座',1002,1107,1021,95,16,20],['獅子座',1106,1130,1117,152,22,15],['雙子座',1204,1220,1214,112,33,150],['小熊座',1217,1226,1222,217,76,10]];
+const md=m=>`${Math.floor(m/100)}/${m%100}`;
+function meteors(){const d=new Date(sim);if(isNaN(d))return null;const k=(d.getMonth()+1)*100+d.getDate();
+  const act=MET.find(m=>m[1]<=m[2]?k>=m[1]&&k<=m[2]:k>=m[1]||k<=m[2]);if(act)return {m:act,text:`進行中：${act[0]}流星雨`};
+  const nx=MET.map(m=>({m,w:(m[1]-k+1300)%1300})).sort((a,b)=>a.w-b.w)[0].m;return {m:nx,text:`下一個：${nx[0]}流星雨（${md(nx[1])} 起）`}}
+// --- 地形與光害（僅下載目前地點需要的磚，快取） ---
+const tiles=new Map();
+function tile(url){if(!tiles.has(url))tiles.set(url,new Promise((ok,no)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.drawImage(i,0,0);ok(x.getImageData(0,0,256,256).data)};i.onerror=()=>{tiles.delete(url);no(new Error(url))};i.src=url}));return tiles.get(url)}
+async function sample(kind,z,la,lo){const n=2**z,x=((lo+180)/360*n%n+n)%n,y=(1-Math.asinh(Math.tan(Math.max(-85,Math.min(85,la))*RAD))/PI)/2*n;
+  const t=await tile(kind==='dem'?`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x|0}/${y|0}.png`:`https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_Black_Marble/default/2016-01-01/GoogleMapsCompatible_Level8/${z}/${y|0}/${x|0}.png`);
+  const i=(((y%1)*256|0)*256+((x%1)*256|0))*4;return kind==='dem'?t[i]*256+t[i+1]+t[i+2]/256-32768:(t[i]+t[i+1]+t[i+2])/765}
+let terr,terrKey='',lp=0;const atm0=atmos;atmos=function(){atm0();U.lim.value-=lp*2.5};
+async function terrain(){const key=lat.toFixed(3)+','+lon.toFixed(3);if(key===terrKey)return;terrKey=key;if(terr){sky.remove(terr);terr=null}lp=0;atmos();$('terrMsg').textContent='載入地形與夜光中…';
+  try{const at=(az,km)=>[lat+km*Math.cos(az)/111,lon+km*Math.sin(az)/(111*Math.max(.1,Math.cos(lat*RAD)))],h0=await sample('dem',10,lat,lon)+2,N=90,prof=[],glow=[];
+    for(let i=0;i<=N;i++){const az=i/N*2*PI;let m=0,gl=0;
+      for(const km of [.3,.7,1.5,3,5,8,12,18,25,35]){const e=await sample('dem',10,...at(az,km));m=Math.max(m,Math.atan((e-h0)/(km*1000)-km*1000/1.274e7))}
+      for(const km of [5,20,50,100])gl+=await sample('lit',7,...at(az,km))/4;prof.push(m);glow.push(Math.min(1,gl*2))}
+    if(key!==terrKey)return;lp=glow.reduce((a,b)=>a+b)/glow.length;atmos();
+    const strip=(lo,hi,col,add)=>{const p=[],c=[];for(let i=0;i<N;i++){const q=j=>[hdir(j/N*2*PI,lo(j)).multiplyScalar(360),hdir(j/N*2*PI,hi(j)).multiplyScalar(360),col(j,0),col(j,1)];
+        const A=q(i),B=q(i+1);for(const [v,k] of [[A[0],A[2]],[B[0],B[2]],[B[1],B[3]],[A[0],A[2]],[B[1],B[3]],[A[1],A[3]]]){p.push(v.x,v.y,v.z);c.push(...k)}}
+      const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));
+      const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,transparent:true,depthWrite:false,blending:add?THREE.AdditiveBlending:THREE.NormalBlending}));m.renderOrder=add?2.5:3;return m};
+    terr=new THREE.Group();terr.add(strip(j=>-.05,j=>Math.max(0,prof[j]),()=>[.04,.07,.05]),strip(j=>Math.max(0,prof[j]),j=>Math.max(0,prof[j])+.22,(j,top)=>top?[0,0,0]:[glow[j]*.55,glow[j]*.33,glow[j]*.12],true));sky.add(terr);
+    $('terrMsg').textContent=`已載入（磚 ${tiles.size} 張）；光害指數 ${lp.toFixed(2)}。AWS Terrain Tiles；NASA GIBS VIIRS Black Marble 2016`}
+  catch(e){terrKey=key;$('terrMsg').textContent='地形或夜光載入失敗，使用平坦地平線。'}}
+// --- 中英文搜尋與分享連結 ---
+const ZH={'蟹狀星雲':'M1','天關客星':'M1','仙女座星系':'M31','仙女座大星系':'M31','獵戶座星雲':'M42','昴宿星團':'M45','七姊妹':'M45','環狀星雲':'M57','啞鈴星雲':'M27','渦狀星系':'M51','草帽星系':'M104','礁湖星雲':'M8','鷹星雲':'M16','北美洲星雲':'NGC7000','武仙座球狀星團':'M13','三角座星系':'M33','馬頭星雲':'IC434','玫瑰星雲':'NGC2237','面紗星雲':'NGC6960'};
+const EN={voyager1:'航海家 1 號',voyager2:'航海家 2 號',pioneer10:'先鋒 10 號',pioneer11:'先鋒 11 號',newhorizons:'新視野號',parker:'帕克太陽探測器',juno:'朱諾號',cassini:'卡西尼號（歷史）',jwst:'韋伯望遠鏡',webb:'韋伯望遠鏡',hubble:'哈伯望遠鏡',gaia:'蓋亞衛星',euclid:'歐幾里得',sun:'太陽',earth:'地球',moon:'月球',mars:'火星',jupiter:'木星',saturn:'土星',pluto:'冥王星',halley:'哈雷彗星',halebopp:'海爾波普彗星',crabnebula:'M1',andromeda:'M31'};
+const K=s=>String(s).toLowerCase().replace(/[\s\-_()（）]+/g,'').replace(/號$/,'');
+function resolve(q){const k=K(q);if(!k)return null;
+  if(/^(太陽系|solarsystem)$/.test(k))return {name:'太陽系',go(){if(mode!=='space')setMode('space');follow=null;goView(45)}};
+  const t=ZH[q.trim()]||EN[k]||q.trim();
+  const b=BODIES.find(b=>K(b.name)===K(t))||(k.length>1&&/[\u4e00-\u9fff]/.test(t)&&BODIES.find(b=>K(b.name).startsWith(K(t))));
+  if(b)return {name:b.name,go:()=>goBody(b)};
+  const o=index.get(norm(t))||CAT.find(o=>o.name&&K(o.name)===K(t));return o?{name:o.id,go:()=>select(o)}:null}
+const q0=$('q').oninput;$('q').oninput=e=>{q0(e);const r=resolve($('q').value);if(r){const b=document.createElement('button');b.textContent='前往 '+r.name;b.onclick=()=>{$('list').classList.remove('open');r.go()};$('results').prepend(b)}};
+$('q').onkeydown=e=>{if(e.key==='Enter'){const r=resolve(e.target.value);if(r)r.go();else status('找不到這個名稱或編號')}};
+function share(){const id=follow?follow.name:sel&&sel.id;if(!id)return;const u=location.href.split(/[?#]/)[0]+'?obj='+encodeURIComponent(id);
+  const fail=()=>toast('請手動複製：'+u);navigator.clipboard?navigator.clipboard.writeText(u).then(()=>toast('已複製分享連結'),fail):fail()}
+new MutationObserver(()=>{const i=$('info');if(!i.firstChild||$('shareBtn'))return;const b=document.createElement('button');b.id='shareBtn';b.textContent='複製分享連結';b.onclick=share;i.appendChild(b);
+  if(!follow&&sel&&sel.id==='M1')i.insertAdjacentHTML('beforeend',`<p>${SNNOTE.M1}</p>`);
+  else if(!follow&&sel&&sel.group==='超新星遺跡')i.insertAdjacentHTML('beforeend','<p>此遺跡的爆發年份不確定，不做前身星切換。</p>')}).observe($('info'),{childList:true});
+let want=new URLSearchParams(location.search).get('obj'),tries=0;
+(function open(){if(!want)return;try{const r=resolve(want);if(r){r.go();return}}catch(e){console.warn(e);return}if(++tries<12)setTimeout(open,1500);else toast('找不到分享的天體')})();
+// --- 每幀 ---
+let slow=0;(function extra(now){requestAnimationFrame(extra);
+  const earth=mode==='earth',space=mode==='space'||mode==='inter';
+  lines.forEach(l=>l.visible=on('path'));
+  if(typeof lbMesh!=='undefined'&&lbMesh){if(!on('lb')){if(lbMesh.visible)lbMesh.userData.off=true;lbMesh.visible=false}else if(lbMesh.userData.off){lbMesh.userData.off=false;lbMesh.visible=true}}
+  dome.visible=sunS.visible=moon.visible=on('sky');con.visible=on('con');
+  const sm=sunMoon(),w=v=>v.clone().applyMatrix4(world.matrix).normalize();
+  sunS.position.copy(sm.a).multiplyScalar(375);moon.position.copy(sm.b).multiplyScalar(370);sunDir.copy(w(sm.a));moonU.s.value.copy(sunDir);
+  [[sunLab,sm.a,'太陽',1],[moonLab,sm.b,'月球',1]].forEach(([l,d,t])=>{l.textContent=t;const v=w(d);if(earth&&on('sky')&&v.y>-.02)place(l,v.multiplyScalar(360));else l.hidden=true});
+  const mt=meteors();$('shower').hidden=!(earth&&on('met')&&mt);
+  if(earth&&on('met')&&mt){const m=mt.m,v=w(dir(m[4]*RAD,m[5]*RAD)),az=(Math.atan2(v.x,-v.z)/RAD+360)%360,alt=Math.asin(v.y)/RAD;
+    $('shower').textContent=`${mt.text}｜極大約 ${md(m[3])}｜ZHR ${m[6]}｜輻射點方位 ${az.toFixed(0)}°、高度 ${alt.toFixed(0)}°`;radLab.textContent='✦ '+m[0]+'輻射點';if(v.y>0)place(radLab,v.multiplyScalar(360));else radLab.hidden=true}else radLab.hidden=true;
+  if(terr)terr.visible=on('terr');
+  if(space){if(on('path'))updHalos();snUpdate();
+    if(!sunOrbit&&typeof cosmosRoot!=='undefined'){sunOrbit=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([...Array(128)].map((_,i)=>new V(GC_LY*(1-Math.cos(i*PI/64)),0,-GC_LY*Math.sin(i*PI/64)))),new THREE.LineBasicMaterial({color:0xffe27a,transparent:true,opacity:.35}));sunOrbit.frustumCulled=false;cosmosRoot.add(sunOrbit)}
+    if(sunOrbit)sunOrbit.visible=camDist>2000}
+  if(earth&&on('terr')&&now-slow>1000){slow=now;terrain()}
+})(0);
+window.V11={resolve,sunMoon,meteors,tiles};
+})();
+
 
 // ===== 響應式版面（依裝置寬度與觸控能力自動切換電腦 / 平板 / 手機三套 GUI） =====
 const landMQ=window.matchMedia?matchMedia('(orientation:landscape) and (max-height:540px)'):{matches:false};
@@ -3269,691 +3594,6 @@ document.addEventListener('pointerover',e=>{const t=e.target.closest('button,inp
 (function(){function moonPhase(d){var syn=29.53058867,ref=Date.UTC(2000,0,6,18,14),age=((d-ref)/86400000)%syn;if(age<0)age+=syn;var ill=(1-Math.cos(2*Math.PI*age/syn))/2;var names=['新月','眉月','上弦月','盈凸月','滿月','虧凸月','下弦月','殘月'];var idx=Math.floor(((age/syn)*8+0.5))%8;return{age:age,ill:ill,name:names[idx]}}
 var el=document.createElement('div');el.id='moonPhase';el.style.cssText='position:fixed;right:10px;bottom:10px;z-index:60;background:rgba(10,16,34,.82);color:#e8ecff;padding:8px 12px;border-radius:12px;font-size:13px;backdrop-filter:blur(8px)';
 function upd(){var m=moonPhase(Date.now());el.textContent='🌙 '+m.name+'・照亮 '+(m.ill*100).toFixed(0)+'%・月齡 '+m.age.toFixed(1)+' 天'}upd();setInterval(upd,60000);document.body.appendChild(el)})();
-// ===== 演化模式：宇宙與恆星（解析函數，任意拖動皆連續） =====
-(()=>{
-document.body.insertAdjacentHTML('beforeend',`<section id="evo" hidden><div id="evoLabs"></div>
-<div class="evTop glass"><button data-tab="cos" class="on">宇宙演化</button><button data-tab="star">恆星演化</button><button id="evX">關閉</button></div>
-<div class="evBot glass"><div id="evInfo"></div><input id="evT" type="range" aria-label="時間軸" step="0.001">
-<div><button id="evP">播放</button><select id="evS"><option value=".35">慢</option><option value="1" selected>中</option><option value="3">快</option></select>
-<span class="cosOnly"><button id="evNear">本星系群</button><button id="evFar">大尺度</button></span><label class="starOnly" hidden><input id="evSame" type="checkbox"> 同一宇宙年齡比較</label></div><small id="evNote"></small></div></section>`);
-document.head.insertAdjacentHTML('beforeend',`<style>#evo{position:fixed;inset:0;z-index:100;background:#02040d;touch-action:none}#evo[hidden]{display:none}#evo canvas{position:absolute;inset:0}
-.evTop{left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);display:flex;padding:4px;white-space:nowrap;position:absolute!important}
-.evTop .on{background:#ffd27a;color:#171203}.evBot{position:absolute!important;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));padding:10px;max-width:720px;margin:auto;font-size:13px}
-#evT{width:100%;height:32px}.evBot button{background:rgba(255,255,255,.12);margin-right:6px}.evBot select{width:auto}.evBot small{display:block;opacity:.7}
-.evLab{position:absolute;transform:translate(-50%,0);font-size:11px;text-align:center;pointer-events:none;text-shadow:0 0 4px #000;white-space:pre;line-height:1.35}
-@media(max-height:540px){.evBot{padding:4px 8px;font-size:11px}.evBot small{display:none}}</style>`);
-let R,S,C,tab='cos',t=0,play=false,yaw=.3,pitch=.75,dist=9,built=false;
-const cos=new THREE.Group(),star=new THREE.Group(),LAB=[];
-const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)},mix=(a,b,k)=>a+(b-a)*k;
-const lab=()=>{const e=document.createElement('div');e.className='evLab';$('evoLabs').appendChild(e);LAB.push(e);return e};
-function cloudPts(n,fn,color,size){const p=[],q=[];for(let i=0;i<n;i++){const v=fn(i);p.push(...v.slice(0,3));q.push(...(v[3]||[0,0,0]))}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('b',new THREE.Float32BufferAttribute(q,3));
-  const o=new THREE.Points(g,new THREE.PointsMaterial({color,size,map:dot,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));o.frustumCulled=false;return o}
-// 星系盤：潮汐尾與併合在著色器內依時間計算
-function galaxy(n,rad,color,tilt){const o=cloudPts(n,()=>{const r=.08+Math.pow(Math.random(),.8),a=(Math.random()<.5?0:PI)+r*3.2+g(.5),e=new V(g(),g(),g()).multiplyScalar(.75);
-  return [r*rad*Math.cos(a),g(.03)*rad,r*rad*Math.sin(a),[e.x*rad,e.y*rad*.7,e.z*rad]]},color,.028);
-  const u={tide:{value:0},merge:{value:0},spin:{value:0}};
-  o.material.onBeforeCompile=s=>{Object.assign(s.uniforms,u);s.vertexShader='attribute vec3 b;uniform float tide,merge,spin;\n'+s.vertexShader.replace('#include <begin_vertex>',
-  `float r=length(position.xz),w=spin/(r+.08);vec3 transformed=vec3(position.x*cos(w)-position.z*sin(w),position.y,position.x*sin(w)+position.z*cos(w));
-   float k=smoothstep(.45,1.,r/${rad.toFixed(3)});transformed*=1.+tide*k*2.6;transformed.y+=tide*k*sin(atan(transformed.z,transformed.x))*.25;transformed=mix(transformed,b,merge);`)};
-  o.rotation.set(...tilt);o.userData.u=u;return o}
-// [時間(十億年), 兩星系中心距離(百萬光年), 軌道角]
-const KEY=[[-10,4.6,-.5],[-5,3.8,-.3],[0,2.5,0],[2,1.7,.08],[3.5,.75,.3],[4.3,.12,1.4],[5.2,.55,2.9],[6.1,.09,4.4],[6.7,.2,5.4],[7.6,.02,6.6],[10,0,7.2]];
-function sepAt(t){let i=0;while(i<KEY.length-2&&t>KEY[i+1][0])i++;const k=cl((t-KEY[i][0])/(KEY[i+1][0]-KEY[i][0])),at=(j,c)=>KEY[cl(j,0,KEY.length-1)][c];
-  return [1,2].map(c=>{const p1=at(i,c),p2=at(i+1,c),m1=(p2-at(i-1,c))/2,m2=(at(i+2,c)-p1)/2,k2=k*k,k3=k2*k;return Math.max(c===1?0:-9,(2*k3-3*k2+1)*p1+(k3-2*k2+k)*m1*.6+(-2*k3+3*k2)*p2+(k3-k2)*m2*.6)})}
-// ΛCDM 平直宇宙尺度因子（現在=1）
-const aOf=age=>Math.pow(Math.sinh(1.5*.0692*Math.sqrt(.69)*age),2/3),A=t=>aOf(13.8+t)/aOf(13.8);
-let mw,an,far=[],web,clusters=[],sats;
-const toMly=(ra,dec,d)=>eqToGal(ra,dec,d).multiplyScalar(1e-6);
-function buildCos(){
-  const n=LOW?2200:5000;mw=galaxy(n,.22,0x9fbfff,[.2,0,.15]);an=galaxy(Math.round(n*1.4),.3,0xffd9a0,[1.1,0,-.6]);cos.add(mw,an);
-  sats=[['M33',1.564,30.66,2.73e6,.09],['大麥哲倫雲',5.392,-69.76,1.63e5,.05],['小麥哲倫雲',.877,-72.8,2e5,.035]].map(([name,ra,dec,d,r])=>{const p=toMly(ra,dec,d),o=cloudPts(250,()=>[g(r),g(r*.3),g(r)],0xbfd0ff,.025);cos.add(o);return {name,p,o,lab:lab()}});
-  const have=CAT.filter(o=>o.group==='星系'&&o.ly>5e6&&o.ly<3e8).sort((a,b)=>a.mag-b.mag).slice(0,LOW?120:300);
-  far=have.map((o,i)=>{const s=cloudPts(36,()=>[g(.35),g(.07),g(.35)],0xcfd8ff,.12);s.rotation.set(rnd(PI),0,rnd(PI));cos.add(s);return {p:o.galPos.clone().multiplyScalar(1e-6),o:s,name:i<6?o.id:null,lab:i<6?lab():null}});
-  clusters=[['室女座星系團',12.51,12.39,54e6,3],['天爐座星系團',3.64,-35.45,62e6,1.6],['半人馬座星系團',12.81,-41.3,150e6,3],['矩尺座（巨引源）',16.25,-60.9,222e6,4],['英仙座星系團',3.33,41.51,240e6,4],['后髮座星系團',12.99,27.98,321e6,5]]
-  .map(([name,ra,dec,d,r])=>{const p=toMly(ra,dec,d),o=cloudPts(LOW?220:500,()=>{const v=new V(g(),g(),g()).multiplyScalar(r*2);return [v.x,v.y,v.z]},0xffc98a,2.5);o.material.sizeAttenuation=false;cos.add(o);return {name,p,o,r,lab:lab()}});
-  // 纖維：示意結構，隨時間向兩端節點匯聚
-  const nodes=[new V(),...clusters.map(c=>c.p)],links=[[0,1],[0,2],[1,3],[3,4],[1,6],[0,5],[2,5],[4,3],[6,3]],seg=LOW?260:600;
-  web=cloudPts(links.length*seg,i=>{const [a,b]=links[i/seg|0],k=Math.random(),P=nodes[a].clone().lerp(nodes[b],k),J=new V(g(),g(),g()).multiplyScalar(14);return [P.x,P.y,P.z,[J.x,J.y,J.z]]},0x6b7bd0,1.6);web.material.sizeAttenuation=false;
-  web.userData.u={a:{value:1},clump:{value:1}};web.material.onBeforeCompile=s=>{Object.assign(s.uniforms,web.userData.u);s.vertexShader='attribute vec3 b;uniform float a,clump;\n'+s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=(position+b*clump)*a;')};cos.add(web);
-  mw.userData.lab=lab();an.userData.lab=lab();
-}
-function updCos(){
-  const [d,ang]=sepAt(t),dirA=toMly(.712,41.27,2.5e6).normalize(),side=new V(0,1,0).cross(dirA).normalize();
-  const rel=dirA.clone().multiplyScalar(Math.cos(ang)).addScaledVector(side,Math.sin(ang)).multiplyScalar(d);
-  // 質量比約 1 : 1.5（仙女座較重），繞共同質心
-  mw.position.copy(rel).multiplyScalar(-.6);an.position.copy(rel).multiplyScalar(.4);
-  const tide=Math.max(.55*Math.exp(-Math.pow((t-4.7)/.55,2)),.8*Math.exp(-Math.pow((t-6.4)/.6,2)),ss(4.2,5,t)*.35)*(1-.7*ss(7.4,9,t)),merge=ss(5.8,8.2,t);
-  [mw,an].forEach(x=>{x.userData.u.tide.value=tide;x.userData.u.merge.value=merge;x.userData.u.spin.value=t*.45});
-  const a=A(t),grow=cl((13.8+t)/13.8,.2,1.8);
-  sats.forEach((s,i)=>{const w=t*(i?1.1:.35);s.o.position.copy(s.p).applyAxisAngle(new V(0,1,0),w).multiplyScalar(i?mix(1,.15,ss(1,6+i,t)):1)});
-  far.forEach(f=>f.o.position.copy(f.p).multiplyScalar(a));
-  clusters.forEach(c=>{c.o.position.copy(c.p).multiplyScalar(a);c.o.scale.setScalar(mix(2.4,.75,cl(grow,0,1.3)/1.3))});
-  web.userData.u.a.value=a;web.userData.u.clump.value=mix(2.6,.25,cl((grow-.2)/1.4));
-  mw.userData.u.spin.value=t*.45;
-  const near=dist<40;web.visible=!near;clusters.forEach(c=>c.o.visible=!near);const put=(l,p,s,show)=>{l.textContent=s;l.userData={p,show}};
-  put(mw.userData.lab,mw.position,merge>.95?'併合後的橢圓星系':'銀河系',near);put(an.userData.lab,an.position,'仙女座 M31',near&&merge<.6);
-  sats.forEach(s=>put(s.lab,s.o.position,s.name,near&&dist<14));far.forEach(f=>f.lab&&put(f.lab,f.o.position,f.name,!near&&dist<250));clusters.forEach(c=>put(c.lab,c.o.position,c.name,!near));
-  const phase=t<0?'過去：結構逐漸聚集':t<3.6?'仙女座接近中':t<4.8?'第一次交會':t<5.6?'交會後拉開，甩出潮汐尾':t<6.5?'第二次交會':t<8?'併合中':'併合完成';
-  $('evInfo').textContent=`${t>=0?'未來 +':'過去 −'}${Math.abs(t).toFixed(2)} 十億年｜${phase}｜兩星系中心 ${d.toFixed(2)} 百萬光年｜宇宙尺度 ×${a.toFixed(2)}`;
-}
-// ----- 恆星演化 -----
-const TL={0.3:4e11,1:1e10,5:9.4e7,15:1.15e7,40:4.5e6};
-// [起點(生命進度), 名稱, 顏色, 半徑R☉, 光度L☉, 溫度K]；相鄰列之間平滑變化
-const TR={0.3:[[0,'紅矮星（主序）','#ff6a45',.3,.011,3400],[.6,'藍矮星（理論預測）','#bcd0ff',.2,.06,7000],[.8,'氦白矮星（理論預測）','#eef4ff',.015,.002,9000],[1,'白矮星（冷卻）','#d0d8ff',.015,.0003,5000]],
-1:[[0,'主序星（G 型）','#ffe680',1,1,5770],[.55,'次巨星','#ffc060',2.3,3,5200],[.63,'紅巨星','#ff7030',100,1800,3200],[.72,'漸近巨星分支','#ff4a20',200,3500,3000],[.77,'行星狀星雲','#9fe8ff',.1,3000,80000],[.86,'白矮星','#eef4ff',.012,.1,25000],[1,'白矮星（冷卻）','#c8d0ff',.012,.001,7000]],
-5:[[0,'主序星（B 型）','#aac4ff',2.9,600,16000],[.55,'紅巨星','#ff7a38',60,1500,4200],[.65,'藍迴圈（氦燃燒）','#fff0c0',30,2200,7000],[.72,'漸近巨星分支','#ff4a20',250,9000,3100],[.77,'行星狀星雲','#9fe8ff',.1,9000,120000],[.86,'白矮星（碳氧）','#eef4ff',.008,.5,40000],[1,'白矮星（冷卻）','#c8d0ff',.008,.003,9000]],
-15:[[0,'主序星（B 型）','#9ab4ff',6,2e4,30000],[.55,'藍超巨星','#b8ccff',25,4e4,18000],[.63,'紅超巨星','#ff4420',800,8e4,3500],[.77,'超新星爆炸','#ffffff',3000,1e9,1e5],[.86,'中子星','#bfe4ff',1.6e-5,.1,6e5],[1,'中子星','#bfe4ff',1.6e-5,.01,3e5]],
-40:[[0,'主序星（O 型）','#8a9bff',14,3e5,42000],[.55,'藍超巨星','#9ab8ff',35,4.5e5,25000],[.65,'沃夫－瑞葉星','#c0a0ff',8,5e5,80000],[.77,'超新星爆炸（亦可能直接塌縮）','#ffffff',3000,3e9,1e5],[.86,'黑洞','#000000',.00017,0,0],[1,'黑洞','#000000',.00017,0,0]]};
-let stars5=[];
-const fy=y=>y>=1e8?(+(y/1e8).toPrecision(3)).toLocaleString()+' 億年':y>=1e4?(+(y/1e4).toPrecision(3)).toLocaleString()+' 萬年':Math.round(y)+' 年';
-function buildStar(){
-  stars5=Object.keys(TR).map(Number).sort((a,b)=>a-b).map(m=>{const g0=new THREE.Group();star.add(g0);
-    const core=new THREE.Mesh(new THREE.SphereGeometry(1,32,20),new THREE.MeshBasicMaterial()),halo=new THREE.Sprite(new THREE.SpriteMaterial({map:dot,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));
-    const shell=cloudPts(LOW?500:1100,()=>{const v=new V(g(),g(),g()).normalize().multiplyScalar(1+g(.1));return [v.x,v.y,v.z]},0x70e0d0,.07);
-    const disk=new THREE.Mesh(new THREE.TorusGeometry(.3,.05,8,48),new THREE.MeshBasicMaterial({color:0xff9a3c}));disk.rotation.x=1.25;
-    const beam=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,1.5,8),new THREE.MeshBasicMaterial({color:0x9fd0ff,transparent:true,opacity:.6}));
-    g0.add(halo,core,shell,disk,beam);return {m,g:g0,core,halo,shell,disk,beam,lab:lab()}});
-}
-function updStar(){
-  const tall=innerWidth<innerHeight,same=$('evSame').checked,age=Math.pow(10,6+t*6);
-  stars5.forEach((s,i)=>{
-    const p=same?cl(age/TL[s.m]*.77):t,T=TR[s.m];let k=0;while(k<T.length-2&&p>=T[k+1][0])k++;
-    const a=T[k],b=T[k+1],isSN=/超新星/.test(a[1]),x=ss(Math.max(a[0],b[0]-.045),b[0],p); // 階段末端平滑過渡
-    const col=new THREE.Color(a[2]).lerp(new THREE.Color(b[2]),x),Rs=Math.exp(mix(Math.log(a[3]),Math.log(b[3]),x)),L=mix(a[4],b[4],x),K=mix(a[5],b[5],x);
-    const r=a[1]==='黑洞'?.17:cl(.19+.085*Math.log10(Rs),.045,.5),gl=cl(.35+Math.log10(L+1)*.13,.25,1.5);
-    s.core.scale.setScalar(isSN?mix(.5,.05,ss(a[0],b[0],p)):r);s.core.material.color.copy(col);
-    s.halo.material.color.copy(col);s.halo.scale.setScalar(a[1]==='黑洞'?.01:isSN?mix(1,3.2,Math.sin(PI*cl((p-a[0])/(b[0]-a[0])))):r*2+gl);
-    const pn=cl((p-.77)/.2),sn=(s.m>8),show=p>=.77&&s.m>=1;s.shell.visible=show&&pn<1;s.shell.scale.setScalar(.15+pn*(sn?1.3:.8));s.shell.material.color.set(sn?0xff8a50:0x70e0d0);s.shell.material.opacity=1-pn*.85;
-    s.disk.visible=s.m>30&&p>=.855;s.beam.visible=s.m===15&&p>=.855;s.beam.rotation.set(.5,0,.6);s.beam.rotateY(performance.now()/400);
-    s.g.position.set(tall?(i%2?1.15:-1.15)*(i<4?1:0):(i-2)*cl(C.aspect*1.6,1.6,3.3),tall?[1.9,1.9,.2,.2,-1.5][i]:innerHeight<540?1.6:.3,0);
-    const name=(p>=T[T.length-1][0]?T[T.length-1]:a)[1],real=same?age:p<=.77?p/.77*TL[s.m]:TL[s.m]*1.1;
-    s.lab.textContent=`${s.m} M☉｜${name}\n${name==='黑洞'?'事件視界約 '+Math.round(.00017*695700)+' km':'半徑 '+(+Rs.toPrecision(2))+' R☉\n光度 '+(+L.toPrecision(2)).toLocaleString()+' L☉\n'+Math.round(K).toLocaleString()+' K'}｜${!same&&p>.77?'死亡後':fy(real)}`;
-    s.lab.userData={p:s.g.position.clone().add(new V(0,-.5,0)),show:true}});
-  $('evInfo').textContent=same?`同一宇宙年齡：${fy(age)}（大質量恆星先走完一生）`:`各自生命進度 ${(t*100).toFixed(0)}%｜約 77% 為死亡時刻；五顆星的實際壽命差異極大`;
-}
-function setTab(x){tab=x;play=false;$('evP').textContent='播放';const c=x==='cos';
-  if(c&&!mw)buildCos();if(!c&&!stars5.length)buildStar();cos.visible=c;star.visible=!c;
-  const T=$('evT');T.min=c?-10:0;T.max=c?10:1;t=0;T.value=0;yaw=c?.3:0;pitch=c?.75:0;dist=c?7:innerWidth<innerHeight?10:8.5;
-  document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===x));
-  document.querySelector('.cosOnly').hidden=!c;document.querySelector('.starOnly').hidden=c;LAB.forEach(l=>l.hidden=true);
-  $('evNote').textContent=c?'示意模型，非 N 體模擬。併合並非定局：2025 年一項研究估計 100 億年內併合的機率約五成。纖維結構為示意。':'典型理論值的簡化路徑；質量分界（約 8 與 20–25 M☉）並不精確。球體大小經對數壓縮。'}
-function frame(last){
-  if(!window.evoOpen)return;const now=performance.now(),dt=Math.min(.1,(now-last)/1000);requestAnimationFrame(()=>frame(now));
-  if(play){const T=$('evT');t+=dt*+$('evS').value*(tab==='cos'?.6:.035);if(t>=+T.max){t=+T.max;play=false;$('evP').textContent='播放'}T.value=t}
-  tab==='cos'?updCos():updStar();
-  C.position.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)).multiplyScalar(dist);C.lookAt(0,0,0);C.updateMatrixWorld();
-  R.render(S,C);
-  LAB.forEach(l=>{const u=l.userData;if(!u||!u.p||!u.show||(tab==='star')!==!!l.textContent.includes('M☉')){l.hidden=true;return}const v=u.p.clone().project(C);l.hidden=v.z>1;l.style.left=(v.x+1)/2*innerWidth+'px';l.style.top=(1-v.y)/2*innerHeight+'px'})}
-function size(){if(!R)return;R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix()}
-window.openEvo=(x)=>{$('evo').hidden=false;window.evoOpen=true;
-  if(!R){R=new THREE.WebGLRenderer({antialias:!LOW});R.setPixelRatio(Math.min(devicePixelRatio,1.5));$('evo').prepend(R.domElement);S=new THREE.Scene();C=new THREE.PerspectiveCamera(55,1,.05,5000);S.add(cos,star);size();bind()}
-  setTab(x||tab);frame(performance.now())};
-function bind(){const el=R.domElement,P=new Map();let pin=0;
-  el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);P.set(e.pointerId,e)};el.onpointerup=el.onpointercancel=e=>{P.delete(e.pointerId);pin=0};
-  const zoom=f=>dist=cl(dist*f,1,2500);
-  el.onpointermove=e=>{const o=P.get(e.pointerId);if(!o)return;P.set(e.pointerId,e);if(P.size>1){const [a,b]=[...P.values()],d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);if(pin)zoom(pin/d);pin=d;return}
-    yaw-=(e.clientX-o.clientX)*.006;pitch=cl(pitch+(e.clientY-o.clientY)*.006,-1.5,1.5)};
-  el.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(e.deltaY*.001))},{passive:false});addEventListener('resize',size)}
-$('evX').onclick=()=>{window.evoOpen=false;$('evo').hidden=true;LAB.forEach(l=>l.hidden=true)};
-$('evP').onclick=()=>{const T=$('evT');if(!play&&t>=+T.max){t=+T.min}play=!play;$('evP').textContent=play?'暫停':'播放'};
-$('evT').oninput=e=>{t=+e.target.value;play=false;$('evP').textContent='播放'};
-$('evNear').onclick=()=>dist=7;$('evFar').onclick=()=>dist=innerWidth<innerHeight?1300:750;
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
-addEventListener('keydown',e=>{if(window.evoOpen){e.stopImmediatePropagation();if(e.key==='Escape')$('evX').click()}},true);
-$('modes').insertAdjacentHTML('beforeend','<button id="mEvo" type="button">演化</button>');$('mEvo').onclick=()=>openEvo();
-})();
 </script>
-
-<!-- === V9_PATCH_BLOCK_START === -->
-<style id="v9-patch-style">
-/* V9_PATCH_STYLES */
-#v9-toast{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:9999;background:rgba(16,24,56,.92);color:#ffe49c;border:1px solid rgba(255,210,122,.45);border-radius:12px;padding:8px 14px;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.45);pointer-events:none;opacity:0;transition:opacity .25s ease;max-width:90vw;text-align:center}
-#v9-toast.show{opacity:1}
-#v9-time-pill{position:fixed;right:12px;top:10px;z-index:9990;background:rgba(15,22,52,.78);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#dfe8ff;border:1px solid rgba(160,185,255,.25);border-radius:12px;padding:5px 10px;font-size:12px;line-height:1.35;pointer-events:auto;cursor:pointer;max-width:260px}
-#v9-info-x{position:sticky;top:0;float:right;z-index:20;margin:-4px -4px 4px 8px;width:30px;height:30px;line-height:28px;text-align:center;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.22);font-size:15px;cursor:pointer;padding:0}
-#v9-info-x:hover{background:rgba(255,210,122,.3);color:#ffd27a}
-.v9-probe-badge{display:inline-block;padding:1px 7px;border-radius:999px;font-size:11px;margin-left:6px;vertical-align:middle}
-.v9-probe-active{background:rgba(52,211,153,.2);color:#6ee7b7;border:1px solid rgba(52,211,153,.4)}
-.v9-probe-retired{background:rgba(251,191,36,.2);color:#fcd34d;border:1px solid rgba(251,191,36,.4)}
-.v9-probe-pre{background:rgba(148,163,184,.2);color:#cbd5e1;border:1px solid rgba(148,163,184,.4)}
-@media(max-width:700px){#v9-time-pill{top:auto;bottom:calc(8px + env(safe-area-inset-bottom));left:50%;right:auto;transform:translateX(-50%);font-size:11px;padding:4px 9px}}
-</style>
-<script id="v9-patch-script">
-(function () {
-  'use strict';
-  if (window.__V9_PATCH_INSTALLED__) return;
-  window.__V9_PATCH_INSTALLED__ = true;
-
-  var STATUS = window.__V9_PATCH_STATUS__ = {
-    version: 'v9',
-    installedAt: new Date().toISOString(),
-    hooks: [],
-    warnings: []
-  };
-
-  function safe(label, fn) {
-    try { return fn(); }
-    catch (err) { STATUS.warnings.push(label + ': ' + (err && err.message ? err.message : String(err))); return undefined; }
-  }
-
-  // ===== 1. 著名探測器任務運作視窗知識庫（防禦式備援，優先使用原物件欄位） =====
-  var PROBE_WINDOWS = [
-    { re: /voyager\s*1|航海家\s*1|旅行者\s*1/i, name: '航海家 1 號 (Voyager 1)', start: 1977.68, end: 2030, mid: 2012.6, retired: false },
-    { re: /voyager\s*2|航海家\s*2|旅行者\s*2/i, name: '航海家 2 號 (Voyager 2)', start: 1977.63, end: 2030, mid: 1989.65, retired: false },
-    { re: /pioneer\s*10|先鋒\s*10|先驅者\s*10/i, name: '先鋒 10 號 (Pioneer 10)', start: 1972.17, end: 2003.06, mid: 1973.92, retired: true },
-    { re: /pioneer\s*11|先鋒\s*11|先驅者\s*11/i, name: '先鋒 11 號 (Pioneer 11)', start: 1973.26, end: 1995.74, mid: 1979.67, retired: true },
-    { re: /cassini|卡西尼/i, name: '卡西尼號 (Cassini)', start: 1997.79, end: 2017.71, mid: 2010.5, retired: true },
-    { re: /galileo|伽利略/i, name: '伽利略號 (Galileo)', start: 1989.8, end: 2003.72, mid: 1998.0, retired: true },
-    { re: /new\s*horizons|新視野/i, name: '新視野號 (New Horizons)', start: 2006.05, end: 2035, mid: 2015.53, retired: false },
-    { re: /rosetta|羅塞塔/i, name: '羅塞塔號 (Rosetta)', start: 2004.17, end: 2016.75, mid: 2014.85, retired: true },
-    { re: /dawn|黎明號|曙光號/i, name: '黎明號 (Dawn)', start: 2007.74, end: 2018.83, mid: 2015.5, retired: true },
-    { re: /messenger|信使號/i, name: '信使號 (MESSENGER)', start: 2004.59, end: 2015.33, mid: 2012.5, retired: true },
-    { re: /juno|朱諾/i, name: '朱諾號 (Juno)', start: 2011.59, end: 2028, mid: 2021.0, retired: false },
-    { re: /gaia|蓋亞/i, name: '蓋亞衛星 (Gaia)', start: 2013.97, end: 2025.25, mid: 2022.0, retired: true },
-    { re: /jwst|webb|韋伯/i, name: '韋伯太空望遠鏡 (JWST)', start: 2021.98, end: 2042, mid: 2025.0, retired: false },
-    { re: /hubble|hst|哈伯/i, name: '哈伯太空望遠鏡 (Hubble)', start: 1990.31, end: 2035, mid: 2020.0, retired: false },
-    { re: /parker|psp|帕克/i, name: '帕克太陽探測器 (Parker)', start: 2018.61, end: 2028, mid: 2024.98, retired: false },
-    { re: /kepler|克卜勒/i, name: '克卜勒望遠鏡 (Kepler)', start: 2009.18, end: 2018.83, mid: 2013.0, retired: true },
-    { re: /spitzer|史匹哲/i, name: '史匹哲太空望遠鏡 (Spitzer)', start: 2003.65, end: 2020.08, mid: 2012.0, retired: true },
-    { re: /chandra|錢德拉/i, name: '錢德拉 X 射線天文台', start: 1999.56, end: 2030, mid: 2020.0, retired: false },
-    { re: /osiris|歐西里斯/i, name: 'OSIRIS-REx / APEX', start: 2016.69, end: 2032, mid: 2020.8, retired: false },
-    { re: /hayabusa|隼鳥/i, name: '隼鳥號 (Hayabusa)', start: 2014.92, end: 2031, mid: 2019.5, retired: false },
-    { re: /viking|海盜號|維京/i, name: '海盜號 (Viking)', start: 1975.64, end: 1982.87, mid: 1978.0, retired: true },
-    { re: /mariner|水手號/i, name: '水手號 (Mariner)', start: 1973.84, end: 1975.23, mid: 1974.5, retired: true },
-    { re: /curiosity|好奇號/i, name: '好奇號 (Curiosity)', start: 2011.9, end: 2032, mid: 2020.0, retired: false },
-    { re: /perseverance|毅力號/i, name: '毅力號 (Perseverance)', start: 2020.58, end: 2035, mid: 2024.0, retired: false },
-    { re: /bepicolombo|貝皮可倫坡/i, name: '貝皮可倫坡號 (BepiColombo)', start: 2018.8, end: 2029, mid: 2026.0, retired: false },
-    { re: /europa\s*clipper|歐羅巴快艇/i, name: '歐羅巴快艇號 (Europa Clipper)', start: 2024.79, end: 2035, mid: 2031.0, retired: false },
-    { re: /juice|木星冰衛星/i, name: 'JUICE 探測器', start: 2023.28, end: 2035, mid: 2032.0, retired: false },
-    { re: /tianwen|天問/i, name: '天問探測器', start: 2020.56, end: 2030, mid: 2022.0, retired: false },
-    { re: /iss|太空站|空間站/i, name: '國際太空站 (ISS)', start: 1998.89, end: 2031, mid: 2024.0, retired: false }
-  ];
-
-  // ===== 2. 輕量提示氣泡（不使用 alert/confirm） =====
-  var toastEl = null, toastTimer = null;
-  function showToast(msg) {
-    safe('toast', function () {
-      if (!toastEl) {
-        toastEl = document.createElement('div');
-        toastEl.id = 'v9-toast';
-        document.body.appendChild(toastEl);
-      }
-      toastEl.textContent = msg;
-      toastEl.classList.add('show');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 3400);
-    });
-  }
-
-  // ===== 3. 統一時間狀態與深空萬年／億年日期格式化 =====
-  var MS_PER_YEAR = 365.2425 * 86400 * 1000;
-  function msToYear(ms) { return 1970 + ms / MS_PER_YEAR; }
-  function yearToMs(yr) { return (yr - 1970) * MS_PER_YEAR; }
-
-  var unified = window.__V9_TIME__ = {
-    year: msToYear(Date.now()),
-    baseYear: msToYear(Date.now()),
-    lastEvT: 0,
-    paused: false,
-    rateSecPerSec: 1
-  };
-
-  function pad2(n) { return (n < 10 ? '0' : '') + Math.floor(n); }
-
-  function formatUnifiedDate(yr) {
-    if (!isFinite(yr)) return '時間未知';
-    var nowYr = msToYear(Date.now());
-    var diff = yr - nowYr;
-    var absDiff = Math.abs(diff);
-    var absYr = Math.abs(yr);
-
-    // 億年尺度（>= 1e8 年）
-    if (absDiff >= 1e8 || absYr >= 1e8) {
-      var yi = (absDiff / 1e8).toFixed(2);
-      return (diff >= 0 ? '約 ' + yi + ' 億年後' : '約 ' + yi + ' 億年前') + '（西元 ' + (yr >= 0 ? '+' : '−') + (absYr / 1e8).toFixed(2) + ' 億年）';
-    }
-    // 萬年尺度（>= 1e4 年）
-    if (absDiff >= 1e4 || absYr >= 1e4) {
-      var wan = (absDiff / 1e4).toFixed(1);
-      return (diff >= 0 ? '約 ' + wan + ' 萬年後' : '約 ' + wan + ' 萬年前') + '（西元 ' + (yr >= 0 ? '+' : '−') + (absYr / 1e4).toFixed(1) + ' 萬年）';
-    }
-    // 一般西元範圍（-9999 ~ +9999）
-    var clampedMs = Math.max(-62135596800000, Math.min(253402300799000, yearToMs(yr)));
-    var d = new Date(clampedMs);
-    if (!isNaN(d.getTime()) && yr >= 1 && yr <= 9999) {
-      return d.getFullYear() + ' 年 ' + pad2(d.getMonth() + 1) + ' 月 ' + pad2(d.getDate()) + ' 日 ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
-    }
-    if (yr < 1) {
-      return '西元前 ' + Math.round(1 - yr).toLocaleString() + ' 年';
-    }
-    return '西元 ' + Math.round(yr).toLocaleString() + ' 年';
-  }
-  window.v9FormatDate = formatUnifiedDate;
-
-  // 將統一時間同步回各個既有變數與 DOM（防禦式，存在才寫）
-  function setUnifiedYear(targetYear, reason) {
-    if (!isFinite(targetYear)) return;
-    unified.year = targetYear;
-    var ms = yearToMs(targetYear);
-
-    safe('syncGlobalTimeVars', function () {
-      if (typeof window.sim === 'number') window.sim = ms;
-      if (typeof window.simTime === 'number') window.simTime = ms;
-      if (typeof window.epochMs === 'number') window.epochMs = ms;
-      if (typeof window.currentYear === 'number') window.currentYear = targetYear;
-      if (typeof window.JD === 'number') window.JD = ms / 864e5 + 2440587.5;
-    });
-
-    safe('syncWhenInput', function () {
-      var whenEl = document.getElementById('when');
-      if (whenEl && targetYear >= 100 && targetYear <= 9999) {
-        var d = new Date(ms);
-        if (!isNaN(d.getTime())) {
-          var localIso = new Date(ms - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
-          if (document.activeElement !== whenEl) whenEl.value = localIso;
-        }
-      }
-    });
-
-    safe('syncEvT', function () {
-      if (window.EV && window.EV.T && typeof window.EV.T.value === 'number') {
-        var deltaYr = targetYear - unified.baseYear;
-        window.EV.T.value = deltaYr;
-        unified.lastEvT = deltaYr;
-      }
-    });
-
-    updateTimePill();
-    if (reason) showToast(reason);
-  }
-
-  // 右上角統一時間顯示膠囊（支援萬年／億年後格式，點擊可回到現在）
-  var timePill = null;
-  function updateTimePill() {
-    safe('updateTimePill', function () {
-      if (!timePill) {
-        timePill = document.createElement('div');
-        timePill.id = 'v9-time-pill';
-        timePill.title = '統一宇宙時間（點擊回到現在時刻）';
-        timePill.addEventListener('click', function () {
-          unified.baseYear = msToYear(Date.now());
-          setUnifiedYear(unified.baseYear, '已同步回到現在時刻');
-          var nowBtn = document.getElementById('now');
-          if (nowBtn) nowBtn.click();
-          var t0Btn = document.getElementById('t0');
-          if (t0Btn) t0Btn.click();
-        });
-        document.body.appendChild(timePill);
-      }
-      timePill.textContent = '🕒 ' + formatUnifiedDate(unified.year);
-    });
-  }
-
-  // 同步既有時間控制元件的事件（#when、#rate、#now、#t0、#playb）
-  function bindTimeControls() {
-    safe('bindTimeControls', function () {
-      var whenEl = document.getElementById('when');
-      if (whenEl) {
-        whenEl.addEventListener('change', function () {
-          var t = new Date(whenEl.value).getTime();
-          if (!isNaN(t)) {
-            unified.baseYear = msToYear(t);
-            setUnifiedYear(unified.baseYear);
-          }
-        });
-      }
-      var rateEl = document.getElementById('rate');
-      if (rateEl) {
-        rateEl.addEventListener('change', function () {
-          var r = parseFloat(rateEl.value);
-          if (isFinite(r)) {
-            unified.rateSecPerSec = r;
-            unified.paused = (r === 0);
-          }
-        });
-      }
-      var nowBtn = document.getElementById('now');
-      if (nowBtn) {
-        nowBtn.addEventListener('click', function () {
-          unified.baseYear = msToYear(Date.now());
-          setUnifiedYear(unified.baseYear);
-        });
-      }
-      var t0Btn = document.getElementById('t0');
-      if (t0Btn) {
-        t0Btn.addEventListener('click', function () {
-          unified.lastEvT = 0;
-          setUnifiedYear(unified.baseYear);
-        });
-      }
-      var playBtn = document.getElementById('playb');
-      if (playBtn) {
-        playBtn.addEventListener('click', function () {
-          setTimeout(function () {
-            unified.paused = /播放|play/i.test(playBtn.textContent || '');
-          }, 0);
-        });
-      }
-      STATUS.hooks.push('timeControls');
-    });
-  }
-
-  // ===== 4. 探測器識別、運作期間查詢與強制可見 =====
-  function getProbeLabel(o) {
-    if (!o) return '';
-    if (typeof o === 'string') return o;
-    return [o.name, o.id, o.title, o.label, o.enName, o.zhName].filter(Boolean).join(' ');
-  }
-
-  function matchKnownProbe(text) {
-    for (var i = 0; i < PROBE_WINDOWS.length; i++) {
-      if (PROBE_WINDOWS[i].re.test(text)) return PROBE_WINDOWS[i];
-    }
-    return null;
-  }
-
-  function isProbeObj(o) {
-    if (!o) return false;
-    if (typeof o === 'string') return !!matchKnownProbe(o);
-    if (o.isProbe || o.probe || o.spacecraft) return true;
-    var kind = String(o.kind || o.cat || o.category || o.group || o.type || '');
-    if (/探測|probe|spacecraft|望遠鏡|衛星|任務|mission/i.test(kind)) return true;
-    return !!matchKnownProbe(getProbeLabel(o));
-  }
-
-  function parseYearVal(v) {
-    if (v == null || v === '') return NaN;
-    if (typeof v === 'number') return v > 1e9 ? msToYear(v) : v;
-    var s = String(v);
-    var m = s.match(/(19\d\d|20\d\d)/);
-    return m ? parseFloat(m[1]) : NaN;
-  }
-
-  function getProbeWindow(o) {
-    var known = matchKnownProbe(getProbeLabel(o));
-    var start = NaN, end = NaN, retired = false;
-    if (o && typeof o === 'object') {
-      start = parseYearVal(o.launchYear || o.startYear || o.launch || o.start || o.launched);
-      end = parseYearVal(o.endYear || o.retireYear || o.retiredYear || o.end || o.decommissioned);
-      if (typeof o.retired === 'boolean') retired = o.retired;
-      else if (typeof o.active === 'boolean') retired = !o.active;
-      else if (/退役|結束|墜毀|失聯|retired|ended/i.test(String(o.status || o.desc || ''))) retired = true;
-    }
-    if (!isFinite(start) && known) start = known.start;
-    if (!isFinite(end) && known) end = known.end;
-    if (!retired && known) retired = !!known.retired;
-    var mid = known && isFinite(known.mid)
-      ? known.mid
-      : (isFinite(start) && isFinite(end) ? (start + end) * 0.5 : (isFinite(start) ? start + 3 : 2015));
-    return {
-      name: (o && (o.name || o.id)) || (known && known.name) || '深空探測器',
-      start: isFinite(start) ? start : 1977,
-      end: isFinite(end) ? end : 2035,
-      mid: mid,
-      retired: retired
-    };
-  }
-
-  function ensureObjectVisible(o) {
-    safe('ensureObjectVisible', function () {
-      if (!o || typeof o !== 'object') return;
-      var candidates = [o.mesh, o.obj, o.node, o.root, o.group3d, o.model, o.sprite, o.marker, o.object3D, o.trail, o.orbit];
-      for (var i = 0; i < candidates.length; i++) {
-        var c = candidates[i];
-        while (c && typeof c === 'object') {
-          if ('visible' in c) c.visible = true;
-          c = c.parent;
-        }
-      }
-      if ('visible' in o) o.visible = true;
-    });
-  }
-
-  function handleProbeActivation(o) {
-    if (!isProbeObj(o)) return false;
-    var win = getProbeWindow(o);
-    var curYr = unified.year;
-    var needJump = curYr < win.start || curYr > win.end;
-    if (needJump) {
-      var targetYr = Math.max(win.start + 0.15, Math.min(win.end - 0.15, win.mid));
-      unified.baseYear = targetYr;
-      setUnifiedYear(
-        targetYr,
-        '已自動切換至「' + win.name + '」運作期間（' + Math.floor(targetYr) + ' 年）'
-      );
-    }
-    ensureObjectVisible(o);
-    return true;
-  }
-
-  // ===== 5. 資訊卡增強：點探測器跳資訊卡 + ✕ 隨時可關 =====
-  function ensureInfoCloseButton() {
-    safe('ensureInfoCloseBtn', function () {
-      var info = document.getElementById('info');
-      if (!info) return;
-      if (!info.querySelector('#v9-info-x')) {
-        var xBtn = document.createElement('button');
-        xBtn.id = 'v9-info-x';
-        xBtn.type = 'button';
-        xBtn.setAttribute('aria-label', '關閉資訊卡');
-        xBtn.title = '關閉資訊卡 (Esc)';
-        xBtn.textContent = '✕';
-        xBtn.addEventListener('click', function (ev) {
-          ev.stopPropagation();
-          info.hidden = true;
-        });
-        info.insertBefore(xBtn, info.firstChild);
-      }
-    });
-  }
-
-  function renderProbeCard(o) {
-    safe('renderProbeCard', function () {
-      var info = document.getElementById('info');
-      if (!info) return;
-      var win = getProbeWindow(o);
-      var curYr = unified.year;
-      var stCls = curYr < win.start ? 'v9-probe-pre' : (curYr > win.end ? 'v9-probe-retired' : 'v9-probe-active');
-      var stTxt = curYr < win.start ? '尚未發射' : (curYr > win.end ? '已退役' : '運作期間');
-
-      // 若原本已經有內容且標題含探測器名稱，僅確保顯示與補上狀態徽章及 ✕ 按鈕
-      var h2 = info.querySelector('h2');
-      if (!h2 || !info.textContent || info.textContent.indexOf(win.name.split(' ')[0]) === -1) {
-        var desc = (o && (o.desc || o.info || o.summary)) || '人類深空探測任務。系統會依目前統一時間顯示其運作狀態與軌跡。';
-        var distTxt = (o && typeof o.au === 'number') ? o.au.toFixed(2) + ' AU' : ((o && o.dist) ? String(o.dist) : '隨全域時間動態演化');
-        info.innerHTML =
-          '<h2>' + win.name + '<span class="v9-probe-badge ' + stCls + '">' + stTxt + '</span></h2>' +
-          '<dl>' +
-            '<dt>類型</dt><dd>深空探測器</dd>' +
-            '<dt>運作期間</dt><dd>' + Math.floor(win.start) + ' – ' + (win.retired ? Math.floor(win.end) + ' 年（已退役）' : '運作中') + '</dd>' +
-            '<dt>目前時間</dt><dd>' + formatUnifiedDate(curYr) + '</dd>' +
-            '<dt>距離</dt><dd>' + distTxt + '</dd>' +
-          '</dl>' +
-          '<p>' + desc + '</p>' +
-          '<div class="row">' +
-            '<button type="button" id="v9-jump-active">切至運作期間</button>' +
-            '<button type="button" id="v9-close-bottom">收合</button>' +
-          '</div>';
-        var jumpBtn = info.querySelector('#v9-jump-active');
-        if (jumpBtn) {
-          jumpBtn.addEventListener('click', function () {
-            unified.baseYear = win.mid;
-            setUnifiedYear(win.mid, '已切換至 ' + win.name + ' 運作期間（' + Math.floor(win.mid) + ' 年）');
-            ensureObjectVisible(o);
-            renderProbeCard(o);
-          });
-        }
-        var closeBottom = info.querySelector('#v9-close-bottom');
-        if (closeBottom) {
-          closeBottom.addEventListener('click', function () { info.hidden = true; });
-        }
-      }
-      info.hidden = false;
-      ensureInfoCloseButton();
-    });
-  }
-
-  // 監看 #info 內容變化，確保任何原函式重繪資訊卡時都保留 ✕ 關閉按鈕
-  safe('observeInfo', function () {
-    var info = document.getElementById('info');
-    if (!info || typeof MutationObserver === 'undefined') return;
-    new MutationObserver(function () {
-      if (!info.hidden) ensureInfoCloseButton();
-    }).observe(info, { childList: true, attributes: true, attributeFilter: ['hidden'] });
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && info && !info.hidden) info.hidden = true;
-    });
-    ensureInfoCloseButton();
-    STATUS.hooks.push('infoCloseX');
-  });
-
-  // ===== 6. 攔截 select()、goBody()、bodyCard()（防禦式包裝，存在才攔截） =====
-  function wrapGlobalFn(fnName, beforeFn, afterFn) {
-    safe('wrap_' + fnName, function () {
-      var orig = window[fnName];
-      if (typeof orig !== 'function' || orig.__v9Wrapped) return;
-      var wrapped = function () {
-        var args = Array.prototype.slice.call(arguments);
-        safe(fnName + '_before', function () { if (beforeFn) beforeFn(args); });
-        var res = orig.apply(this, args);
-        safe(fnName + '_after', function () { if (afterFn) afterFn(args, res); });
-        return res;
-      };
-      wrapped.__v9Wrapped = true;
-      window[fnName] = wrapped;
-      STATUS.hooks.push(fnName);
-    });
-  }
-
-  function installFunctionHooks() {
-    wrapGlobalFn('select', function (args) {
-      if (args[0]) handleProbeActivation(args[0]);
-    }, function (args) {
-      if (args[0] && isProbeObj(args[0])) renderProbeCard(args[0]);
-    });
-
-    wrapGlobalFn('goBody', function (args) {
-      if (args[0]) handleProbeActivation(args[0]);
-    }, function (args) {
-      if (args[0] && isProbeObj(args[0])) renderProbeCard(args[0]);
-    });
-
-    wrapGlobalFn('bodyCard', function (args) {
-      if (args[0] && isProbeObj(args[0])) ensureObjectVisible(args[0]);
-    }, function (args) {
-      if (args[0] && isProbeObj(args[0])) renderProbeCard(args[0]);
-      else ensureInfoCloseButton();
-    });
-
-    wrapGlobalFn('card', null, function () {
-      ensureInfoCloseButton();
-    });
-  }
-
-  // 事件委派：點擊清單按鈕或懸浮標籤若文字為探測器，也確保切換運作期間並跳出資訊卡
-  safe('delegateClicks', function () {
-    document.addEventListener('click', function (ev) {
-      var el = ev.target && ev.target.closest ? ev.target.closest('button, .lab, [data-probe], [data-body]') : null;
-      if (!el) return;
-      var txt = (el.dataset && (el.dataset.probe || el.dataset.body)) || el.textContent || '';
-      if (!txt || txt.length > 80) return;
-      var known = matchKnownProbe(txt);
-      if (known) {
-        handleProbeActivation({ name: known.name, id: txt.trim() });
-        setTimeout(function () {
-          var info = document.getElementById('info');
-          if (info && info.hidden) renderProbeCard({ name: known.name, id: txt.trim() });
-          else ensureInfoCloseButton();
-        }, 60);
-      }
-    }, true);
-  });
-
-  // ===== 7. 探測器依全域時間連續運動 & 統一時間同步迴圈 =====
-  function discoverProbeArrays() {
-    var out = [];
-    var names = ['PROBES', 'probes', 'SPACECRAFT', 'spacecraft', 'MISSIONS', 'missions', 'SOLAR_PROBES', 'BODIES', 'bodies'];
-    for (var i = 0; i < names.length; i++) {
-      var arr = window[names[i]];
-      if (Array.isArray(arr)) {
-        for (var j = 0; j < arr.length; j++) {
-          if (isProbeObj(arr[j])) out.push(arr[j]);
-        }
-      }
-    }
-    return out;
-  }
-
-  var lastFrameMs = performance.now();
-  function v9Loop(nowMs) {
-    requestAnimationFrame(v9Loop);
-    var dt = Math.min(0.1, Math.max(0, (nowMs - lastFrameMs) / 1000));
-    lastFrameMs = nowMs;
-
-    safe('syncTimeLoop', function () {
-      // 1) 若太空 3D 的 EV.T 正在推進，將變化量同步進統一時間（支援萬年／億年演化）
-      if (window.EV && window.EV.T && typeof window.EV.T.value === 'number') {
-        var evT = window.EV.T.value;
-        if (Math.abs(evT - unified.lastEvT) > 1e-6) {
-          unified.lastEvT = evT;
-          unified.year = unified.baseYear + evT;
-        }
-      } else if (typeof window.sim === 'number' && isFinite(window.sim)) {
-        unified.year = msToYear(window.sim);
-      } else if (!unified.paused) {
-        unified.year += (dt * unified.rateSecPerSec) / (365.2425 * 86400);
-      }
-
-      // 2) 若有 #tinfo 且處於萬年／億年尺度，補上清晰日期格式
-      var tinfo = document.getElementById('tinfo');
-      if (tinfo && Math.abs(unified.year - msToYear(Date.now())) >= 1e4) {
-        var formatted = formatUnifiedDate(unified.year);
-        if (tinfo.textContent.indexOf('萬年') === -1 && tinfo.textContent.indexOf('億年') === -1) {
-          tinfo.textContent = formatted + '｜' + tinfo.textContent;
-        }
-      }
-
-      // 3) 驅動探測器依全域時間更新（僅在物件具備可呼叫更新方法或速度向量時動作）
-      var probes = discoverProbeArrays();
-      var yr = unified.year;
-      var ms = yearToMs(yr);
-      for (var i = 0; i < probes.length; i++) {
-        var p = probes[i];
-        if (!p || typeof p !== 'object') continue;
-        if (typeof p.updateAtTime === 'function') p.updateAtTime(ms, yr);
-        else if (typeof p.setTime === 'function') p.setTime(ms, yr);
-        else if (typeof p.posAt === 'function' && (p.mesh || p.obj || p.root)) {
-          var target3d = p.mesh || p.obj || p.root;
-          var pos = p.posAt(yr);
-          if (pos && target3d.position && typeof target3d.position.copy === 'function') {
-            target3d.position.copy(pos);
-          }
-        }
-      }
-
-      updateTimePill();
-    });
-  }
-
-  // 啟動初始化（同時在 DOMContentLoaded 與延遲點再補掛一次，避免原檔較晚宣告函式）
-  function boot() {
-    bindTimeControls();
-    installFunctionHooks();
-    updateTimePill();
-    setTimeout(installFunctionHooks, 600);
-    setTimeout(installFunctionHooks, 2000);
-    requestAnimationFrame(v9Loop);
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', boot);
-  } else {
-    boot();
-  }
-})();
-</script>
-<!-- === V9_PATCH_BLOCK_END === -->
-
 </body>
 </html>
