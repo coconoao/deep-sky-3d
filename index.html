@@ -750,7 +750,7 @@ body.ui-mobile #info .row button{min-height:44px;font-size:13.5px}
 <!-- 唯一頂部主選單按鈕（手機/平板）與拉開式選單按鈕（三套皆保留） -->
 <button id="navToggle" class="glass" type="button" aria-expanded="false" aria-controls="navDrawer">☰ 選單</button>
 <div id="navBackdrop" hidden></div>
-<div id="navDrawer" class="glass" hidden role="region" aria-label="主選單"><button type="button" onclick="document.getElementById('contactModal').style.display='flex'" style="display:block;width:100%;padding:10px;border-radius:10px;background:rgba(255,255,255,.08);color:#cdd6f4;border:0;font-size:14px">聯絡作者</button>
+<div id="navDrawer" class="glass" hidden role="region" aria-label="主選單">
   <div class="panelHead">
     <div style="display:flex;align-items:center;gap:6px;min-width:0">
       <strong>三維深空天體探索 v11</strong>
@@ -783,7 +783,7 @@ body.ui-mobile #info .row button{min-height:44px;font-size:13.5px}
       <select id="band" aria-label="巡天波段"><option value="P/DSS2/color">DSS2 光學</option><option value="P/2MASS/color">2MASS 紅外</option><option value="P/allWISE/color">WISE 中紅外</option><option value="CDS/P/Finkbeiner">H-alpha</option><option value="P/GALEXGR6/AIS/color">GALEX 紫外</option></select>
     </div>
     <div class="navGrid" id="navGridSecondary">
-      <button id="quickInfo" type="button">資訊卡<kbd>I</kbd></button>
+      <button id="quickInfo" type="button">資訊卡<kbd>I</kbd></button><button type="button" onclick="document.getElementById('contactModal').style.display='flex'">聯絡作者</button>
       <button id="hudToggle" type="button" hidden>視角控制列</button>
     </div>
   </div>
