@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>三維深空天體探索 v8 — 天文推廣與學術參考</title>
+<title>三維深空天體探索 v9 — 天文推廣與學術參考</title>
 <style>
 :root{
   --st:env(safe-area-inset-top,0px);
@@ -3404,5 +3404,556 @@ addEventListener('keydown',e=>{if(window.evoOpen){e.stopImmediatePropagation();i
 $('modes').insertAdjacentHTML('beforeend','<button id="mEvo" type="button">演化</button>');$('mEvo').onclick=()=>openEvo();
 })();
 </script>
+
+<!-- === V9_PATCH_BLOCK_START === -->
+<style id="v9-patch-style">
+/* V9_PATCH_STYLES */
+#v9-toast{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:9999;background:rgba(16,24,56,.92);color:#ffe49c;border:1px solid rgba(255,210,122,.45);border-radius:12px;padding:8px 14px;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.45);pointer-events:none;opacity:0;transition:opacity .25s ease;max-width:90vw;text-align:center}
+#v9-toast.show{opacity:1}
+#v9-time-pill{position:fixed;right:12px;top:10px;z-index:9990;background:rgba(15,22,52,.78);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#dfe8ff;border:1px solid rgba(160,185,255,.25);border-radius:12px;padding:5px 10px;font-size:12px;line-height:1.35;pointer-events:auto;cursor:pointer;max-width:260px}
+#v9-info-x{position:sticky;top:0;float:right;z-index:20;margin:-4px -4px 4px 8px;width:30px;height:30px;line-height:28px;text-align:center;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.22);font-size:15px;cursor:pointer;padding:0}
+#v9-info-x:hover{background:rgba(255,210,122,.3);color:#ffd27a}
+.v9-probe-badge{display:inline-block;padding:1px 7px;border-radius:999px;font-size:11px;margin-left:6px;vertical-align:middle}
+.v9-probe-active{background:rgba(52,211,153,.2);color:#6ee7b7;border:1px solid rgba(52,211,153,.4)}
+.v9-probe-retired{background:rgba(251,191,36,.2);color:#fcd34d;border:1px solid rgba(251,191,36,.4)}
+.v9-probe-pre{background:rgba(148,163,184,.2);color:#cbd5e1;border:1px solid rgba(148,163,184,.4)}
+@media(max-width:700px){#v9-time-pill{top:auto;bottom:calc(8px + env(safe-area-inset-bottom));left:50%;right:auto;transform:translateX(-50%);font-size:11px;padding:4px 9px}}
+</style>
+<script id="v9-patch-script">
+(function () {
+  'use strict';
+  if (window.__V9_PATCH_INSTALLED__) return;
+  window.__V9_PATCH_INSTALLED__ = true;
+
+  var STATUS = window.__V9_PATCH_STATUS__ = {
+    version: 'v9',
+    installedAt: new Date().toISOString(),
+    hooks: [],
+    warnings: []
+  };
+
+  function safe(label, fn) {
+    try { return fn(); }
+    catch (err) { STATUS.warnings.push(label + ': ' + (err && err.message ? err.message : String(err))); return undefined; }
+  }
+
+  // ===== 1. 著名探測器任務運作視窗知識庫（防禦式備援，優先使用原物件欄位） =====
+  var PROBE_WINDOWS = [
+    { re: /voyager\s*1|航海家\s*1|旅行者\s*1/i, name: '航海家 1 號 (Voyager 1)', start: 1977.68, end: 2030, mid: 2012.6, retired: false },
+    { re: /voyager\s*2|航海家\s*2|旅行者\s*2/i, name: '航海家 2 號 (Voyager 2)', start: 1977.63, end: 2030, mid: 1989.65, retired: false },
+    { re: /pioneer\s*10|先鋒\s*10|先驅者\s*10/i, name: '先鋒 10 號 (Pioneer 10)', start: 1972.17, end: 2003.06, mid: 1973.92, retired: true },
+    { re: /pioneer\s*11|先鋒\s*11|先驅者\s*11/i, name: '先鋒 11 號 (Pioneer 11)', start: 1973.26, end: 1995.74, mid: 1979.67, retired: true },
+    { re: /cassini|卡西尼/i, name: '卡西尼號 (Cassini)', start: 1997.79, end: 2017.71, mid: 2010.5, retired: true },
+    { re: /galileo|伽利略/i, name: '伽利略號 (Galileo)', start: 1989.8, end: 2003.72, mid: 1998.0, retired: true },
+    { re: /new\s*horizons|新視野/i, name: '新視野號 (New Horizons)', start: 2006.05, end: 2035, mid: 2015.53, retired: false },
+    { re: /rosetta|羅塞塔/i, name: '羅塞塔號 (Rosetta)', start: 2004.17, end: 2016.75, mid: 2014.85, retired: true },
+    { re: /dawn|黎明號|曙光號/i, name: '黎明號 (Dawn)', start: 2007.74, end: 2018.83, mid: 2015.5, retired: true },
+    { re: /messenger|信使號/i, name: '信使號 (MESSENGER)', start: 2004.59, end: 2015.33, mid: 2012.5, retired: true },
+    { re: /juno|朱諾/i, name: '朱諾號 (Juno)', start: 2011.59, end: 2028, mid: 2021.0, retired: false },
+    { re: /gaia|蓋亞/i, name: '蓋亞衛星 (Gaia)', start: 2013.97, end: 2025.25, mid: 2022.0, retired: true },
+    { re: /jwst|webb|韋伯/i, name: '韋伯太空望遠鏡 (JWST)', start: 2021.98, end: 2042, mid: 2025.0, retired: false },
+    { re: /hubble|hst|哈伯/i, name: '哈伯太空望遠鏡 (Hubble)', start: 1990.31, end: 2035, mid: 2020.0, retired: false },
+    { re: /parker|psp|帕克/i, name: '帕克太陽探測器 (Parker)', start: 2018.61, end: 2028, mid: 2024.98, retired: false },
+    { re: /kepler|克卜勒/i, name: '克卜勒望遠鏡 (Kepler)', start: 2009.18, end: 2018.83, mid: 2013.0, retired: true },
+    { re: /spitzer|史匹哲/i, name: '史匹哲太空望遠鏡 (Spitzer)', start: 2003.65, end: 2020.08, mid: 2012.0, retired: true },
+    { re: /chandra|錢德拉/i, name: '錢德拉 X 射線天文台', start: 1999.56, end: 2030, mid: 2020.0, retired: false },
+    { re: /osiris|歐西里斯/i, name: 'OSIRIS-REx / APEX', start: 2016.69, end: 2032, mid: 2020.8, retired: false },
+    { re: /hayabusa|隼鳥/i, name: '隼鳥號 (Hayabusa)', start: 2014.92, end: 2031, mid: 2019.5, retired: false },
+    { re: /viking|海盜號|維京/i, name: '海盜號 (Viking)', start: 1975.64, end: 1982.87, mid: 1978.0, retired: true },
+    { re: /mariner|水手號/i, name: '水手號 (Mariner)', start: 1973.84, end: 1975.23, mid: 1974.5, retired: true },
+    { re: /curiosity|好奇號/i, name: '好奇號 (Curiosity)', start: 2011.9, end: 2032, mid: 2020.0, retired: false },
+    { re: /perseverance|毅力號/i, name: '毅力號 (Perseverance)', start: 2020.58, end: 2035, mid: 2024.0, retired: false },
+    { re: /bepicolombo|貝皮可倫坡/i, name: '貝皮可倫坡號 (BepiColombo)', start: 2018.8, end: 2029, mid: 2026.0, retired: false },
+    { re: /europa\s*clipper|歐羅巴快艇/i, name: '歐羅巴快艇號 (Europa Clipper)', start: 2024.79, end: 2035, mid: 2031.0, retired: false },
+    { re: /juice|木星冰衛星/i, name: 'JUICE 探測器', start: 2023.28, end: 2035, mid: 2032.0, retired: false },
+    { re: /tianwen|天問/i, name: '天問探測器', start: 2020.56, end: 2030, mid: 2022.0, retired: false },
+    { re: /iss|太空站|空間站/i, name: '國際太空站 (ISS)', start: 1998.89, end: 2031, mid: 2024.0, retired: false }
+  ];
+
+  // ===== 2. 輕量提示氣泡（不使用 alert/confirm） =====
+  var toastEl = null, toastTimer = null;
+  function showToast(msg) {
+    safe('toast', function () {
+      if (!toastEl) {
+        toastEl = document.createElement('div');
+        toastEl.id = 'v9-toast';
+        document.body.appendChild(toastEl);
+      }
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 3400);
+    });
+  }
+
+  // ===== 3. 統一時間狀態與深空萬年／億年日期格式化 =====
+  var MS_PER_YEAR = 365.2425 * 86400 * 1000;
+  function msToYear(ms) { return 1970 + ms / MS_PER_YEAR; }
+  function yearToMs(yr) { return (yr - 1970) * MS_PER_YEAR; }
+
+  var unified = window.__V9_TIME__ = {
+    year: msToYear(Date.now()),
+    baseYear: msToYear(Date.now()),
+    lastEvT: 0,
+    paused: false,
+    rateSecPerSec: 1
+  };
+
+  function pad2(n) { return (n < 10 ? '0' : '') + Math.floor(n); }
+
+  function formatUnifiedDate(yr) {
+    if (!isFinite(yr)) return '時間未知';
+    var nowYr = msToYear(Date.now());
+    var diff = yr - nowYr;
+    var absDiff = Math.abs(diff);
+    var absYr = Math.abs(yr);
+
+    // 億年尺度（>= 1e8 年）
+    if (absDiff >= 1e8 || absYr >= 1e8) {
+      var yi = (absDiff / 1e8).toFixed(2);
+      return (diff >= 0 ? '約 ' + yi + ' 億年後' : '約 ' + yi + ' 億年前') + '（西元 ' + (yr >= 0 ? '+' : '−') + (absYr / 1e8).toFixed(2) + ' 億年）';
+    }
+    // 萬年尺度（>= 1e4 年）
+    if (absDiff >= 1e4 || absYr >= 1e4) {
+      var wan = (absDiff / 1e4).toFixed(1);
+      return (diff >= 0 ? '約 ' + wan + ' 萬年後' : '約 ' + wan + ' 萬年前') + '（西元 ' + (yr >= 0 ? '+' : '−') + (absYr / 1e4).toFixed(1) + ' 萬年）';
+    }
+    // 一般西元範圍（-9999 ~ +9999）
+    var clampedMs = Math.max(-62135596800000, Math.min(253402300799000, yearToMs(yr)));
+    var d = new Date(clampedMs);
+    if (!isNaN(d.getTime()) && yr >= 1 && yr <= 9999) {
+      return d.getFullYear() + ' 年 ' + pad2(d.getMonth() + 1) + ' 月 ' + pad2(d.getDate()) + ' 日 ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+    }
+    if (yr < 1) {
+      return '西元前 ' + Math.round(1 - yr).toLocaleString() + ' 年';
+    }
+    return '西元 ' + Math.round(yr).toLocaleString() + ' 年';
+  }
+  window.v9FormatDate = formatUnifiedDate;
+
+  // 將統一時間同步回各個既有變數與 DOM（防禦式，存在才寫）
+  function setUnifiedYear(targetYear, reason) {
+    if (!isFinite(targetYear)) return;
+    unified.year = targetYear;
+    var ms = yearToMs(targetYear);
+
+    safe('syncGlobalTimeVars', function () {
+      if (typeof window.sim === 'number') window.sim = ms;
+      if (typeof window.simTime === 'number') window.simTime = ms;
+      if (typeof window.epochMs === 'number') window.epochMs = ms;
+      if (typeof window.currentYear === 'number') window.currentYear = targetYear;
+      if (typeof window.JD === 'number') window.JD = ms / 864e5 + 2440587.5;
+    });
+
+    safe('syncWhenInput', function () {
+      var whenEl = document.getElementById('when');
+      if (whenEl && targetYear >= 100 && targetYear <= 9999) {
+        var d = new Date(ms);
+        if (!isNaN(d.getTime())) {
+          var localIso = new Date(ms - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
+          if (document.activeElement !== whenEl) whenEl.value = localIso;
+        }
+      }
+    });
+
+    safe('syncEvT', function () {
+      if (window.EV && window.EV.T && typeof window.EV.T.value === 'number') {
+        var deltaYr = targetYear - unified.baseYear;
+        window.EV.T.value = deltaYr;
+        unified.lastEvT = deltaYr;
+      }
+    });
+
+    updateTimePill();
+    if (reason) showToast(reason);
+  }
+
+  // 右上角統一時間顯示膠囊（支援萬年／億年後格式，點擊可回到現在）
+  var timePill = null;
+  function updateTimePill() {
+    safe('updateTimePill', function () {
+      if (!timePill) {
+        timePill = document.createElement('div');
+        timePill.id = 'v9-time-pill';
+        timePill.title = '統一宇宙時間（點擊回到現在時刻）';
+        timePill.addEventListener('click', function () {
+          unified.baseYear = msToYear(Date.now());
+          setUnifiedYear(unified.baseYear, '已同步回到現在時刻');
+          var nowBtn = document.getElementById('now');
+          if (nowBtn) nowBtn.click();
+          var t0Btn = document.getElementById('t0');
+          if (t0Btn) t0Btn.click();
+        });
+        document.body.appendChild(timePill);
+      }
+      timePill.textContent = '🕒 ' + formatUnifiedDate(unified.year);
+    });
+  }
+
+  // 同步既有時間控制元件的事件（#when、#rate、#now、#t0、#playb）
+  function bindTimeControls() {
+    safe('bindTimeControls', function () {
+      var whenEl = document.getElementById('when');
+      if (whenEl) {
+        whenEl.addEventListener('change', function () {
+          var t = new Date(whenEl.value).getTime();
+          if (!isNaN(t)) {
+            unified.baseYear = msToYear(t);
+            setUnifiedYear(unified.baseYear);
+          }
+        });
+      }
+      var rateEl = document.getElementById('rate');
+      if (rateEl) {
+        rateEl.addEventListener('change', function () {
+          var r = parseFloat(rateEl.value);
+          if (isFinite(r)) {
+            unified.rateSecPerSec = r;
+            unified.paused = (r === 0);
+          }
+        });
+      }
+      var nowBtn = document.getElementById('now');
+      if (nowBtn) {
+        nowBtn.addEventListener('click', function () {
+          unified.baseYear = msToYear(Date.now());
+          setUnifiedYear(unified.baseYear);
+        });
+      }
+      var t0Btn = document.getElementById('t0');
+      if (t0Btn) {
+        t0Btn.addEventListener('click', function () {
+          unified.lastEvT = 0;
+          setUnifiedYear(unified.baseYear);
+        });
+      }
+      var playBtn = document.getElementById('playb');
+      if (playBtn) {
+        playBtn.addEventListener('click', function () {
+          setTimeout(function () {
+            unified.paused = /播放|play/i.test(playBtn.textContent || '');
+          }, 0);
+        });
+      }
+      STATUS.hooks.push('timeControls');
+    });
+  }
+
+  // ===== 4. 探測器識別、運作期間查詢與強制可見 =====
+  function getProbeLabel(o) {
+    if (!o) return '';
+    if (typeof o === 'string') return o;
+    return [o.name, o.id, o.title, o.label, o.enName, o.zhName].filter(Boolean).join(' ');
+  }
+
+  function matchKnownProbe(text) {
+    for (var i = 0; i < PROBE_WINDOWS.length; i++) {
+      if (PROBE_WINDOWS[i].re.test(text)) return PROBE_WINDOWS[i];
+    }
+    return null;
+  }
+
+  function isProbeObj(o) {
+    if (!o) return false;
+    if (typeof o === 'string') return !!matchKnownProbe(o);
+    if (o.isProbe || o.probe || o.spacecraft) return true;
+    var kind = String(o.kind || o.cat || o.category || o.group || o.type || '');
+    if (/探測|probe|spacecraft|望遠鏡|衛星|任務|mission/i.test(kind)) return true;
+    return !!matchKnownProbe(getProbeLabel(o));
+  }
+
+  function parseYearVal(v) {
+    if (v == null || v === '') return NaN;
+    if (typeof v === 'number') return v > 1e9 ? msToYear(v) : v;
+    var s = String(v);
+    var m = s.match(/(19\d\d|20\d\d)/);
+    return m ? parseFloat(m[1]) : NaN;
+  }
+
+  function getProbeWindow(o) {
+    var known = matchKnownProbe(getProbeLabel(o));
+    var start = NaN, end = NaN, retired = false;
+    if (o && typeof o === 'object') {
+      start = parseYearVal(o.launchYear || o.startYear || o.launch || o.start || o.launched);
+      end = parseYearVal(o.endYear || o.retireYear || o.retiredYear || o.end || o.decommissioned);
+      if (typeof o.retired === 'boolean') retired = o.retired;
+      else if (typeof o.active === 'boolean') retired = !o.active;
+      else if (/退役|結束|墜毀|失聯|retired|ended/i.test(String(o.status || o.desc || ''))) retired = true;
+    }
+    if (!isFinite(start) && known) start = known.start;
+    if (!isFinite(end) && known) end = known.end;
+    if (!retired && known) retired = !!known.retired;
+    var mid = known && isFinite(known.mid)
+      ? known.mid
+      : (isFinite(start) && isFinite(end) ? (start + end) * 0.5 : (isFinite(start) ? start + 3 : 2015));
+    return {
+      name: (o && (o.name || o.id)) || (known && known.name) || '深空探測器',
+      start: isFinite(start) ? start : 1977,
+      end: isFinite(end) ? end : 2035,
+      mid: mid,
+      retired: retired
+    };
+  }
+
+  function ensureObjectVisible(o) {
+    safe('ensureObjectVisible', function () {
+      if (!o || typeof o !== 'object') return;
+      var candidates = [o.mesh, o.obj, o.node, o.root, o.group3d, o.model, o.sprite, o.marker, o.object3D, o.trail, o.orbit];
+      for (var i = 0; i < candidates.length; i++) {
+        var c = candidates[i];
+        while (c && typeof c === 'object') {
+          if ('visible' in c) c.visible = true;
+          c = c.parent;
+        }
+      }
+      if ('visible' in o) o.visible = true;
+    });
+  }
+
+  function handleProbeActivation(o) {
+    if (!isProbeObj(o)) return false;
+    var win = getProbeWindow(o);
+    var curYr = unified.year;
+    var needJump = curYr < win.start || curYr > win.end;
+    if (needJump) {
+      var targetYr = Math.max(win.start + 0.15, Math.min(win.end - 0.15, win.mid));
+      unified.baseYear = targetYr;
+      setUnifiedYear(
+        targetYr,
+        '已自動切換至「' + win.name + '」運作期間（' + Math.floor(targetYr) + ' 年）'
+      );
+    }
+    ensureObjectVisible(o);
+    return true;
+  }
+
+  // ===== 5. 資訊卡增強：點探測器跳資訊卡 + ✕ 隨時可關 =====
+  function ensureInfoCloseButton() {
+    safe('ensureInfoCloseBtn', function () {
+      var info = document.getElementById('info');
+      if (!info) return;
+      if (!info.querySelector('#v9-info-x')) {
+        var xBtn = document.createElement('button');
+        xBtn.id = 'v9-info-x';
+        xBtn.type = 'button';
+        xBtn.setAttribute('aria-label', '關閉資訊卡');
+        xBtn.title = '關閉資訊卡 (Esc)';
+        xBtn.textContent = '✕';
+        xBtn.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          info.hidden = true;
+        });
+        info.insertBefore(xBtn, info.firstChild);
+      }
+    });
+  }
+
+  function renderProbeCard(o) {
+    safe('renderProbeCard', function () {
+      var info = document.getElementById('info');
+      if (!info) return;
+      var win = getProbeWindow(o);
+      var curYr = unified.year;
+      var stCls = curYr < win.start ? 'v9-probe-pre' : (curYr > win.end ? 'v9-probe-retired' : 'v9-probe-active');
+      var stTxt = curYr < win.start ? '尚未發射' : (curYr > win.end ? '已退役' : '運作期間');
+
+      // 若原本已經有內容且標題含探測器名稱，僅確保顯示與補上狀態徽章及 ✕ 按鈕
+      var h2 = info.querySelector('h2');
+      if (!h2 || !info.textContent || info.textContent.indexOf(win.name.split(' ')[0]) === -1) {
+        var desc = (o && (o.desc || o.info || o.summary)) || '人類深空探測任務。系統會依目前統一時間顯示其運作狀態與軌跡。';
+        var distTxt = (o && typeof o.au === 'number') ? o.au.toFixed(2) + ' AU' : ((o && o.dist) ? String(o.dist) : '隨全域時間動態演化');
+        info.innerHTML =
+          '<h2>' + win.name + '<span class="v9-probe-badge ' + stCls + '">' + stTxt + '</span></h2>' +
+          '<dl>' +
+            '<dt>類型</dt><dd>深空探測器</dd>' +
+            '<dt>運作期間</dt><dd>' + Math.floor(win.start) + ' – ' + (win.retired ? Math.floor(win.end) + ' 年（已退役）' : '運作中') + '</dd>' +
+            '<dt>目前時間</dt><dd>' + formatUnifiedDate(curYr) + '</dd>' +
+            '<dt>距離</dt><dd>' + distTxt + '</dd>' +
+          '</dl>' +
+          '<p>' + desc + '</p>' +
+          '<div class="row">' +
+            '<button type="button" id="v9-jump-active">切至運作期間</button>' +
+            '<button type="button" id="v9-close-bottom">收合</button>' +
+          '</div>';
+        var jumpBtn = info.querySelector('#v9-jump-active');
+        if (jumpBtn) {
+          jumpBtn.addEventListener('click', function () {
+            unified.baseYear = win.mid;
+            setUnifiedYear(win.mid, '已切換至 ' + win.name + ' 運作期間（' + Math.floor(win.mid) + ' 年）');
+            ensureObjectVisible(o);
+            renderProbeCard(o);
+          });
+        }
+        var closeBottom = info.querySelector('#v9-close-bottom');
+        if (closeBottom) {
+          closeBottom.addEventListener('click', function () { info.hidden = true; });
+        }
+      }
+      info.hidden = false;
+      ensureInfoCloseButton();
+    });
+  }
+
+  // 監看 #info 內容變化，確保任何原函式重繪資訊卡時都保留 ✕ 關閉按鈕
+  safe('observeInfo', function () {
+    var info = document.getElementById('info');
+    if (!info || typeof MutationObserver === 'undefined') return;
+    new MutationObserver(function () {
+      if (!info.hidden) ensureInfoCloseButton();
+    }).observe(info, { childList: true, attributes: true, attributeFilter: ['hidden'] });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && info && !info.hidden) info.hidden = true;
+    });
+    ensureInfoCloseButton();
+    STATUS.hooks.push('infoCloseX');
+  });
+
+  // ===== 6. 攔截 select()、goBody()、bodyCard()（防禦式包裝，存在才攔截） =====
+  function wrapGlobalFn(fnName, beforeFn, afterFn) {
+    safe('wrap_' + fnName, function () {
+      var orig = window[fnName];
+      if (typeof orig !== 'function' || orig.__v9Wrapped) return;
+      var wrapped = function () {
+        var args = Array.prototype.slice.call(arguments);
+        safe(fnName + '_before', function () { if (beforeFn) beforeFn(args); });
+        var res = orig.apply(this, args);
+        safe(fnName + '_after', function () { if (afterFn) afterFn(args, res); });
+        return res;
+      };
+      wrapped.__v9Wrapped = true;
+      window[fnName] = wrapped;
+      STATUS.hooks.push(fnName);
+    });
+  }
+
+  function installFunctionHooks() {
+    wrapGlobalFn('select', function (args) {
+      if (args[0]) handleProbeActivation(args[0]);
+    }, function (args) {
+      if (args[0] && isProbeObj(args[0])) renderProbeCard(args[0]);
+    });
+
+    wrapGlobalFn('goBody', function (args) {
+      if (args[0]) handleProbeActivation(args[0]);
+    }, function (args) {
+      if (args[0] && isProbeObj(args[0])) renderProbeCard(args[0]);
+    });
+
+    wrapGlobalFn('bodyCard', function (args) {
+      if (args[0] && isProbeObj(args[0])) ensureObjectVisible(args[0]);
+    }, function (args) {
+      if (args[0] && isProbeObj(args[0])) renderProbeCard(args[0]);
+      else ensureInfoCloseButton();
+    });
+
+    wrapGlobalFn('card', null, function () {
+      ensureInfoCloseButton();
+    });
+  }
+
+  // 事件委派：點擊清單按鈕或懸浮標籤若文字為探測器，也確保切換運作期間並跳出資訊卡
+  safe('delegateClicks', function () {
+    document.addEventListener('click', function (ev) {
+      var el = ev.target && ev.target.closest ? ev.target.closest('button, .lab, [data-probe], [data-body]') : null;
+      if (!el) return;
+      var txt = (el.dataset && (el.dataset.probe || el.dataset.body)) || el.textContent || '';
+      if (!txt || txt.length > 80) return;
+      var known = matchKnownProbe(txt);
+      if (known) {
+        handleProbeActivation({ name: known.name, id: txt.trim() });
+        setTimeout(function () {
+          var info = document.getElementById('info');
+          if (info && info.hidden) renderProbeCard({ name: known.name, id: txt.trim() });
+          else ensureInfoCloseButton();
+        }, 60);
+      }
+    }, true);
+  });
+
+  // ===== 7. 探測器依全域時間連續運動 & 統一時間同步迴圈 =====
+  function discoverProbeArrays() {
+    var out = [];
+    var names = ['PROBES', 'probes', 'SPACECRAFT', 'spacecraft', 'MISSIONS', 'missions', 'SOLAR_PROBES', 'BODIES', 'bodies'];
+    for (var i = 0; i < names.length; i++) {
+      var arr = window[names[i]];
+      if (Array.isArray(arr)) {
+        for (var j = 0; j < arr.length; j++) {
+          if (isProbeObj(arr[j])) out.push(arr[j]);
+        }
+      }
+    }
+    return out;
+  }
+
+  var lastFrameMs = performance.now();
+  function v9Loop(nowMs) {
+    requestAnimationFrame(v9Loop);
+    var dt = Math.min(0.1, Math.max(0, (nowMs - lastFrameMs) / 1000));
+    lastFrameMs = nowMs;
+
+    safe('syncTimeLoop', function () {
+      // 1) 若太空 3D 的 EV.T 正在推進，將變化量同步進統一時間（支援萬年／億年演化）
+      if (window.EV && window.EV.T && typeof window.EV.T.value === 'number') {
+        var evT = window.EV.T.value;
+        if (Math.abs(evT - unified.lastEvT) > 1e-6) {
+          unified.lastEvT = evT;
+          unified.year = unified.baseYear + evT;
+        }
+      } else if (typeof window.sim === 'number' && isFinite(window.sim)) {
+        unified.year = msToYear(window.sim);
+      } else if (!unified.paused) {
+        unified.year += (dt * unified.rateSecPerSec) / (365.2425 * 86400);
+      }
+
+      // 2) 若有 #tinfo 且處於萬年／億年尺度，補上清晰日期格式
+      var tinfo = document.getElementById('tinfo');
+      if (tinfo && Math.abs(unified.year - msToYear(Date.now())) >= 1e4) {
+        var formatted = formatUnifiedDate(unified.year);
+        if (tinfo.textContent.indexOf('萬年') === -1 && tinfo.textContent.indexOf('億年') === -1) {
+          tinfo.textContent = formatted + '｜' + tinfo.textContent;
+        }
+      }
+
+      // 3) 驅動探測器依全域時間更新（僅在物件具備可呼叫更新方法或速度向量時動作）
+      var probes = discoverProbeArrays();
+      var yr = unified.year;
+      var ms = yearToMs(yr);
+      for (var i = 0; i < probes.length; i++) {
+        var p = probes[i];
+        if (!p || typeof p !== 'object') continue;
+        if (typeof p.updateAtTime === 'function') p.updateAtTime(ms, yr);
+        else if (typeof p.setTime === 'function') p.setTime(ms, yr);
+        else if (typeof p.posAt === 'function' && (p.mesh || p.obj || p.root)) {
+          var target3d = p.mesh || p.obj || p.root;
+          var pos = p.posAt(yr);
+          if (pos && target3d.position && typeof target3d.position.copy === 'function') {
+            target3d.position.copy(pos);
+          }
+        }
+      }
+
+      updateTimePill();
+    });
+  }
+
+  // 啟動初始化（同時在 DOMContentLoaded 與延遲點再補掛一次，避免原檔較晚宣告函式）
+  function boot() {
+    bindTimeControls();
+    installFunctionHooks();
+    updateTimePill();
+    setTimeout(installFunctionHooks, 600);
+    setTimeout(installFunctionHooks, 2000);
+    requestAnimationFrame(v9Loop);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})();
+</script>
+<!-- === V9_PATCH_BLOCK_END === -->
+
 </body>
 </html>
