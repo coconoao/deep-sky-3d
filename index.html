@@ -2998,7 +2998,7 @@ function updateBodies(){
   const jd=jdNow(),earth=orbit('地球',jd),year=2000+(jd-2451545)/365.25;
   SYSTEMS.forEach(s=>s.originGal.copy(s.originGalFn()));
   for(const b of BODIES){
-    let show=!(b.until&&jd>b.until&&b.name!=='卡西尼號（歷史）')&&!(b.from&&jd<b.from);
+    let show=true; // 退役/未發射仍顯示歷史/預定位置
     if(b.sys===SOL_SYS){
       let p=b.obj.position;
       if(PL[b.name]||DW[b.name])p.copy(orbit(b.name,jd));
