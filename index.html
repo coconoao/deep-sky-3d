@@ -750,7 +750,7 @@ body.ui-mobile #info .row button{min-height:44px;font-size:13.5px}
 <!-- 唯一頂部主選單按鈕（手機/平板）與拉開式選單按鈕（三套皆保留） -->
 <button id="navToggle" class="glass" type="button" aria-expanded="false" aria-controls="navDrawer">☰ 選單</button>
 <div id="navBackdrop" hidden></div>
-<div id="navDrawer" class="glass" hidden role="region" aria-label="主選單">
+<div id="navDrawer" class="glass" hidden role="region" aria-label="主選單"><div style="font-size:12px;opacity:.7;padding:4px 2px">聯絡作者：coconoaooof@gmail.com</div>
   <div class="panelHead">
     <div style="display:flex;align-items:center;gap:6px;min-width:0">
       <strong>三維深空天體探索 v10</strong>
@@ -3596,6 +3596,5 @@ var el=document.createElement('div');el.id='moonPhase';el.style.cssText='positio
 function upd(){var m=moonPhase(Date.now());el.textContent='🌙 '+m.name+'・照亮 '+(m.ill*100).toFixed(0)+'%・月齡 '+m.age.toFixed(1)+' 天'}upd();setInterval(upd,60000);document.body.appendChild(el)})();
 </script>
 <!-- Idea by coconoao -->
-<div style="position:fixed;left:8px;bottom:8px;font-size:11px;opacity:.55;z-index:5;color:#cdd6f4">聯絡作者：coconoaooof@gmail.com</div>
 </body>
 </html>
