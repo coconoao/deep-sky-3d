@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>三維深空天體探索 v19 — 天文推廣與學術參考</title>
+<title>三維深空天體探索 v21 — 天文推廣與學術參考</title>
 <style>
 :root{
   --st:env(safe-area-inset-top,0px);
@@ -724,7 +724,7 @@ body.ui-mobile #info .row button{min-height:44px;font-size:13.5px}
 <!-- 桌面版頂部模式列（ui-desktop 時 JS 將共用控制項移入此列，並保留 #navToggle 拉開選單） -->
 <header id="desktopBar" role="banner" aria-label="頂部模式列">
   <div id="deskLeft">
-    <span class="deskBrand">三維深空 v19</span>
+    <span class="deskBrand">三維深空 v21</span>
     <span id="uiBadgeDesk" class="uiBadge">電腦版</span>
   </div>
   <div id="deskCenter"></div>
@@ -754,7 +754,7 @@ body.ui-mobile #info .row button{min-height:44px;font-size:13.5px}
 <div id="navDrawer" class="glass" hidden role="region" aria-label="主選單">
   <div class="panelHead">
     <div style="display:flex;align-items:center;gap:6px;min-width:0">
-      <strong>三維深空天體探索 v19</strong>
+      <strong>三維深空天體探索 v21</strong>
       <span id="uiBadge" class="uiBadge">電腦版</span>
     </div>
     <button id="navClose" class="iconClose" type="button" aria-label="收合選單">✕</button>
@@ -908,7 +908,7 @@ body.ui-mobile #info .row button{min-height:44px;font-size:13.5px}
 <!-- 學術參考、資料來源、方法說明與引用方式 -->
 <div id="aboutModal" hidden role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
   <div id="aboutBox">
-    <h2 id="aboutTitle">三維深空天體探索 v19 — 定位、資料來源與方法說明</h2>
+    <h2 id="aboutTitle">三維深空天體探索 v21 — 定位、資料來源與方法說明</h2>
     <p>本工具定位為<strong>天文推廣與學術參考視覺化平台</strong>，以繁體中文科普方式整合地面觀星、真實多波段巡天影像、單一宇宙座標 3D 天體與鄰近太空（太陽系、衛星、彗星、探測器、HYG 恆星、系外行星與銀河系中心人馬座 A*）。畫面中所有數值均區分標示為 <span class="obs-tag">實測</span>（星表/論文/觀測值）、<span class="est-tag">估計</span>（類型統計或近似模型）或 <span class="sim-tag">示意</span>（相位、比例放大或視覺化效果）。</p>
     <h3>資料來源</h3>
     <ul>
@@ -929,7 +929,7 @@ body.ui-mobile #info .row button{min-height:44px;font-size:13.5px}
       <li><strong>比例說明</strong>：預設啟用視覺放大以便在同畫面辨識行星與衛星；勾選「真實比例」後所有天體距離與半徑皆還原真實比例。</li>
     </ul>
     <h3>建議引用方式</h3>
-    <pre id="citeText">三維深空天體探索 v19（2026）。天文推廣與學術參考互動式 3D 視覺化平台。資料整合自 OpenNGC (Mattia Verga, CC BY-SA 4.0)、HYG Database v4.1 (David Nash, CC BY-SA 4.0)、Aladin Lite / CDS HiPS2FITS、VizieR Sharpless (VII/20)、JPL 近似軌道根數、NASA Exoplanet Archive 與 EHT / GRAVITY 公開觀測參數。</pre>
+    <pre id="citeText">三維深空天體探索 v21（2026）。天文推廣與學術參考互動式 3D 視覺化平台。資料整合自 OpenNGC (Mattia Verga, CC BY-SA 4.0)、HYG Database v4.1 (David Nash, CC BY-SA 4.0)、Aladin Lite / CDS HiPS2FITS、VizieR Sharpless (VII/20)、JPL 近似軌道根數、NASA Exoplanet Archive 與 EHT / GRAVITY 公開觀測參數。</pre>
     <div class="row">
       <button id="copyCite">複製引用文字</button>
       <span id="copyMsg" style="align-self:center;font-size:12px;color:#7cf0b0"></span>
@@ -1702,8 +1702,10 @@ function refresh(){
     return b.name.toLowerCase().includes(rawQ)||(b.en&&b.en.toLowerCase().includes(rawQ))||(b.type&&b.type.toLowerCase().includes(rawQ))||(b.shortType&&b.shortType.toLowerCase().includes(rawQ))||(b.parent&&b.parent.toLowerCase().includes(rawQ))||(b.alias&&b.alias.toLowerCase().includes(rawQ))||BODY_CAT(b).includes(rawQ);
   });
   bs.forEach(b=>out.push({kind:'body',b}));
-  const browseStars=curCat==='恆星'&&!q&&typeof buildStarIndex==='function';
-  if(browseStars){buildStarIndex();out.length=0;[...starList].sort((a,b)=>a.mag-b.mag).forEach(s=>out.push({kind:'star',s}))}
+  const browseStars=curCat==='恆星'&&!q&&typeof window.buildStarIndex==='function';
+  if(browseStars){window.buildStarIndex();out.length=0;[...window.__starList].sort((a,b)=>a.mag-b.mag).forEach(s=>out.push({kind:'star',s}));
+    if(window.__hygRows&&window.__hygRows.length){window.__hygRows.forEach((r,i)=>out.push({kind:'hyg',r,i}))}
+    else out.push({kind:'hygPlaceholder'})}
   if(curCat==='全部'||curCat==='深空'||q){
     const ds=q?CAT.filter(o=>norm(o.id).startsWith(q)||norm(o.name||'').includes(q)).sort((a,b)=>(norm(b.id)===q)-(norm(a.id)===q)):shown;
     ds.slice(0,curCat==='深空'?120:60).forEach(o=>out.push({kind:'dso',o}));
@@ -1723,13 +1725,26 @@ function refresh(){
       s.textContent=`深空｜${o.type}${(o.mag<30&&!o.noMag)?'｜'+o.mag+' 等':''}`;
       btn.appendChild(s);
       btn.onclick=()=>{onResultPick();select(o)};
+    }else if(it.kind==='hygPlaceholder'){
+      btn.textContent='HYG 12 萬顆恆星（預留位置）';
+      const sm=document.createElement('small');
+      sm.textContent='尚未載入外部星表｜點此載入後，這裡會接著列出全部 HYG 恆星，滑下去每一顆都有';
+      btn.appendChild(sm);
+      btn.onclick=()=>{if(typeof loadHYG==='function')loadHYG()};
+    }else if(it.kind==='hyg'){
+      const r=it.r;
+      btn.textContent='HYG 恆星 #'+(it.i+1);
+      const sm=document.createElement('small');
+      sm.textContent=`恆星｜${r[4]} 型・${Math.round(r[2]).toLocaleString()} ly・視星等 ${r[3]}`;
+      btn.appendChild(sm);
+      btn.onclick=()=>{onResultPick();if(typeof window.goStar==='function')window.goStar({hip:'',ra:r[0],dec:r[1],ly:r[2],mag:r[3],sp:r[4],con:'',b:'',fl:'',zh:'HYG 恆星 #'+(it.i+1),proper:'',c:['','','','']})};
     }else if(it.kind==='star'){
       const s=it.s;
-      btn.textContent=typeof starLabel==='function'?starLabel(s):(s.zh||s.proper||'HIP '+s.hip);
+      btn.textContent=typeof window.starLabel==='function'?window.starLabel(s):(s.zh||s.proper||'HIP '+s.hip);
       const sm=document.createElement('small');
       sm.textContent=`恆星｜${s.sp||'?'} 型・${s.ly?Math.round(s.ly).toLocaleString()+' ly':'距離未知'}・視星等 ${s.mag}`;
       btn.appendChild(sm);
-      btn.onclick=()=>{onResultPick();if(typeof goStar==='function')goStar(s)};
+      btn.onclick=()=>{onResultPick();if(typeof window.goStar==='function')window.goStar(s)};
     }else{
       const b=it.b;
       if(b===follow)btn.classList.add('on');
@@ -3022,7 +3037,7 @@ async function loadHYG(){
   for(const u of HYG){try{$('sinfo').textContent='下載 HYG（約 34 MB）…';const c=new AbortController(),t=setTimeout(()=>c.abort(),120000);const r=await fetch(u,{signal:c.signal});if(!r.ok)throw 0;const L=(await r.text()).split('\n');clearTimeout(t);
     const h=L.shift().replace(/"/g,'').split(','),I=n=>h.indexOf(n),[ra,dec,dist,mag,sp,id]=['ra','dec','dist','mag','spect','id'].map(I),rows=[];
     for(const l of L){const f=l.split(',');if(f.length<h.length||f[id]==='0')continue;const d=+f[dist];if(!(d>0&&d<90000))continue;rows.push([+f[ra],+f[dec],d*PC,+f[mag],(f[sp].replace(/"/g,'').match(/[OBAFGKM]/)||['G'])[0]])}
-    if(rows.length<1000)throw 0;setStars(rows);$('hygb').textContent='HYG 已載入';return}catch(e){}}
+    if(rows.length<1000)throw 0;window.__hygRows=rows.slice().sort((a,b)=>a[3]-b[3]);setStars(rows);$('hygb').textContent='HYG 已載入';if(typeof refresh==='function')refresh();return}catch(e){}}
   $('hygb').disabled=false;$('sinfo').textContent='HYG 下載失敗，使用內建肉眼可見恆星';
 }
 
@@ -3692,6 +3707,7 @@ function starFind(q){buildStarIndex();const k=starNorm(q);if(!k)return [];
   const cjk=/[\u4e00-\u9fff]/.test(k);if(k.length<(cjk?2:4)||/^(ngc|ic|sh2|sn|m\d)/.test(k))return [];
   const out=new Set();for(const [key,a] of starIdx)if(key.startsWith(k))a.forEach(s=>out.add(s));return [...out].sort((a,b)=>a.mag-b.mag).slice(0,40)}
 function starLabel(s){return (s.zh||s.proper||'HIP '+s.hip)+(s.b?`（${s.c[0]} ${s.b}）`:s.fl?`（${s.c[0]} ${s.fl}）`:'')}
+window.buildStarIndex=buildStarIndex;window.__starList=starList;window.starLabel=starLabel;
 var starSel=null,starMark=null,starFamous={'32349':'天狼星','30438':'老人星','91262':'織女星','11767':'北極星','27989':'參宿四','80763':'心宿二','102098':'天津四','97649':'牛郎星','71683':'南門二','70890':'比鄰星','87937':'巴納德星','69673':'大角星','24436':'參宿七','24608':'五車二','37279':'南河三','21421':'畢宿五','65474':'角宿一','37826':'北河三','113368':'北落師門','49669':'軒轅十四'};
 // ===== A) 恆星實體：貼在 function goStar 之前（整段） =====
 // size=相對大小係數；halo=光暈直徑/球半徑；act=耀斑起伏幅度；spots=表面顆粒/斑點數（示意值）
@@ -3787,6 +3803,7 @@ function resolve0(q){const k=K(q);if(!k)return null;
   const b=BODIES.find(b=>K(b.name)===K(t))||(k.length>1&&/[\u4e00-\u9fff]/.test(t)&&BODIES.find(b=>K(b.name).startsWith(K(t))));
   if(b)return {name:b.name,go:()=>goBody(b)};
   const o=index.get(norm(t))||CAT.find(o=>o.name&&K(o.name)===K(t));return o?{name:o.id,go:()=>select(o)}:null}
+window.goStar=goStar;
 const q0=$('q').oninput;$('q').oninput=e=>{q0(e);const own=resolve0($('q').value),stars=starFind($('q').value);
   stars.slice(0,30).reverse().forEach(s=>{const b=document.createElement('button');b.className='starHit';b.textContent='★ '+starLabel(s);b.onclick=()=>{$('list').classList.remove('open');goStar(s)};$('results').prepend(b)});
   const r=own;if(r){const b=document.createElement('button');b.textContent='前往 '+r.name;b.onclick=()=>{$('list').classList.remove('open');r.go()};$('results').prepend(b)}};
