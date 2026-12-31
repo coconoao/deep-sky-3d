@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>三維深空天體探索 v30 — 天文推廣與學術參考</title>
+<title>三維深空天體探索 v31 — 天文推廣與學術參考</title>
 <style>
 :root{
   --st:env(safe-area-inset-top,0px);
@@ -726,7 +726,7 @@ body:has(#navDrawer:not([hidden])) #moonPhase,body:has(#navDrawer:not([hidden]))
 <!-- 桌面版頂部模式列（ui-desktop 時 JS 將共用控制項移入此列，並保留 #navToggle 拉開選單） -->
 <header id="desktopBar" role="banner" aria-label="頂部模式列">
   <div id="deskLeft">
-    <span class="deskBrand">三維深空 v30</span>
+    <span class="deskBrand">三維深空 v31</span>
     <span id="uiBadgeDesk" class="uiBadge">電腦版</span>
   </div>
   <div id="deskCenter"></div>
@@ -756,7 +756,7 @@ body:has(#navDrawer:not([hidden])) #moonPhase,body:has(#navDrawer:not([hidden]))
 <div id="navDrawer" class="glass" hidden role="region" aria-label="主選單">
   <div class="panelHead">
     <div style="display:flex;align-items:center;gap:6px;min-width:0">
-      <strong>三維深空天體探索 v30</strong>
+      <strong>三維深空天體探索 v31</strong>
       <span id="uiBadge" class="uiBadge">電腦版</span>
     </div>
     <button id="navClose" class="iconClose" type="button" aria-label="收合選單">✕</button>
@@ -910,7 +910,7 @@ body:has(#navDrawer:not([hidden])) #moonPhase,body:has(#navDrawer:not([hidden]))
 <!-- 學術參考、資料來源、方法說明與引用方式 -->
 <div id="aboutModal" hidden role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
   <div id="aboutBox">
-    <h2 id="aboutTitle">三維深空天體探索 v30 — 定位、資料來源與方法說明</h2>
+    <h2 id="aboutTitle">三維深空天體探索 v31 — 定位、資料來源與方法說明</h2>
     <p>本工具定位為<strong>天文推廣與學術參考視覺化平台</strong>，以繁體中文科普方式整合地面觀星、真實多波段巡天影像、單一宇宙座標 3D 天體與鄰近太空（太陽系、衛星、彗星、探測器、HYG 恆星、系外行星與銀河系中心人馬座 A*）。畫面中所有數值均區分標示為 <span class="obs-tag">實測</span>（星表/論文/觀測值）、<span class="est-tag">估計</span>（類型統計或近似模型）或 <span class="sim-tag">示意</span>（相位、比例放大或視覺化效果）。</p>
     <h3>資料來源</h3>
     <ul>
@@ -931,7 +931,7 @@ body:has(#navDrawer:not([hidden])) #moonPhase,body:has(#navDrawer:not([hidden]))
       <li><strong>比例說明</strong>：預設啟用視覺放大以便在同畫面辨識行星與衛星；勾選「真實比例」後所有天體距離與半徑皆還原真實比例。</li>
     </ul>
     <h3>建議引用方式</h3>
-    <pre id="citeText">三維深空天體探索 v30（2026）。天文推廣與學術參考互動式 3D 視覺化平台。資料整合自 OpenNGC (Mattia Verga, CC BY-SA 4.0)、HYG Database v4.1 (David Nash, CC BY-SA 4.0)、Aladin Lite / CDS HiPS2FITS、VizieR Sharpless (VII/20)、JPL 近似軌道根數、NASA Exoplanet Archive 與 EHT / GRAVITY 公開觀測參數。</pre>
+    <pre id="citeText">三維深空天體探索 v31（2026）。天文推廣與學術參考互動式 3D 視覺化平台。資料整合自 OpenNGC (Mattia Verga, CC BY-SA 4.0)、HYG Database v4.1 (David Nash, CC BY-SA 4.0)、Aladin Lite / CDS HiPS2FITS、VizieR Sharpless (VII/20)、JPL 近似軌道根數、NASA Exoplanet Archive 與 EHT / GRAVITY 公開觀測參數。</pre>
     <div class="row">
       <button id="copyCite">複製引用文字</button>
       <span id="copyMsg" style="align-self:center;font-size:12px;color:#7cf0b0"></span>
@@ -3766,7 +3766,6 @@ setInterval(()=>{
   const c=galOf(cam.position),best=[];
   for(let i=0;i<rows.length;i++){
     const dx=starPoolPos[i*3]-c.x,dy=starPoolPos[i*3+1]-c.y,dz=starPoolPos[i*3+2]-c.z,d2=dx*dx+dy*dy+dz*dz;
-    if(d2>250000)continue;
     if(best.length<160){best.push([d2,i]);if(best.length===160)best.sort((a,b)=>b[0]-a[0])}
     else if(d2<best[0][0]){best[0]=[d2,i];best.sort((a,b)=>b[0]-a[0])}
   }
@@ -3775,7 +3774,7 @@ setInterval(()=>{
     if(j>=best.length){m.visible=false;return}
     const i=best[j][1],k=keys[starPoolSp[i]]||'G',a=starAssets(k);
     m.material=a.mat;galDiffRotVec({x:starPoolPos[i*3],y:starPoolPos[i*3+1],z:starPoolPos[i*3+2]},galDeltaYr(),m.position);
-    m.scale.setScalar(STAR_BASE_R*a.c.size);m.visible=true;
+    m.scale.setScalar(Math.max(STAR_BASE_R*a.c.size,Math.sqrt(best[j][0])*.006));m.visible=true;
   });
   window.__starPoolActive=Math.min(best.length,160);
 },800);
@@ -3829,7 +3828,7 @@ function goStar(s){
 }
 (function mark(){requestAnimationFrame(mark);if(!starSel){if(starMark)starMark.hidden=true;return}
   if(!starMark){starMark=document.createElement('div');starMark.style.cssText='position:fixed;z-index:4;transform:translate(-50%,-12px);pointer-events:none;color:#ffd27a;text-align:center;font-size:13px;text-shadow:0 0 4px #000;white-space:nowrap';document.body.appendChild(starMark)}
-  const s=starSel,v=mode==='earth'?dir(s.ra*PI/12,s.dec*RAD).applyMatrix4(world.matrix).multiplyScalar(390):eqToGal(s.ra,s.dec,s.ly||1000).applyQuaternion(cosmosRoot.quaternion);
+  const s=starSel,v=mode==='earth'?dir(s.ra*PI/12,s.dec*RAD).applyMatrix4(world.matrix).multiplyScalar(390):worldOf(galDiffRotVec(eqToGal(s.ra,s.dec,s.ly||1000),galDeltaYr()));
   v.project(cam);const ok=v.z<1&&Math.abs(v.x)<1&&Math.abs(v.y)<1&&mode!=='real';starMark.hidden=!ok;if(ok){starMark.innerHTML='◯<br>'+(s.zh||s.proper||'');starMark.style.left=(v.x+1)/2*innerWidth+'px';starMark.style.top=(1-v.y)/2*innerHeight+'px'}})();
 const ZH={'火焰恆星星雲':'IC405','大麥哲倫雲':'LMC','大麥哲倫星雲':'LMC','聖誕樹星團':'NGC2264','女巫頭星雲':'IC2118','馬頭':'IC434','側向星系':'NGC891','蟹狀星雲':'M1','天關客星':'M1','仙女座星系':'M31','仙女座大星系':'M31','獵戶座星雲':'M42','昴宿星團':'M45','七姊妹':'M45','環狀星雲':'M57','啞鈴星雲':'M27','渦狀星系':'M51','草帽星系':'M104','礁湖星雲':'M8','鷹星雲':'M16','北美洲星雲':'NGC7000','武仙座球狀星團':'M13','三角座星系':'M33','馬頭星雲':'IC434','玫瑰星雲':'NGC2237','面紗星雲':'NGC6960','第谷超新星':'Tycho SNR','克卜勒超新星':'Kepler SNR','仙后座A':'Cas A','超新星1987A':'SN 1987A'};
 const EN={voyager1:'航海家 1 號',voyager2:'航海家 2 號',pioneer10:'先鋒 10 號',pioneer11:'先鋒 11 號',newhorizons:'新視野號',parker:'帕克太陽探測器',juno:'朱諾號',cassini:'卡西尼號（歷史）',jwst:'韋伯望遠鏡',webb:'韋伯望遠鏡',hubble:'哈伯望遠鏡',gaia:'蓋亞衛星',euclid:'歐幾里得',sun:'太陽',earth:'地球',moon:'月球',mars:'火星',jupiter:'木星',saturn:'土星',pluto:'冥王星',halley:'哈雷彗星',halebopp:'海爾波普彗星',crabnebula:'M1',andromeda:'M31'};
