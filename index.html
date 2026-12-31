@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>三維深空天體探索 v17 — 天文推廣與學術參考</title>
+<title>三維深空天體探索 v18 — 天文推廣與學術參考</title>
 <style>
 :root{
   --st:env(safe-area-inset-top,0px);
@@ -724,7 +724,7 @@ body.ui-mobile #info .row button{min-height:44px;font-size:13.5px}
 <!-- 桌面版頂部模式列（ui-desktop 時 JS 將共用控制項移入此列，並保留 #navToggle 拉開選單） -->
 <header id="desktopBar" role="banner" aria-label="頂部模式列">
   <div id="deskLeft">
-    <span class="deskBrand">三維深空 v17</span>
+    <span class="deskBrand">三維深空 v18</span>
     <span id="uiBadgeDesk" class="uiBadge">電腦版</span>
   </div>
   <div id="deskCenter"></div>
@@ -754,7 +754,7 @@ body.ui-mobile #info .row button{min-height:44px;font-size:13.5px}
 <div id="navDrawer" class="glass" hidden role="region" aria-label="主選單">
   <div class="panelHead">
     <div style="display:flex;align-items:center;gap:6px;min-width:0">
-      <strong>三維深空天體探索 v17</strong>
+      <strong>三維深空天體探索 v18</strong>
       <span id="uiBadge" class="uiBadge">電腦版</span>
     </div>
     <button id="navClose" class="iconClose" type="button" aria-label="收合選單">✕</button>
@@ -908,7 +908,7 @@ body.ui-mobile #info .row button{min-height:44px;font-size:13.5px}
 <!-- 學術參考、資料來源、方法說明與引用方式 -->
 <div id="aboutModal" hidden role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
   <div id="aboutBox">
-    <h2 id="aboutTitle">三維深空天體探索 v17 — 定位、資料來源與方法說明</h2>
+    <h2 id="aboutTitle">三維深空天體探索 v18 — 定位、資料來源與方法說明</h2>
     <p>本工具定位為<strong>天文推廣與學術參考視覺化平台</strong>，以繁體中文科普方式整合地面觀星、真實多波段巡天影像、單一宇宙座標 3D 天體與鄰近太空（太陽系、衛星、彗星、探測器、HYG 恆星、系外行星與銀河系中心人馬座 A*）。畫面中所有數值均區分標示為 <span class="obs-tag">實測</span>（星表/論文/觀測值）、<span class="est-tag">估計</span>（類型統計或近似模型）或 <span class="sim-tag">示意</span>（相位、比例放大或視覺化效果）。</p>
     <h3>資料來源</h3>
     <ul>
@@ -929,7 +929,7 @@ body.ui-mobile #info .row button{min-height:44px;font-size:13.5px}
       <li><strong>比例說明</strong>：預設啟用視覺放大以便在同畫面辨識行星與衛星；勾選「真實比例」後所有天體距離與半徑皆還原真實比例。</li>
     </ul>
     <h3>建議引用方式</h3>
-    <pre id="citeText">三維深空天體探索 v17（2026）。天文推廣與學術參考互動式 3D 視覺化平台。資料整合自 OpenNGC (Mattia Verga, CC BY-SA 4.0)、HYG Database v4.1 (David Nash, CC BY-SA 4.0)、Aladin Lite / CDS HiPS2FITS、VizieR Sharpless (VII/20)、JPL 近似軌道根數、NASA Exoplanet Archive 與 EHT / GRAVITY 公開觀測參數。</pre>
+    <pre id="citeText">三維深空天體探索 v18（2026）。天文推廣與學術參考互動式 3D 視覺化平台。資料整合自 OpenNGC (Mattia Verga, CC BY-SA 4.0)、HYG Database v4.1 (David Nash, CC BY-SA 4.0)、Aladin Lite / CDS HiPS2FITS、VizieR Sharpless (VII/20)、JPL 近似軌道根數、NASA Exoplanet Archive 與 EHT / GRAVITY 公開觀測參數。</pre>
     <div class="row">
       <button id="copyCite">複製引用文字</button>
       <span id="copyMsg" style="align-self:center;font-size:12px;color:#7cf0b0"></span>
@@ -3681,14 +3681,85 @@ function starFind(q){buildStarIndex();const k=starNorm(q);if(!k)return [];
   const out=new Set();for(const [key,a] of starIdx)if(key.startsWith(k))a.forEach(s=>out.add(s));return [...out].sort((a,b)=>a.mag-b.mag).slice(0,40)}
 function starLabel(s){return (s.zh||s.proper||'HIP '+s.hip)+(s.b?`（${s.c[0]} ${s.b}）`:s.fl?`（${s.c[0]} ${s.fl}）`:'')}
 var starSel=null,starMark=null,starFamous={'32349':'天狼星','30438':'老人星','91262':'織女星','11767':'北極星','27989':'參宿四','80763':'心宿二','102098':'天津四','97649':'牛郎星','71683':'南門二','70890':'比鄰星','87937':'巴納德星','69673':'大角星','24436':'參宿七','24608':'五車二','37279':'南河三','21421':'畢宿五','65474':'角宿一','37826':'北河三','113368':'北落師門','49669':'軒轅十四'};
-function goStar(s){starSel=s;const body=starFamous[s.hip]&&BODIES.find(b=>b.name===starFamous[s.hip]);
-  const pos=eqToGal(s.ra,s.dec,s.ly||1000);
-  if(mode==='earth'){const v=eqToGal(s.ra,s.dec,1),w=dir(s.ra*PI/12,s.dec*RAD).applyMatrix4(world.matrix).normalize();yaw=Math.atan2(w.x,-w.z);pitch=Math.asin(w.y);fov=45}
-  else if(body){goBody(body);$('info').classList.add('craftCard');$('info').hidden=false}
-  else{if(mode!=='space'&&mode!=='inter')setMode('space');follow=null;setFly(false);flyCameraTo(pos,4,1.5)}
-  if(!body||mode==='earth'){const M=s.ly?s.mag-5*Math.log10(s.ly/3.26156/10):null;$('info').classList.add('craftCard');$('info').hidden=false;
-    $('info').innerHTML=`<h2></h2><dl><dt>拜耳／佛氏</dt><dd>${s.b||s.fl||'—'} ${s.c[3]}</dd><dt>英文名</dt><dd>${s.proper||'—'}</dd><dt>距離</dt><dd>${s.ly?'約 '+Math.round(s.ly).toLocaleString()+' 光年':'未知'}</dd><dt>視星等</dt><dd>${s.mag}</dd><dt>絕對星等</dt><dd>${M===null?'—':M.toFixed(2)}</dd><dt>光譜型</dt><dd>${s.sp}</dd></dl>${mode==='earth'&&dir(s.ra*PI/12,s.dec*RAD).applyMatrix4(world.matrix).y<0?'<p>此刻在地平線下。</p>':''}<div class="row"><button id="lbx">✕ 關閉</button></div>`;
-    $('info').querySelector('h2').textContent=starLabel(s);$('lbx').onclick=()=>{$('info').hidden=true;starSel=null}}}
+// ===== A) 恆星實體：貼在 function goStar 之前（整段） =====
+// size=相對大小係數；halo=光暈直徑/球半徑；act=耀斑起伏幅度；spots=表面顆粒/斑點數（示意值）
+var STAR_CLASS={
+ O:{T:'≥ 30,000 K',look:'藍色',size:1.6, halo:6.0,op:.95,act:.03,spots:40, cols:[SC.O,'#6f7cff','#c8d0ff']},
+ B:{T:'10,000–30,000 K',look:'藍白色',size:1.4, halo:5.2,op:.85,act:.03,spots:60, cols:[SC.B,'#8aa8f0','#e0eaff']},
+ A:{T:'7,500–10,000 K',look:'白色偏藍',size:1.2, halo:4.4,op:.75,act:.02,spots:90, cols:[SC.A,'#c4d2ff','#ffffff']},
+ F:{T:'6,000–7,500 K',look:'黃白色',size:1.08,halo:3.6,op:.62,act:.05,spots:260,cols:[SC.F,'#f0dca0','#ffffff']},
+ G:{T:'5,200–6,000 K',look:'黃色',size:1.0, halo:3.2,op:.55,act:.09,spots:650,cols:[SC.G,'#d9a520','#fff6b8']},
+ K:{T:'3,700–5,200 K',look:'橙色',size:.86,halo:2.8,op:.5, act:.12,spots:480,cols:[SC.K,'#b85a18','#ffd090']},
+ M:{T:'2,400–3,700 K',look:'紅色',size:.7, halo:2.5,op:.45,act:.22,spots:300,cols:[SC.M,'#6e160a','#ff9a60']},
+ '?':{T:'未知',look:'中性灰白（非分類顏色）',size:1,halo:2.8,op:.4,act:0,spots:120,cols:['#d8d8d8','#a8a8a8','#f0f0f0']}
+};
+var STAR_BASE_R=0.45,STAR_FLY=4; // 光年；示意放大，真實恆星半徑約 1e-7 光年
+var starEnt=null,starMatCache={},starGlowCache={};
+function starKey(s){return s&&/^[OBAFGKM]$/.test(s.sp)?s.sp:'?'}
+function starAssets(k){
+  const c=STAR_CLASS[k];
+  if(!starMatCache[k]){
+    starMatCache[k]=new THREE.MeshBasicMaterial({map:skin(c.cols,0,LOW?Math.round(c.spots*.5):c.spots)});
+    const cv=document.createElement('canvas');cv.width=cv.height=LOW?64:128;
+    const x=cv.getContext('2d'),h=cv.width/2,g=x.createRadialGradient(h,h,0,h,h,h),
+      rgb=[1,3,5].map(i=>parseInt(c.cols[0].slice(i,i+2),16)).join(',');
+    g.addColorStop(0,`rgba(${rgb},1)`);g.addColorStop(Math.min(.6,2/c.halo),`rgba(${rgb},.7)`);g.addColorStop(1,`rgba(${rgb},0)`);
+    x.fillStyle=g;x.fillRect(0,0,cv.width,cv.width);
+    starGlowCache[k]=new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),transparent:true,opacity:c.op,depthWrite:false,blending:THREE.AdditiveBlending});
+  }
+  return {c,mat:starMatCache[k],glow:starGlowCache[k]};
+}
+function hideStarEntity(){ // 材質與貼圖按分類快取（最多 8 組），幾何是共用的 unitSphere，所以只需移除
+  if(starEnt){cosmosRoot.remove(starEnt);starEnt=null}
+}
+function showStarEntity(s){
+  hideStarEntity();
+  const {c,mat,glow}=starAssets(starKey(s)),R=STAR_BASE_R*c.size,grp=new THREE.Group();
+  grp.position.copy(eqToGal(s.ra,s.dec,s.ly||1000));
+  const ball=new THREE.Mesh(unitSphere,mat);ball.scale.setScalar(R);
+  const halo=new THREE.Sprite(glow);halo.scale.setScalar(R*c.halo);
+  ball.onBeforeRender=()=>{const t=performance.now()/1000;
+    ball.rotation.y=t*.12;
+    halo.scale.setScalar(R*c.halo*(1+c.act*(.6*Math.sin(t*2.3)+.4*Math.sin(t*7.1))*(LOW?.5:1)))};
+  grp.add(ball,halo);cosmosRoot.add(grp);starEnt=grp;
+  return grp;
+}
+function starClassInfo(s){
+  const k=starKey(s),c=STAR_CLASS[k];
+  if(k==='?')return '分類未知：資料中沒有 O–M 大類，以下外觀為中性示意，未推估子型或光度級。';
+  return `${k} 型｜表面溫度約 ${c.T}｜${c.look}｜依據：星表光譜大類（資料源僅到大類，子型／光度級未提供）。球體大小與表面紋理為示意。`;
+}
+// 改選深空天體、探測器、太陽系視角時清掉實體
+const starSelect0=select;select=function(o){hideStarEntity();return starSelect0(o)};
+const starBody0=goBody;goBody=function(b){hideStarEntity();return starBody0(b)};
+const starView0=goView;goView=function(a){hideStarEntity();return starView0(a)};
+
+// ===== B) 用這個版本整段取代原本的 goStar =====
+function goStar(s){
+  starSel=s;hideStarEntity();
+  const body=starFamous[s.hip]&&BODIES.find(b=>b.name===starFamous[s.hip]);
+  const fly=()=>{
+    if(body){goBody(body);return}
+    if(mode!=='space'&&mode!=='inter')setMode('space'); // setMode 可能呼叫 select，所以實體要在它之後建
+    follow=null;setFly(false);showStarEntity(s);
+    flyCameraTo(eqToGal(s.ra,s.dec,s.ly||1000),STAR_FLY,1.5);
+  };
+  const card=()=>{
+    const earth=mode==='earth',M=s.ly?s.mag-5*Math.log10(s.ly/3.26156/10):null;
+    $('info').classList.add('craftCard');$('info').hidden=false;
+    $('info').innerHTML=`<h2></h2><dl><dt>拜耳／佛氏</dt><dd>${s.b||s.fl||'—'} ${s.c[3]}</dd><dt>英文名</dt><dd>${s.proper||'—'}</dd><dt>距離</dt><dd>${s.ly?'約 '+Math.round(s.ly).toLocaleString()+' 光年':'未知（暫置於 1,000 光年）'}</dd><dt>視星等</dt><dd>${s.mag}</dd><dt>絕對星等</dt><dd>${M===null?'—':M.toFixed(2)}</dd><dt>光譜型</dt><dd>${starKey(s)==='?'?'未知':s.sp}</dd><dt>分類說明</dt><dd>${starClassInfo(s)}</dd></dl><div class="row">${earth?'<button id="starFly">飛近看實體</button>':''}<button id="lbx">✕ 關閉</button></div>`;
+    $('info').querySelector('h2').textContent=starLabel(s);
+    $('lbx').onclick=()=>{$('info').hidden=true;starSel=null;hideStarEntity()};
+    if(earth)$('starFly').onclick=()=>{fly();if(!body)card()};
+  };
+  if(mode==='earth'){
+    const w=dir(s.ra*PI/12,s.dec*RAD).applyMatrix4(world.matrix).normalize();
+    yaw=Math.atan2(w.x,-w.z);pitch=Math.asin(w.y);fov=45;card();
+  }else{
+    fly();
+    if(body){$('info').classList.add('craftCard');$('info').hidden=false}else card();
+  }
+}
 (function mark(){requestAnimationFrame(mark);if(!starSel){if(starMark)starMark.hidden=true;return}
   if(!starMark){starMark=document.createElement('div');starMark.style.cssText='position:fixed;z-index:4;transform:translate(-50%,-12px);pointer-events:none;color:#ffd27a;text-align:center;font-size:13px;text-shadow:0 0 4px #000;white-space:nowrap';document.body.appendChild(starMark)}
   const s=starSel,v=mode==='earth'?dir(s.ra*PI/12,s.dec*RAD).applyMatrix4(world.matrix).multiplyScalar(390):eqToGal(s.ra,s.dec,s.ly||1000).applyQuaternion(cosmosRoot.quaternion);
