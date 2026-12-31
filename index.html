@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>三維深空天體探索 v25 — 天文推廣與學術參考</title>
+<title>三維深空天體探索 v26 — 天文推廣與學術參考</title>
 <style>
 :root{
   --st:env(safe-area-inset-top,0px);
@@ -717,6 +717,7 @@ body.ui-mobile #info .row button{min-height:44px;font-size:13.5px}
 @media (min-width:601px) and (max-width:1024px){#list{width:min(46vw,380px)}#info{width:min(52vw,420px)}button{min-height:44px;font-size:15px}#navDrawer{width:min(420px,88vw)}}
 @media (max-width:600px){#list,#cfg,#info{left:8px;right:8px;width:auto;max-height:72dvh}button{min-height:44px;font-size:15px}#navDrawer{width:min(340px,92vw);max-height:86dvh;overflow:auto}}
 @media (orientation:landscape) and (max-height:540px){#list,#cfg,#info{max-height:88dvh;width:min(44vw,360px)}#navDrawer{max-height:92dvh;overflow:auto}}
+@media (max-width:760px){#moonPhase{top:calc(10px + env(safe-area-inset-top))!important}}
 </style>
 <style>body:has(#info:not([hidden])) #shower{display:none}</style>
 </head>
@@ -724,7 +725,7 @@ body.ui-mobile #info .row button{min-height:44px;font-size:13.5px}
 <!-- 桌面版頂部模式列（ui-desktop 時 JS 將共用控制項移入此列，並保留 #navToggle 拉開選單） -->
 <header id="desktopBar" role="banner" aria-label="頂部模式列">
   <div id="deskLeft">
-    <span class="deskBrand">三維深空 v25</span>
+    <span class="deskBrand">三維深空 v26</span>
     <span id="uiBadgeDesk" class="uiBadge">電腦版</span>
   </div>
   <div id="deskCenter"></div>
@@ -754,7 +755,7 @@ body.ui-mobile #info .row button{min-height:44px;font-size:13.5px}
 <div id="navDrawer" class="glass" hidden role="region" aria-label="主選單">
   <div class="panelHead">
     <div style="display:flex;align-items:center;gap:6px;min-width:0">
-      <strong>三維深空天體探索 v25</strong>
+      <strong>三維深空天體探索 v26</strong>
       <span id="uiBadge" class="uiBadge">電腦版</span>
     </div>
     <button id="navClose" class="iconClose" type="button" aria-label="收合選單">✕</button>
@@ -908,7 +909,7 @@ body.ui-mobile #info .row button{min-height:44px;font-size:13.5px}
 <!-- 學術參考、資料來源、方法說明與引用方式 -->
 <div id="aboutModal" hidden role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
   <div id="aboutBox">
-    <h2 id="aboutTitle">三維深空天體探索 v25 — 定位、資料來源與方法說明</h2>
+    <h2 id="aboutTitle">三維深空天體探索 v26 — 定位、資料來源與方法說明</h2>
     <p>本工具定位為<strong>天文推廣與學術參考視覺化平台</strong>，以繁體中文科普方式整合地面觀星、真實多波段巡天影像、單一宇宙座標 3D 天體與鄰近太空（太陽系、衛星、彗星、探測器、HYG 恆星、系外行星與銀河系中心人馬座 A*）。畫面中所有數值均區分標示為 <span class="obs-tag">實測</span>（星表/論文/觀測值）、<span class="est-tag">估計</span>（類型統計或近似模型）或 <span class="sim-tag">示意</span>（相位、比例放大或視覺化效果）。</p>
     <h3>資料來源</h3>
     <ul>
@@ -929,7 +930,7 @@ body.ui-mobile #info .row button{min-height:44px;font-size:13.5px}
       <li><strong>比例說明</strong>：預設啟用視覺放大以便在同畫面辨識行星與衛星；勾選「真實比例」後所有天體距離與半徑皆還原真實比例。</li>
     </ul>
     <h3>建議引用方式</h3>
-    <pre id="citeText">三維深空天體探索 v25（2026）。天文推廣與學術參考互動式 3D 視覺化平台。資料整合自 OpenNGC (Mattia Verga, CC BY-SA 4.0)、HYG Database v4.1 (David Nash, CC BY-SA 4.0)、Aladin Lite / CDS HiPS2FITS、VizieR Sharpless (VII/20)、JPL 近似軌道根數、NASA Exoplanet Archive 與 EHT / GRAVITY 公開觀測參數。</pre>
+    <pre id="citeText">三維深空天體探索 v26（2026）。天文推廣與學術參考互動式 3D 視覺化平台。資料整合自 OpenNGC (Mattia Verga, CC BY-SA 4.0)、HYG Database v4.1 (David Nash, CC BY-SA 4.0)、Aladin Lite / CDS HiPS2FITS、VizieR Sharpless (VII/20)、JPL 近似軌道根數、NASA Exoplanet Archive 與 EHT / GRAVITY 公開觀測參數。</pre>
     <div class="row">
       <button id="copyCite">複製引用文字</button>
       <span id="copyMsg" style="align-self:center;font-size:12px;color:#7cf0b0"></span>
@@ -3956,7 +3957,7 @@ document.addEventListener('pointerover',e=>{const t=e.target.closest('button,inp
 </script>
 <script>
 (function(){function moonPhase(d){var syn=29.53058867,ref=Date.UTC(2000,0,6,18,14),age=((d-ref)/86400000)%syn;if(age<0)age+=syn;var ill=(1-Math.cos(2*Math.PI*age/syn))/2;var names=['新月','眉月','上弦月','盈凸月','滿月','虧凸月','下弦月','殘月'];var idx=Math.floor(((age/syn)*8+0.5))%8;return{age:age,ill:ill,name:names[idx]}}
-var el=document.createElement('div');el.id='moonPhase';el.style.cssText='position:fixed;right:10px;top:calc(10px + env(safe-area-inset-top));z-index:60;background:rgba(10,16,34,.82);color:#e8ecff;padding:8px 12px;border-radius:12px;font-size:13px;backdrop-filter:blur(8px)';
+var el=document.createElement('div');el.id='moonPhase';el.style.cssText='position:fixed;right:10px;top:calc(64px + env(safe-area-inset-top));z-index:60;background:rgba(10,16,34,.82);color:#e8ecff;padding:8px 12px;border-radius:12px;font-size:13px;backdrop-filter:blur(8px)';
 function upd(){var m=moonPhase(Date.now());el.textContent='🌙 '+m.name+'・照亮 '+(m.ill*100).toFixed(0)+'%・月齡 '+m.age.toFixed(1)+' 天'}upd();setInterval(upd,60000);document.body.appendChild(el)})();
 function galStampReset(){galStamp=null}
 dsoLoad();
