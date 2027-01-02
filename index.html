@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>三維深空天體探索 v37 — 天文推廣與學術參考</title>
+<title>三維深空天體探索 v38 — 天文推廣與學術參考</title>
 <style>
 :root{
   --st:env(safe-area-inset-top,0px);
@@ -726,7 +726,7 @@ body:has(#info:not([hidden])) #moonPhase,body:has(#navDrawer:not([hidden])) #moo
 <!-- 桌面版頂部模式列（ui-desktop 時 JS 將共用控制項移入此列，並保留 #navToggle 拉開選單） -->
 <header id="desktopBar" role="banner" aria-label="頂部模式列">
   <div id="deskLeft">
-    <span class="deskBrand">三維深空 v37</span>
+    <span class="deskBrand">三維深空 v38</span>
     <span id="uiBadgeDesk" class="uiBadge">電腦版</span>
   </div>
   <div id="deskCenter"></div>
@@ -756,7 +756,7 @@ body:has(#info:not([hidden])) #moonPhase,body:has(#navDrawer:not([hidden])) #moo
 <div id="navDrawer" class="glass" hidden role="region" aria-label="主選單">
   <div class="panelHead">
     <div style="display:flex;align-items:center;gap:6px;min-width:0">
-      <strong>三維深空天體探索 v37</strong>
+      <strong>三維深空天體探索 v38</strong>
       <span id="uiBadge" class="uiBadge">電腦版</span>
     </div>
     <button id="navClose" class="iconClose" type="button" aria-label="收合選單">✕</button>
@@ -905,12 +905,26 @@ body:has(#info:not([hidden])) #moonPhase,body:has(#navDrawer:not([hidden])) #moo
   <label class="inlineCheck"><input id="seeon" type="checkbox" checked> 大氣擾動</label>
   <input id="see" type="range" min="0" max="1" step="0.05" value="0.3" aria-label="擾動強度">
   <small id="lst"></small>
+  <div class="row" style="display:flex;gap:8px;flex-wrap:wrap">
+    <button id="geoBtn" type="button">📍 使用我的位置</button>
+    <button id="gyroBtn" type="button">🧭 手機指向：關</button>
+  </div>
+  <small id="sensorMsg">手機指向：舉起手機，畫面跟著你面對的方向與仰角走（需允許動作與方向、羅盤需校正）。</small>
+  <label>常用地點（存本機）<select id="savedSites"><option value="">— 選擇已存地點 —</option></select></label>
+  <div class="row" style="display:flex;gap:8px;flex-wrap:wrap">
+    <input id="saveName" type="text" placeholder="地點名稱，如：家裡頂樓" style="flex:1;min-width:140px">
+    <button id="saveSiteBtn" type="button">💾 存目前地點</button>
+    <button id="delSiteBtn" type="button">刪除選取</button>
+  </div>
+  <small id="saveMsg">存檔只存在這台裝置的瀏覽器，不上傳。</small>
 </section>
+<div id="reticle" hidden style="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;pointer-events:none;color:rgba(255,210,122,.9);font-size:22px;text-shadow:0 1px 4px #000">＋</div>
+<div id="aimChip" class="glass" hidden style="left:50%;bottom:calc(64px + var(--sb,0px));transform:translateX(-50%);padding:6px 12px;font-size:12px;pointer-events:none;white-space:nowrap"></div>
 <section id="info" class="glass" hidden></section>
 <!-- 學術參考、資料來源、方法說明與引用方式 -->
 <div id="aboutModal" hidden role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
   <div id="aboutBox">
-    <h2 id="aboutTitle">三維深空天體探索 v37 — 定位、資料來源與方法說明</h2>
+    <h2 id="aboutTitle">三維深空天體探索 v38 — 定位、資料來源與方法說明</h2>
     <p>本工具定位為<strong>天文推廣與學術參考視覺化平台</strong>，以繁體中文科普方式整合地面觀星、真實多波段巡天影像、單一宇宙座標 3D 天體與鄰近太空（太陽系、衛星、彗星、探測器、HYG 恆星、系外行星與銀河系中心人馬座 A*）。畫面中所有數值均區分標示為 <span class="obs-tag">實測</span>（星表/論文/觀測值）、<span class="est-tag">估計</span>（類型統計或近似模型）或 <span class="sim-tag">示意</span>（相位、比例放大或視覺化效果）。</p>
     <h3>資料來源</h3>
     <ul>
@@ -931,7 +945,7 @@ body:has(#info:not([hidden])) #moonPhase,body:has(#navDrawer:not([hidden])) #moo
       <li><strong>比例說明</strong>：預設啟用視覺放大以便在同畫面辨識行星與衛星；勾選「真實比例」後所有天體距離與半徑皆還原真實比例。</li>
     </ul>
     <h3>建議引用方式</h3>
-    <pre id="citeText">三維深空天體探索 v37（2026）。天文推廣與學術參考互動式 3D 視覺化平台。資料整合自 OpenNGC (Mattia Verga, CC BY-SA 4.0)、HYG Database v4.1 (David Nash, CC BY-SA 4.0)、Aladin Lite / CDS HiPS2FITS、VizieR Sharpless (VII/20)、JPL 近似軌道根數、NASA Exoplanet Archive 與 EHT / GRAVITY 公開觀測參數。</pre>
+    <pre id="citeText">三維深空天體探索 v38（2026）。天文推廣與學術參考互動式 3D 視覺化平台。資料整合自 OpenNGC (Mattia Verga, CC BY-SA 4.0)、HYG Database v4.1 (David Nash, CC BY-SA 4.0)、Aladin Lite / CDS HiPS2FITS、VizieR Sharpless (VII/20)、JPL 近似軌道根數、NASA Exoplanet Archive 與 EHT / GRAVITY 公開觀測參數。</pre>
     <div class="row">
       <button id="copyCite">複製引用文字</button>
       <span id="copyMsg" style="align-self:center;font-size:12px;color:#7cf0b0"></span>
@@ -2214,6 +2228,53 @@ function atmos(){U.k.value=.1+.18*Math.exp(-elev/2000);U.lim.value=5.6+elev/5000
 $('site').onchange=e=>{const s=SITES[e.target.value];if(s)setSite(...s.slice(1))};
 ['lat','lon'].forEach(i=>$(i).onchange=()=>{$('site').value='x';setSite(+$('lat').value,+$('lon').value,elev)});
 $('elev').oninput=()=>{elev=+$('elev').value;atmos()};$('see').oninput=$('seeon').onchange=atmos;
+// --- 手機感測：GPS 位置 + 羅盤/陀螺儀指向 ---
+$('geoBtn').onclick=()=>{if(!navigator.geolocation){$('sensorMsg').textContent='這台裝置不支援定位';return}
+  $('sensorMsg').textContent='定位中…';
+  navigator.geolocation.getCurrentPosition(p=>{const c=p.coords;$('site').value='x';
+    setSite(+c.latitude.toFixed(4),+c.longitude.toFixed(4),c.altitude!=null?Math.round(c.altitude):elev);
+    $('sensorMsg').textContent=`已定位：${c.latitude.toFixed(4)}, ${c.longitude.toFixed(4)}（誤差約 ${Math.round(c.accuracy)} m）`},
+  err=>{$('sensorMsg').textContent='定位失敗：'+err.message+'（請允許定位權限）'},{enableHighAccuracy:true,timeout:10000})};
+let gyroOn=false,gyroSmooth=null;
+function gyroHandler(e){if(mode!=='earth')return;
+  const head=e.webkitCompassHeading!=null?e.webkitCompassHeading:(e.alpha!=null?(360-e.alpha)%360:null);
+  if(head==null||e.beta==null)return;
+  const targetYaw=head*RAD,targetPitch=Math.max(-1.4,Math.min(1.4,(e.beta-90)*RAD));
+  if(!gyroSmooth)gyroSmooth={y:targetYaw,p:targetPitch};
+  let dy=Math.atan2(Math.sin(targetYaw-gyroSmooth.y),Math.cos(targetYaw-gyroSmooth.y));
+  gyroSmooth.y+=dy*.18;gyroSmooth.p+=(targetPitch-gyroSmooth.p)*.18;
+  earthAnim=null;velYaw=velPitch=0;yaw=gyroSmooth.y;pitch=gyroSmooth.p}
+$('gyroBtn').onclick=async()=>{
+  if(gyroOn){gyroOn=false;gyroSmooth=null;removeEventListener('deviceorientation',gyroHandler);
+    $('gyroBtn').textContent='🧭 手機指向：關';$('reticle').hidden=$('aimChip').hidden=true;return}
+  try{if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission){
+    const r=await DeviceOrientationEvent.requestPermission();
+    if(r!=='granted'){$('sensorMsg').textContent='未允許動作與方向，無法用手機指向';return}}}catch(err){$('sensorMsg').textContent='感測器權限失敗：'+err.message;return}
+  gyroOn=true;gyroSmooth=null;addEventListener('deviceorientation',gyroHandler);
+  $('gyroBtn').textContent='🧭 手機指向：開';
+  $('sensorMsg').textContent='手機指向已開：舉起手機對天空，中央＋是對到的方向；羅盤不準時畫 8 字校正。切到地面模式使用。'};
+// --- 常用地點存檔（localStorage）---
+const LS_KEY='deepsky-saved-sites';
+function loadSaved(){try{return JSON.parse(localStorage.getItem(LS_KEY))||[]}catch(e){return[]}}
+function refreshSaved(selName){const list=loadSaved(),sel=$('savedSites');sel.innerHTML='<option value="">— 選擇已存地點 —</option>';
+  list.forEach((s,i)=>sel.add(new Option(`${s.name}（${s.lat.toFixed(3)}, ${s.lon.toFixed(3)}）`,i)));
+  if(selName){const i=list.findIndex(s=>s.name===selName);if(i>=0)sel.value=i}}
+refreshSaved();
+$('saveSiteBtn').onclick=()=>{const name=$('saveName').value.trim();
+  if(!name){$('saveMsg').textContent='先輸入地點名稱再存';return}
+  const list=loadSaved().filter(s=>s.name!==name);
+  list.push({name,lat,lon,elev});list.sort((a,b)=>a.name.localeCompare(b.name,'zh-Hant'));
+  try{localStorage.setItem(LS_KEY,JSON.stringify(list))}catch(e){$('saveMsg').textContent='存檔失敗：'+e.message;return}
+  refreshSaved(name);$('saveName').value='';
+  $('saveMsg').textContent=`已存「${name}」：${lat.toFixed(4)}, ${lon.toFixed(4)}，海拔 ${Math.round(elev)} m（共 ${list.length} 個）`};
+$('savedSites').onchange=e=>{const s=loadSaved()[e.target.value];if(!s)return;
+  $('site').value='x';setSite(s.lat,s.lon,s.elev);$('saveName').value=s.name;
+  $('saveMsg').textContent=`已切到「${s.name}」`};
+$('delSiteBtn').onclick=()=>{const list=loadSaved(),s=list[$('savedSites').value];
+  if(!s){$('saveMsg').textContent='先選一個已存地點再刪';return}
+  list.splice($('savedSites').value,1);
+  try{localStorage.setItem(LS_KEY,JSON.stringify(list))}catch(e){}
+  refreshSaved();$('saveMsg').textContent=`已刪「${s.name}」`};
 const localStr=ms=>{const y=new Date(ms).getUTCFullYear();return y>=1000&&y<=9999?new Date(ms-new Date(ms).getTimezoneOffset()*6e4).toISOString().slice(0,16):''};
 $('when').onchange=e=>{const t=new Date(e.target.value).getTime();if(!isNaN(t))sim=t};
 $('now').onclick=()=>{sim=Date.now();$('rate').value='1';playing=true;$('tPlay').textContent='暫停';closeNav()};
@@ -2545,7 +2606,7 @@ $('q').oninput=refresh;$('ftype').onchange=$('fmag').onchange=refresh;
 $('q').onkeydown=e=>{if(e.key==='Enter'){const o=index.get(norm(e.target.value));if(o)select(o);else status('找不到這個編號')}};
 
 // ===== 指標、縮放與點選 =====
-const touches=new Map();let pinch=0,moved=0,el=renderer.domElement;
+const touches=new Map();let pinch=0,moved=0,el=renderer.domElement,velYaw=0,velPitch=0,lastMoveT=0;
 function zoom(f){
   if(mode==='space'&&fly){const s=follow?camPos.distanceTo(worldPos(follow)):camPos.length()<60?camPos.length():sel?camPos.distanceTo(worldOf(sel.galPos)):camDist;moveFree((1-f)*Math.max(s,INTER_MIN)*.4,'f')}
   else if(mode==='earth'){fov=Math.max(.5,Math.min(100,fov*f));U.fov.value=fov;updateDsoSpriteScales()}
@@ -2556,7 +2617,7 @@ function zoom(f){
     syncInterSlider();
   }
 }
-el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);touches.set(e.pointerId,e);earthAnim=null;flyAnim=null;moved=touches.size>1?99:0};
+el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);touches.set(e.pointerId,e);earthAnim=null;flyAnim=null;velYaw=velPitch=0;lastMoveT=performance.now();moved=touches.size>1?99:0};
 el.onpointercancel=e=>{touches.delete(e.pointerId);pinch=0};
 el.onpointerup=e=>{
   el.onpointercancel(e);if(moved>6)return;
@@ -2573,41 +2634,56 @@ el.onpointerup=e=>{
 el.onpointermove=e=>{const old=touches.get(e.pointerId);if(!old)return;touches.set(e.pointerId,e);
   if(touches.size>1){const [a,b]=[...touches.values()],d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);if(pinch)zoom(pinch/d);pinch=d;return}
   const dx=e.clientX-old.clientX,dy=e.clientY-old.clientY,k=mode==='earth'?fov/innerHeight*RAD:.006;moved+=Math.abs(dx)+Math.abs(dy);
-  yaw-=dx*k;pitch=Math.max(-1.55,Math.min(1.55,pitch+dy*k))};
+  yaw-=dx*k;pitch=Math.max(-1.55,Math.min(1.55,pitch+dy*k));
+  const nowT=performance.now(),mdt=Math.max(8,nowT-lastMoveT)/1000;lastMoveT=nowT;
+  velYaw=velYaw*.6+(-dx*k/mdt)*.4;velPitch=velPitch*.6+(dy*k/mdt)*.4};
 el.addEventListener('wheel',e=>{e.preventDefault();earthAnim=null;flyAnim=null;zoom(Math.exp(e.deltaY*.001))},{passive:false});
 function resize(){renderer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
 
 function place(e,pos,allow){const v=pos.project(cam),ok=allow&&v.z<1&&v.z>-1&&Math.abs(v.x)<1&&Math.abs(v.y)<1;e.hidden=!ok;if(ok){e.style.left=(v.x+1)/2*innerWidth+'px';e.style.top=(1-v.y)/2*innerHeight+'px'}return ok}
+// ===== 標籤避讓（Claude 寫，Muse 整合）=====
+const LB=new Float32Array(4*64);let lbN=0;
+function textW(s,px){let w=0;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);
+  w+=c>=0x2E80?1:c===32?.3:(c>=65&&c<=90)||(c>=48&&c<=57)?.65:.53}return w*px+12}
+function placeLab(e,v,text,px,force){
+  v.project(cam);
+  if(!(v.z<1&&v.z>-1&&Math.abs(v.x)<1&&Math.abs(v.y)<1))return false;
+  const x=(v.x+1)/2*innerWidth,y=(1-v.y)/2*innerHeight,half=textW(text,px)/2,
+    l=x-half,r=x+half,t=y+8,b=t+px*1.35+5;
+  if(!force)for(let i=0;i<lbN*4;i+=4)
+    if(l<LB[i+2]+2&&r>LB[i]-2&&t<LB[i+3]+1&&b>LB[i+1]-1)return false;
+  if(lbN<64){LB.set([l,t,r,b],lbN*4);lbN++}
+  if(e.textContent!==text)e.textContent=text;
+  e.style.left=x+'px';e.style.top=y+'px';e.hidden=false;return true;
+}
 function labels(){
-  let n=0,rn=0;const v=new V();
+  let n=0,rn=0,tries=0;lbN=0;const v=new V();
+  const name=o=>o.id+(o.name&&o.desc?' '+o.name:'');
+  const obj=(o,pos,force)=>{const e=pool[n];
+    if(placeLab(e,pos,name(o),12,force)){e.onclick=()=>select(o);n++}else tries++};
   if(mode==='earth'){
     const lim=Math.min(16,7+Math.log2(75/fov)*2.5);
-    for(const o of shown){if(n>=40)break;if(o!==sel&&!o.desc&&o.mag>lim)continue;v.copy(o.pos).applyMatrix4(world.matrix);if(v.y<0)continue;
-      if(place(pool[n],v,true)){pool[n].textContent=o.id+(o.name&&o.desc?' '+o.name:'');pool[n].onclick=()=>select(o);n++}}
+    const at=o=>v.copy(o.pos).applyMatrix4(world.matrix);
+    if(sel&&sel.pos&&at(sel).y>=0)obj(sel,v,true);
+    for(const o of shown){
+      if(n>=40||tries>=160)break;
+      if(o===sel||(!o.desc&&o.mag>lim))continue;
+      if(at(o).y<0)continue;
+      obj(o,v,false);
+    }
   }else if((mode==='inter'||mode==='space')&&camDist>1){
     const curD=Math.max(1,camDist),dYr=galDeltaYr();
-    if(galRefGroup&&galRefGroup.visible){
-      GAL_REFS.forEach(r=>{
-        if(rn>=refPool.length||curD<r.min||curD>r.max)return;
-        v.copy(worldOf(galDiffRotVec(r.pos,dYr,tmpV)));
-        if(place(refPool[rn],v,true)){refPool[rn].textContent=r.name;rn++}
-      });
-    }
-    if(rn<refPool.length&&curD>160){
-      COMPLEXES.forEach(c=>{
-        if(rn>=refPool.length||!c.centerGal)return;
-        v.copy(worldOf(galDiffRotVec(c.centerGal,dYr,tmpV)));
-        if(place(refPool[rn],v,true)){refPool[rn].textContent=c.name;rn++}
-      });
-    }
+    const at=o=>v.copy(worldOf(galPosNow(o,tmpV)));
+    if(sel&&sel.galPos)obj(sel,at(sel),true);
     for(const o of interList){
-      if(n>=36)break;
-      const is3D=objEntries.has(norm(o.id));
-      if(o!==sel&&!is3D&&!o.desc&&o.mag>8.5)continue;
-      v.copy(worldOf(galPosNow(o,tmpV)));
-      if(place(pool[n],v,true)){pool[n].textContent=o.id+(o.name&&o.desc?' '+o.name:'');pool[n].onclick=()=>select(o);n++}
+      if(n>=36||tries>=160)break;
+      if(o===sel||(!o.desc&&o.mag>8.5&&!objEntries.has(norm(o.id))))continue;
+      obj(o,at(o),false);
     }
+    const ref=(pos,text)=>{if(rn<refPool.length&&placeLab(refPool[rn],v.copy(worldOf(galDiffRotVec(pos,dYr,tmpV))),text,11,false))rn++};
+    if(galRefGroup&&galRefGroup.visible)for(const r of GAL_REFS)if(curD>=r.min&&curD<=r.max)ref(r.pos,r.name);
+    if(curD>160)for(const c of COMPLEXES)if(c.centerGal)ref(c.centerGal,c.name);
   }
   while(n<40)pool[n++].hidden=true;
   while(rn<refPool.length)refPool[rn++].hidden=true;
@@ -3538,6 +3614,7 @@ const clock=new THREE.Clock();let tick=0,animClock=0;
   for(const u of bhUniforms)u.uTime.value=animClock;
   for(const fn of plumeUpdates)fn(animClock);
   if(earthAnim){earthAnim.t=Math.min(1,earthAnim.t+dt);const e=1-Math.pow(1-earthAnim.t,3);yaw=earthAnim.y+earthAnim.dy*e;pitch=earthAnim.p+earthAnim.dp*e;if(earthAnim.t===1)earthAnim=null}
+  else if(touches.size===0&&(Math.abs(velYaw)>.02||Math.abs(velPitch)>.02)){yaw+=velYaw*dt;pitch=Math.max(-1.55,Math.min(1.55,pitch+velPitch*dt));const dec=Math.exp(-3.2*dt);velYaw*=dec;velPitch*=dec}
   if(mode==='earth'){cam.fov=fov;U.fov.value=fov;cam.position.set(0,0,0);cam.lookAt(hdir(yaw,pitch))}
   else if(mode==='space'||mode==='inter'){preFrame();stepCosmos(dt)}
   cam.updateProjectionMatrix();cam.updateMatrixWorld();SU.scale.value=renderer.domElement.height/(2*Math.tan(cam.fov*RAD/2));
@@ -3894,6 +3971,11 @@ let slow=0;(function extra(now){requestAnimationFrame(extra);
   sunS.position.copy(sm.a).multiplyScalar(375);moon.position.copy(sm.b).multiplyScalar(370);sunDir.copy(w(sm.a));moonU.s.value.copy(sunDir);if(window.groundSun)groundSun(sunS,sm.a,dome);
   [[sunLab,sm.a,'太陽',1],[moonLab,sm.b,'月球',1]].forEach(([l,d,t])=>{l.textContent=t;const v=w(d);if(earth&&on('sky')&&v.y>-.02)place(l,v.multiplyScalar(360));else l.hidden=true});
   const mt=meteors();$('shower').hidden=!(earth&&on('met')&&mt);
+  if(typeof gyroOn!=='undefined'&&gyroOn&&earth){$('reticle').hidden=false;const vd=hdir(yaw,pitch);let best=9,hit=null;const tv=new V();
+    for(const o of shown){tv.copy(o.pos).applyMatrix4(world.matrix).normalize();if(tv.y<0)continue;const ang=Math.acos(Math.max(-1,Math.min(1,tv.dot(vd))))/RAD;if(ang<best){best=ang;hit=o}}
+    const chip=$('aimChip');chip.hidden=false;
+    chip.textContent=hit?`＋ 對到 ${hit.id}${hit.name?' '+hit.name:''}（差 ${best.toFixed(1)}°）`:`＋ 方位 ${(((yaw/RAD)%360+360)%360).toFixed(0)}°、仰角 ${(pitch/RAD).toFixed(0)}°，附近無標記天體`;
+  }else if(typeof gyroOn!=='undefined'&&gyroOn){$('reticle').hidden=$('aimChip').hidden=true}
   if(earth&&on('met')&&mt){const m=mt.m,v=w(dir(m[4]*RAD,m[5]*RAD)),az=(Math.atan2(v.x,-v.z)/RAD+360)%360,alt=Math.asin(v.y)/RAD;
     const sh=$('shower'),perHour=metSim(now,mt,v,alt,sunDir.y);sh.dataset.az=az;sh.dataset.alt=alt;sh.dataset.name=m[0];$('shTitle').textContent='◎ '+mt.text;$('shBody').textContent=(m[0]==='象限儀座'?`極大 1/4 11:25（台北白天）｜ZHR ${m[6]}｜台北看 1/4 凌晨`:`極大約 ${md(m[3])}｜ZHR ${m[6]}`)+`｜輻射點方位 ${az.toFixed(0)}°、高度 ${alt.toFixed(0)}°${alt<0?'（地平線下）':''}｜實際約 ${perHour<.5?'0':perHour.toFixed(0)} 顆/小時｜點卡片切過去`;radLab.textContent='◎ '+m[0]+'輻射點';if(v.y>0)place(radLab,v.clone().multiplyScalar(360),true);else radLab.hidden=true}else{radLab.hidden=true;metSim(now,null,null,-1,1)}
   if(terr){terr.visible=on('terr');const night=1-Math.max(0,Math.min(1,(sunDir.y+.2)/.3));terrGlow.material.opacity=night}
