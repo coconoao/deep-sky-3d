@@ -3774,7 +3774,7 @@ async function terrain(){const key=lat.toFixed(3)+','+lon.toFixed(3);if(key===te
   terrGlow=strip(j=>prof[j],j=>prof[j]+.22,(j,top)=>top?[0,0,0]:[glow[j]*.6,glow[j]*.36,glow[j]*.13],true);
   const ridge=new THREE.Line(new THREE.BufferGeometry().setFromPoints([...Array(N+1)].map((_,i)=>hdir(i/N*2*PI,prof[i%N]).multiplyScalar(359))),new THREE.LineBasicMaterial({color:0x6f9a78,transparent:true,depthWrite:false}));ridge.renderOrder=3.5;
   terr=new THREE.Group();terr.add(strip(j=>-.05,j=>prof[j],()=>[.05,.09,.06]),terrGlow,ridge);sky.add(terr);
-  const top=prof.indexOf(Math.max(...prof));terrInfo={src:dem.src,h0:Math.round(h0-2),max:prof[top]/RAD,az:top*360/N,lp,prof:prof.map(v=>v/RAD)};
+  const top=prof.indexOf(Math.max(...prof));terrInfo={src:dem.src,h0:Math.round(h0-2),max:prof[top]/RAD,az:top*360/N,lp,prof:prof.map(v=>v/RAD)};elev=Math.max(0,Math.min(5000,terrInfo.h0));$('elev').value=elev;atmos();
   say(`地形：${dem.src}。地面海拔 ${terrInfo.h0} m，地平線最高 ${terrInfo.max.toFixed(1)}°（方位 ${terrInfo.az.toFixed(0)}°）。${lit}${lp?`，光害指數 ${lp.toFixed(2)}`:''}。`)}
 // 自我測試：在使用者的瀏覽器直接檢查各來源能否跨網域讀取
 async function selfTest(){const c=xyz(10,lat,lon),l=xyz(7,lat,lon),out=[];$('terrMsg').textContent='測試中…';
