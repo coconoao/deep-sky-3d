@@ -4018,7 +4018,6 @@ function show(list,L){rows=list;if(pts){world.remove(pts);pts.geometry.dispose()
   for(const [ra,dec,g,bp] of list){const v=dir(ra*RAD,dec*RAD).multiplyScalar(396);p.push(v.x,v.y,v.z);col.set(bp<.3?'#aac4ff':bp<.8?'#f4f6ff':bp<1.2?'#fff0c0':bp<1.8?'#ffc080':isNaN(bp)?'#e8ecff':'#ff8a60');c.push(col.r,col.g,col.b);m.push(g)}
   const geo=new THREE.BufferGeometry(),f=(n,a,s)=>geo.setAttribute(n,new THREE.Float32BufferAttribute(a,s));f('position',p,3);f('col',c,3);f('mag',m,1);
   pts=new THREE.Points(geo,mat);pts.frustumCulled=false;world.add(pts);MU.lim.value=L.m}
-try{for(const [k,v] of JSON.parse(localStorage.getItem('deepsky-gaia-cache')||'[]'))cache.set(k,v)}catch(e){}
 async function update(){const L=level(fov),msg=$('gaiaMsg'),on=mode==='earth'&&$('ly_gaia').checked;
   if(pts)pts.visible=on&&!!L;if(!on){msg.hidden=true;return}
   if(!L){if(!window.__gaiaHintShown){window.__gaiaHintShown=1;msg.hidden=false;msg.textContent='放大視野（小於 30°）可載入更暗的 Gaia 恆星';setTimeout(()=>msg.hidden=true,4000)}return}
@@ -4026,7 +4025,7 @@ async function update(){const L=level(fov),msg=$('gaiaMsg'),on=mode==='earth'&&$
   const r=Math.min(L.m>=15?1.6:L.m>12?5:12,fov*Math.max(1,cam.aspect)*.6),step=r*.4;
   const k=[L.m,Math.round(dec/step),Math.round(ra*Math.max(.05,Math.cos(dec*RAD))/step)].join();
   if(k===key||busy)return;if(k!==prev){prev=k;still=performance.now();return}if(performance.now()-still<700||Date.now()<fail)return;
-  busy=true;msg.hidden=false;try{let list=cache.get(k);if(!list){msg.textContent=`下載 Gaia 恆星（至 ${L.m} 等）…`;list=await query(ra,dec,r,L);cache.set(k,list);if(cache.size>12)cache.delete(cache.keys().next().value);try{localStorage.setItem('deepsky-gaia-cache',JSON.stringify([...cache].slice(-4)))}catch(e){}}
+  busy=true;msg.hidden=false;try{let list=cache.get(k);if(!list){msg.textContent=`下載 Gaia 恆星（至 ${L.m} 等）…`;list=await query(ra,dec,r,L);cache.set(k,list);if(cache.size>12)cache.delete(cache.keys().next().value)}
     show(list,L);key=k;const full=list.length>=L.n;setTimeout(()=>msg.hidden=true,5000);msg.textContent=`Gaia DR3：${list.length.toLocaleString()} 顆｜${full?`星太密，目前到 ${list[list.length-1][2].toFixed(1)} 等，再放大可看更暗`:`至 ${L.m} 等`}｜半徑 ${r.toFixed(1)}°`}
   catch(e){fail=Date.now()+30000;if(!window.__gaiaFailShown){window.__gaiaFailShown=1;msg.textContent='Gaia 星表暫時載不到，之後會自動再試';setTimeout(()=>msg.hidden=true,4000)}else msg.hidden=true}busy=false}
 setInterval(update,350);
