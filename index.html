@@ -3754,14 +3754,14 @@ const LIT=(z,x,y)=>`https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_Bla
 function xyz(z,la,lo){const n=2**z,x=((lo+180)/360*n%n+n)%n,y=(1-Math.asinh(Math.tan(Math.max(-85,Math.min(85,la))*RAD))/PI)/2*n;return {x:x|0,y:Math.min(n-1,y|0),i:(((y%1)*256|0)*256+((x%1)*256|0))*4}}
 async function raster(url,z,pts,dec){const q=pts.map(p=>xyz(z,...p));return Promise.all(q.map(async c=>{const t=await tile(url(z,c.x,c.y));return dec(t,c.i)}))}
 async function elevations(pts){
-  for(const url of DEM)try{return {src:'AWS Terrain Tiles（terrarium）',h:await raster(url,10,pts,(t,i)=>t[i]*256+t[i+1]+t[i+2]/256-32768)}}catch(e){console.warn('DEM',e.message)}
+  for(const url of DEM)try{return {src:'AWS Terrain Tiles（terrarium）',h:await raster(url,11,pts,(t,i)=>t[i]*256+t[i+1]+t[i+2]/256-32768)}}catch(e){console.warn('DEM',e.message)}
   const h=[];for(let i=0;i<pts.length;i+=100){const s=pts.slice(i,i+100),r=await fetch(`https://api.open-meteo.com/v1/elevation?latitude=${s.map(p=>Math.max(-90,Math.min(90,p[0])).toFixed(4))}&longitude=${s.map(p=>(((p[1]+540)%360)-180).toFixed(4))}`);
     if(!r.ok)throw new Error('Open-Meteo '+r.status);h.push(...(await r.json()).elevation)}
   return {src:'Open-Meteo Elevation API（備援，Copernicus DEM）',h}}
 let terr,terrGlow,terrKey='',lp=0,terrInfo=null;const atm0=atmos;atmos=function(){atm0();U.lim.value-=lp*2.5};
 async function terrain(){const key=lat.toFixed(3)+','+lon.toFixed(3);if(key===terrKey)return;terrKey=key;if(terr){sky.remove(terr);terr=null}lp=0;terrInfo=null;atmos();
   const say=t=>{if(key===terrKey)$('terrMsg').textContent=t};say('載入地形中…');
-  const at=(az,km)=>[lat+km*Math.cos(az)/111,lon+km*Math.sin(az)/(111*Math.max(.1,Math.cos(lat*RAD)))],N=72,R=[.3,.7,1.5,3,5,8,12,18,25,35],L=[5,20,50,100],az=[...Array(N)].map((_,i)=>i/N*2*PI);
+  const at=(az,km)=>[lat+km*Math.cos(az)/111,lon+km*Math.sin(az)/(111*Math.max(.1,Math.cos(lat*RAD)))],N=360,R=[.1,.2,.35,.55,.8,1.1,1.5,2,2.7,3.6,4.8,6.5,8.5,11,15,20,27,36,48],L=[5,20,50,100],az=[...Array(N)].map((_,i)=>i/N*2*PI);
   let dem;try{dem=await elevations([[lat,lon],...az.flatMap(a=>R.map(k=>at(a,k)))])}catch(e){say('地形載入失敗（'+e.message+'），目前為平坦地平線。可按「重新載入」。');return}
   const h0=dem.h[0]+2,prof=az.map((a,i)=>Math.max(0,...R.map((k,j)=>Math.atan((dem.h[1+i*R.length+j]-h0)/(k*1000)-k*1000/1.274e7))));
   let glow=az.map(()=>0),lit='夜光：NASA GIBS Black Marble 2016';
