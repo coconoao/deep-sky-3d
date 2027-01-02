@@ -4164,35 +4164,49 @@ $('modes').insertAdjacentHTML('beforeend','<button id="mSun" type="button">太�
 
 <style>
 #moonPhase,#shower{display:none!important}
-#quickBtn{position:fixed;right:10px;top:calc(64px + env(safe-area-inset-top));z-index:70;width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(10,16,34,.85);color:#fff;font-size:20px;cursor:pointer;backdrop-filter:blur(8px)}
-#quickPanel{position:fixed;right:10px;top:calc(118px + env(safe-area-inset-top));z-index:70;background:rgba(10,16,34,.9);color:#e8ecff;border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:10px 12px;font-size:13px;backdrop-filter:blur(10px);max-width:min(320px,86vw);display:flex;flex-direction:column;gap:8px}
-#quickPanel[hidden]{display:none}
-#qShower{cursor:pointer}
-#qAim{align-self:flex-start;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:6px 14px;font-size:14px;cursor:pointer;background:rgba(255,255,255,.14);color:#cfd6f5;opacity:.55}
-#qAim.on{background:#1d2b5c;color:#fff;opacity:1;border-color:#7ea0ff}
-body:has(#info:not([hidden])) #quickBtn,body:has(#navDrawer:not([hidden])) #quickBtn,body:has(#cfg.open) #quickBtn,body:has(#list.open) #quickBtn,body:has(#evo:not([hidden])) #quickBtn,body:has(#layers:not([hidden])) #quickBtn,body:has(#sunp:not([hidden])) #quickBtn,body:has(#info:not([hidden])) #quickPanel,body:has(#navDrawer:not([hidden])) #quickPanel,body:has(#cfg.open) #quickPanel,body:has(#list.open) #quickPanel{display:none!important}
-@media (max-width:760px){#quickBtn{top:calc(10px + env(safe-area-inset-top))}#quickPanel{top:calc(64px + env(safe-area-inset-top))}}
+#quickBar{position:fixed;right:10px;top:calc(64px + env(safe-area-inset-top));z-index:70;display:flex;gap:8px}
+@media (max-width:760px){#quickBar{top:calc(10px + env(safe-area-inset-top))}#quickCard{top:calc(64px + env(safe-area-inset-top))!important}}
+.qBtn{width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(10,16,34,.85);color:#fff;font-size:20px;cursor:pointer;backdrop-filter:blur(8px);opacity:.75}
+.qBtn.on{background:#1d2b5c;opacity:1;border-color:#7ea0ff}
+#qAim{opacity:.45}
+#qAim.on{opacity:1;background:#1d2b5c;border-color:#7ea0ff}
+#quickCard{position:fixed;right:10px;top:calc(118px + env(safe-area-inset-top));z-index:70;background:rgba(10,16,34,.92);color:#e8ecff;border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:10px 14px;font-size:13px;backdrop-filter:blur(10px);max-width:min(320px,86vw)}
+#quickCard[hidden]{display:none}
+#quickCard.clickable{cursor:pointer}
+body:has(#info:not([hidden])) #quickBar,body:has(#navDrawer:not([hidden])) #quickBar,body:has(#cfg.open) #quickBar,body:has(#list.open) #quickBar,body:has(#evo:not([hidden])) #quickBar,body:has(#layers:not([hidden])) #quickBar,body:has(#sunp:not([hidden])) #quickBar,body:has(#info:not([hidden])) #quickCard,body:has(#navDrawer:not([hidden])) #quickCard,body:has(#cfg.open) #quickCard,body:has(#list.open) #quickCard{display:none!important}
 </style>
-<button id="quickBtn" type="button" title="快捷功能">⚡</button>
-<div id="quickPanel" hidden>
-  <div id="qMoon"></div>
-  <div id="qShower" title="點一下切到輻射點"></div>
-  <button id="qAim" type="button">🧭 手機指向</button>
+<div id="quickBar">
+  <button class="qBtn" id="qMoonBtn" type="button" title="月相">🌙</button>
+  <button class="qBtn" id="qShowerBtn" type="button" title="流星雨">☄</button>
+  <button class="qBtn" id="qAim" type="button" title="手機指向">🧭</button>
 </div>
+<div id="quickCard" hidden></div>
 <script>
 (function(){
-var btn=document.getElementById('quickBtn'),panel=document.getElementById('quickPanel');
-btn.onclick=function(){panel.hidden=!panel.hidden;sync()};
-function sync(){
-  var m=document.getElementById('moonPhase');document.getElementById('qMoon').textContent=m?m.textContent:'';
-  var sh=document.getElementById('shower'),t=document.getElementById('shTitle'),b=document.getElementById('shBody');
-  document.getElementById('qShower').textContent=(sh&&!sh.hidden&&t)?('◎ '+t.textContent.replace(/^◎\s*/,'' )+(b&&b.textContent?'｜'+b.textContent:'')):'☄ 目前沒有進行中的流星雨';
-  var on=(typeof gyroOn!=='undefined'&&gyroOn);
-  document.getElementById('qAim').classList.toggle('on',!!on);
+var card=document.getElementById('quickCard'),mode=null;
+var moonBtn=document.getElementById('qMoonBtn'),shBtn=document.getElementById('qShowerBtn'),aimBtn=document.getElementById('qAim');
+function close(){mode=null;card.hidden=true;moonBtn.classList.remove('on');shBtn.classList.remove('on')}
+function show(m){
+  if(mode===m){close();return}
+  mode=m;card.hidden=false;
+  moonBtn.classList.toggle('on',m==='moon');shBtn.classList.toggle('on',m==='shower');
+  card.classList.toggle('clickable',m==='shower');
+  refresh();
 }
-document.getElementById('qShower').onclick=function(){var b=document.getElementById('shBody');if(b)b.click();panel.hidden=true};
-document.getElementById('qAim').onclick=function(){document.getElementById('gyroBtn').click();setTimeout(sync,300)};
-setInterval(function(){if(!panel.hidden)sync()},1000);
+function refresh(){
+  if(mode==='moon'){var el=document.getElementById('moonPhase');card.textContent=el?el.textContent:''}
+  else if(mode==='shower'){
+    var sh=document.getElementById('shower'),t=document.getElementById('shTitle'),b=document.getElementById('shBody');
+    card.textContent=(sh&&!sh.hidden&&t)?('◎ '+t.textContent.replace(/^◎\s*/,'')+(b&&b.textContent?'｜'+b.textContent:'')+'（點一下切到輻射點）'):'☄ 目前沒有進行中的流星雨';
+  }
+  aimBtn.classList.toggle('on',typeof gyroOn!=='undefined'&&!!gyroOn);
+}
+moonBtn.onclick=function(e){e.stopPropagation();show('moon')};
+shBtn.onclick=function(e){e.stopPropagation();show('shower')};
+aimBtn.onclick=function(e){e.stopPropagation();document.getElementById('gyroBtn').click();setTimeout(refresh,300)};
+card.onclick=function(e){e.stopPropagation();if(mode==='shower'){var b=document.getElementById('shBody');if(b)b.click();close()}};
+document.addEventListener('pointerdown',function(e){if(mode&&!e.target.closest('#quickBar,#quickCard'))close()});
+setInterval(function(){if(mode)refresh();else aimBtn.classList.toggle('on',typeof gyroOn!=='undefined'&&!!gyroOn)},1000);
 })();
 </script>
 </body>
