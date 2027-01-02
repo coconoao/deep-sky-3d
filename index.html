@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>三維深空天體探索 v36 — 天文推廣與學術參考</title>
+<title>三維深空天體探索 v37 — 天文推廣與學術參考</title>
 <style>
 :root{
   --st:env(safe-area-inset-top,0px);
@@ -726,7 +726,7 @@ body:has(#info:not([hidden])) #moonPhase,body:has(#navDrawer:not([hidden])) #moo
 <!-- 桌面版頂部模式列（ui-desktop 時 JS 將共用控制項移入此列，並保留 #navToggle 拉開選單） -->
 <header id="desktopBar" role="banner" aria-label="頂部模式列">
   <div id="deskLeft">
-    <span class="deskBrand">三維深空 v36</span>
+    <span class="deskBrand">三維深空 v37</span>
     <span id="uiBadgeDesk" class="uiBadge">電腦版</span>
   </div>
   <div id="deskCenter"></div>
@@ -756,7 +756,7 @@ body:has(#info:not([hidden])) #moonPhase,body:has(#navDrawer:not([hidden])) #moo
 <div id="navDrawer" class="glass" hidden role="region" aria-label="主選單">
   <div class="panelHead">
     <div style="display:flex;align-items:center;gap:6px;min-width:0">
-      <strong>三維深空天體探索 v36</strong>
+      <strong>三維深空天體探索 v37</strong>
       <span id="uiBadge" class="uiBadge">電腦版</span>
     </div>
     <button id="navClose" class="iconClose" type="button" aria-label="收合選單">✕</button>
@@ -910,7 +910,7 @@ body:has(#info:not([hidden])) #moonPhase,body:has(#navDrawer:not([hidden])) #moo
 <!-- 學術參考、資料來源、方法說明與引用方式 -->
 <div id="aboutModal" hidden role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
   <div id="aboutBox">
-    <h2 id="aboutTitle">三維深空天體探索 v36 — 定位、資料來源與方法說明</h2>
+    <h2 id="aboutTitle">三維深空天體探索 v37 — 定位、資料來源與方法說明</h2>
     <p>本工具定位為<strong>天文推廣與學術參考視覺化平台</strong>，以繁體中文科普方式整合地面觀星、真實多波段巡天影像、單一宇宙座標 3D 天體與鄰近太空（太陽系、衛星、彗星、探測器、HYG 恆星、系外行星與銀河系中心人馬座 A*）。畫面中所有數值均區分標示為 <span class="obs-tag">實測</span>（星表/論文/觀測值）、<span class="est-tag">估計</span>（類型統計或近似模型）或 <span class="sim-tag">示意</span>（相位、比例放大或視覺化效果）。</p>
     <h3>資料來源</h3>
     <ul>
@@ -931,7 +931,7 @@ body:has(#info:not([hidden])) #moonPhase,body:has(#navDrawer:not([hidden])) #moo
       <li><strong>比例說明</strong>：預設啟用視覺放大以便在同畫面辨識行星與衛星；勾選「真實比例」後所有天體距離與半徑皆還原真實比例。</li>
     </ul>
     <h3>建議引用方式</h3>
-    <pre id="citeText">三維深空天體探索 v36（2026）。天文推廣與學術參考互動式 3D 視覺化平台。資料整合自 OpenNGC (Mattia Verga, CC BY-SA 4.0)、HYG Database v4.1 (David Nash, CC BY-SA 4.0)、Aladin Lite / CDS HiPS2FITS、VizieR Sharpless (VII/20)、JPL 近似軌道根數、NASA Exoplanet Archive 與 EHT / GRAVITY 公開觀測參數。</pre>
+    <pre id="citeText">三維深空天體探索 v37（2026）。天文推廣與學術參考互動式 3D 視覺化平台。資料整合自 OpenNGC (Mattia Verga, CC BY-SA 4.0)、HYG Database v4.1 (David Nash, CC BY-SA 4.0)、Aladin Lite / CDS HiPS2FITS、VizieR Sharpless (VII/20)、JPL 近似軌道根數、NASA Exoplanet Archive 與 EHT / GRAVITY 公開觀測參數。</pre>
     <div class="row">
       <button id="copyCite">複製引用文字</button>
       <span id="copyMsg" style="align-self:center;font-size:12px;color:#7cf0b0"></span>
@@ -3856,6 +3856,35 @@ new MutationObserver(()=>{const i=$('info');if(!i.firstChild||$('shareBtn')||$('
 let want=new URLSearchParams(location.search).get('obj'),tries=0;
 (function open(){if(!want)return;try{const r=resolve(want);if(r){r.go();return}}catch(e){console.warn(e);return}if(++tries<12)setTimeout(open,1500);else toast('找不到分享的天體')})();
 // --- 每幀 ---
+// --- 流星雨模擬：自輻射點射出，密度隨極大距離、ZHR、輻射點高度與夜色變化 ---
+const metCv=document.createElement('canvas');metCv.id='metCv';metCv.style.cssText='position:fixed;inset:0;z-index:1;pointer-events:none';document.body.appendChild(metCv);
+const metCtx=metCv.getContext('2d'),metList=[];let metLast=0,metAcc=0;
+function metSim(now,mt,v,altDeg,sunY){
+  const W=innerWidth,H=innerHeight;if(metCv.width!==W||metCv.height!==H){metCv.width=W;metCv.height=H}
+  const dt=Math.min(.1,metLast?(now-metLast)/1000:0);metLast=now;
+  metCtx.clearRect(0,0,W,H);
+  if(!mt||altDeg<=0)return 0;
+  const m=mt.m,d=new Date(sim),yr=d.getFullYear();
+  const peak=m[0]==='象限儀座'?new Date(yr,0,4,11,25).getTime():new Date(yr,Math.floor(m[3]/100)-1,m[3]%100).getTime();
+  const dDays=Math.abs(sim-peak)/864e5,sigma=m[0]==='象限儀座'?.35:2.5;
+  const act=Math.exp(-.5*(dDays/sigma)**2),night=Math.max(0,Math.min(1,-sunY*3));
+  const rate=m[6]/3600*act*Math.sin(altDeg*RAD)*night; // 實際數量，不加速；要更多自己調網站時間到極大
+  const pv=v.clone().multiplyScalar(360).project(cam),rx=(pv.x+1)/2*W,ry=(1-pv.y)/2*H;
+  metAcc+=rate*dt;
+  while(metAcc>=1&&metList.length<60){metAcc-=1;
+    const a=Math.random()*Math.PI*2,off=40+Math.random()*Math.min(W,H)*.45;
+    let x=rx+Math.cos(a)*off,y=ry+Math.sin(a)*off;
+    if(x<0||x>W||y<0||y>H){x=Math.random()*W;y=Math.random()*H*.8}
+    const dx=x-rx,dy=y-ry,L=Math.hypot(dx,dy)||1,j=(Math.random()-.5)*.35,ca=Math.cos(j),sa=Math.sin(j);
+    metList.push({x,y,vx:(dx/L*ca-dy/L*sa)*(260+Math.random()*420),vy:(dx/L*sa+dy/L*ca)*(260+Math.random()*420),t:0,life:.45+Math.random()*.55,len:60+Math.random()*140,w:1+Math.random()*1.6})}
+  for(let i=metList.length-1;i>=0;i--){const s=metList[i];s.t+=dt;if(s.t>=s.life){metList.splice(i,1);continue}
+    s.x+=s.vx*dt;s.y+=s.vy*dt;const f=Math.sin(Math.PI*s.t/s.life),sp=Math.hypot(s.vx,s.vy);
+    const tx=s.x-s.vx/sp*s.len*f,ty=s.y-s.vy/sp*s.len*f,g=metCtx.createLinearGradient(tx,ty,s.x,s.y);
+    g.addColorStop(0,'rgba(255,220,150,0)');g.addColorStop(1,`rgba(255,246,220,${.9*f})`);
+    metCtx.strokeStyle=g;metCtx.lineWidth=s.w;metCtx.lineCap='round';
+    metCtx.beginPath();metCtx.moveTo(tx,ty);metCtx.lineTo(s.x,s.y);metCtx.stroke();
+    metCtx.fillStyle=`rgba(255,255,240,${f})`;metCtx.beginPath();metCtx.arc(s.x,s.y,s.w*1.1,0,7);metCtx.fill()}
+  return rate*3600}
 let slow=0;(function extra(now){requestAnimationFrame(extra);
   const earth=mode==='earth',space=mode==='space'||mode==='inter';
   lines.forEach(l=>l.visible=on('path'));
@@ -3866,7 +3895,7 @@ let slow=0;(function extra(now){requestAnimationFrame(extra);
   [[sunLab,sm.a,'太陽',1],[moonLab,sm.b,'月球',1]].forEach(([l,d,t])=>{l.textContent=t;const v=w(d);if(earth&&on('sky')&&v.y>-.02)place(l,v.multiplyScalar(360));else l.hidden=true});
   const mt=meteors();$('shower').hidden=!(earth&&on('met')&&mt);
   if(earth&&on('met')&&mt){const m=mt.m,v=w(dir(m[4]*RAD,m[5]*RAD)),az=(Math.atan2(v.x,-v.z)/RAD+360)%360,alt=Math.asin(v.y)/RAD;
-    const sh=$('shower');sh.dataset.az=az;sh.dataset.alt=alt;sh.dataset.name=m[0];$('shTitle').textContent='◎ '+mt.text;$('shBody').textContent=(m[0]==='象限儀座'?`極大 1/4 11:25（台北白天）｜ZHR ${m[6]}｜台北看 1/4 凌晨`:`極大約 ${md(m[3])}｜ZHR ${m[6]}`)+`｜輻射點方位 ${az.toFixed(0)}°、高度 ${alt.toFixed(0)}°${alt<0?'（地平線下）':''}｜點卡片切過去`;radLab.textContent='◎ '+m[0]+'輻射點';if(v.y>0)place(radLab,v.multiplyScalar(360),true);else radLab.hidden=true}else radLab.hidden=true;
+    const sh=$('shower'),perHour=metSim(now,mt,v,alt,sunDir.y);sh.dataset.az=az;sh.dataset.alt=alt;sh.dataset.name=m[0];$('shTitle').textContent='◎ '+mt.text;$('shBody').textContent=(m[0]==='象限儀座'?`極大 1/4 11:25（台北白天）｜ZHR ${m[6]}｜台北看 1/4 凌晨`:`極大約 ${md(m[3])}｜ZHR ${m[6]}`)+`｜輻射點方位 ${az.toFixed(0)}°、高度 ${alt.toFixed(0)}°${alt<0?'（地平線下）':''}｜實際約 ${perHour<.5?'0':perHour.toFixed(0)} 顆/小時｜點卡片切過去`;radLab.textContent='◎ '+m[0]+'輻射點';if(v.y>0)place(radLab,v.clone().multiplyScalar(360),true);else radLab.hidden=true}else{radLab.hidden=true;metSim(now,null,null,-1,1)}
   if(terr){terr.visible=on('terr');const night=1-Math.max(0,Math.min(1,(sunDir.y+.2)/.3));terrGlow.material.opacity=night}
   if(space){if(on('path'))updHalos();
     if(!sunOrbit&&typeof cosmosRoot!=='undefined'){sunOrbit=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([...Array(128)].map((_,i)=>new V(GC_LY*(1-Math.cos(i*PI/64)),0,-GC_LY*Math.sin(i*PI/64)))),new THREE.LineBasicMaterial({color:0xffe27a,transparent:true,opacity:.35}));sunOrbit.frustumCulled=false;cosmosRoot.add(sunOrbit)}
