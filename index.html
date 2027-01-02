@@ -4161,5 +4161,39 @@ $('modes').insertAdjacentHTML('beforeend','<button id="mSun" type="button">太�
 </script>
 <!-- Idea by coconoao -->
 <div id="contactModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99;align-items:center;justify-content:center" onclick="if(event.target===this)this.style.display='none'"><div style="background:#141a2e;color:#e6eaf6;padding:22px;border-radius:16px;max-width:88vw;text-align:center"><div style="font-size:16px;margin-bottom:12px">聯絡作者</div><div style="display:flex;gap:8px;align-items:center"><span>coconoaooof@gmail.com</span><button type="button" onclick="navigator.clipboard&&navigator.clipboard.writeText('coconoaooof@gmail.com');this.textContent='已複製'" style="padding:6px 12px;border-radius:8px;border:0;background:rgba(255,255,255,.12);color:#e6eaf6">複製</button></div><button type="button" onclick="document.getElementById('contactModal').style.display='none'" style="margin-top:16px;padding:8px 20px;border-radius:8px;border:0;background:rgba(255,255,255,.12);color:#e6eaf6">關閉</button></div></div>
+
+<style>
+#moonPhase,#shower{display:none!important}
+#quickBtn{position:fixed;right:10px;top:calc(64px + env(safe-area-inset-top));z-index:70;width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(10,16,34,.85);color:#fff;font-size:20px;cursor:pointer;backdrop-filter:blur(8px)}
+#quickPanel{position:fixed;right:10px;top:calc(118px + env(safe-area-inset-top));z-index:70;background:rgba(10,16,34,.9);color:#e8ecff;border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:10px 12px;font-size:13px;backdrop-filter:blur(10px);max-width:min(320px,86vw);display:flex;flex-direction:column;gap:8px}
+#quickPanel[hidden]{display:none}
+#qShower{cursor:pointer}
+#qAim{align-self:flex-start;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:6px 14px;font-size:14px;cursor:pointer;background:rgba(255,255,255,.14);color:#cfd6f5;opacity:.55}
+#qAim.on{background:#1d2b5c;color:#fff;opacity:1;border-color:#7ea0ff}
+body:has(#info:not([hidden])) #quickBtn,body:has(#navDrawer:not([hidden])) #quickBtn,body:has(#cfg.open) #quickBtn,body:has(#list.open) #quickBtn,body:has(#evo:not([hidden])) #quickBtn,body:has(#layers:not([hidden])) #quickBtn,body:has(#sunp:not([hidden])) #quickBtn,body:has(#info:not([hidden])) #quickPanel,body:has(#navDrawer:not([hidden])) #quickPanel,body:has(#cfg.open) #quickPanel,body:has(#list.open) #quickPanel{display:none!important}
+@media (max-width:760px){#quickBtn{top:calc(10px + env(safe-area-inset-top))}#quickPanel{top:calc(64px + env(safe-area-inset-top))}}
+</style>
+<button id="quickBtn" type="button" title="快捷功能">⚡</button>
+<div id="quickPanel" hidden>
+  <div id="qMoon"></div>
+  <div id="qShower" title="點一下切到輻射點"></div>
+  <button id="qAim" type="button">🧭 手機指向</button>
+</div>
+<script>
+(function(){
+var btn=document.getElementById('quickBtn'),panel=document.getElementById('quickPanel');
+btn.onclick=function(){panel.hidden=!panel.hidden;sync()};
+function sync(){
+  var m=document.getElementById('moonPhase');document.getElementById('qMoon').textContent=m?m.textContent:'';
+  var sh=document.getElementById('shower'),t=document.getElementById('shTitle'),b=document.getElementById('shBody');
+  document.getElementById('qShower').textContent=(sh&&!sh.hidden&&t)?('◎ '+t.textContent.replace(/^◎\s*/,'' )+(b&&b.textContent?'｜'+b.textContent:'')):'☄ 目前沒有進行中的流星雨';
+  var on=(typeof gyroOn!=='undefined'&&gyroOn);
+  document.getElementById('qAim').classList.toggle('on',!!on);
+}
+document.getElementById('qShower').onclick=function(){var b=document.getElementById('shBody');if(b)b.click();panel.hidden=true};
+document.getElementById('qAim').onclick=function(){document.getElementById('gyroBtn').click();setTimeout(sync,300)};
+setInterval(function(){if(!panel.hidden)sync()},1000);
+})();
+</script>
 </body>
 </html>
