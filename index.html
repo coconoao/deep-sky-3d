@@ -3764,7 +3764,7 @@ async function terrain(){const key=lat.toFixed(3)+','+lon.toFixed(3);if(key===te
   const at=(az,km)=>[lat+km*Math.cos(az)/111,lon+km*Math.sin(az)/(111*Math.max(.1,Math.cos(lat*RAD)))],N=360,R=[.1,.2,.35,.55,.8,1.1,1.5,2,2.7,3.6,4.8,6.5,8.5,11,15,20,27,36,48],L=[5,20,50,100],az=[...Array(N)].map((_,i)=>i/N*2*PI);
   let dem;try{dem=await elevations([[lat,lon],...az.flatMap(a=>R.map(k=>at(a,k)))])}catch(e){say('地形載入失敗（'+e.message+'），目前為平坦地平線。可按「重新載入」。');return}
   const h0=dem.h[0]+2,prof=az.map((a,i)=>Math.max(0,...R.map((k,j)=>Math.atan((dem.h[1+i*R.length+j]-h0)/(k*1000)-k*1000/1.274e7))));
-  let glow=az.map(()=>0),lit='夜光：NASA GIBS Black Marble 2016';
+  for(let _s=0;_s<2;_s++){const _p=prof.slice();for(let i=0;i<N;i++)prof[i]=(_p[(i+N-1)%N]+2*_p[i]+_p[(i+1)%N])/4}let glow=az.map(()=>0),lit='夜光：NASA GIBS Black Marble 2016';
   try{const v=await raster(LIT,7,az.flatMap(a=>L.map(k=>at(a,k))),(t,i)=>(t[i]+t[i+1]+t[i+2])/765);glow=az.map((a,i)=>Math.min(1,L.reduce((s,_,j)=>s+v[i*L.length+j],0)/L.length*2))}catch(e){lit='夜光載入失敗（'+e.message+'），未顯示光害'}
   if(key!==terrKey)return;lp=glow.reduce((a,b)=>a+b)/N;atmos();
   const strip=(lo,hi,col,add)=>{const p=[],c=[];for(let i=0;i<N;i++){const q=j=>[hdir(j/N*2*PI,lo(j%N)).multiplyScalar(360),hdir(j/N*2*PI,hi(j%N)).multiplyScalar(360),col(j%N,0),col(j%N,1)],A=q(i),B=q(i+1);
